@@ -3,8 +3,8 @@ package com.drdisagree.teledrive.core.asr
 /**
  * Types shared by the on-device AI subtitle (聽譯) pipeline.
  *
- * The behaviour mirrors FluxPlayer 2's `src/features/aiSubtitle/*` and
- * `native/android/.../asr/*` (MIT).
+ * The behaviour mirrors FluxPlayer 2's `src/features/aiSubtitle` and
+ * `native/android/.../asr` (MIT).
  */
 
 /** A single recognised subtitle cue. FunASR Nano is offline: only finals exist. */

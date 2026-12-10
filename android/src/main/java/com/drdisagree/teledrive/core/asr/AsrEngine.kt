@@ -93,10 +93,10 @@ object AsrEngine {
         numThreads: Int,
         maxSpeechSeconds: Float,
         minSpeechMs: Int,
-        silenceGapMsValue: Int,
+        silenceGapMs: Int,
     ) {
         if (recognizer != null) {
-            setVadParams(minSpeechMs, silenceGapMsValue, maxSpeechSeconds)
+            setVadParams(minSpeechMs, silenceGapMs, maxSpeechSeconds)
             _state.value = AsrLifecycle.READY
             return
         }
@@ -105,7 +105,7 @@ object AsrEngine {
             throw IllegalStateException("模型檔案缺失：${missing.joinToString("、")}")
         }
         _state.value = AsrLifecycle.INITIALIZING
-        setVadParams(minSpeechMs, silenceGapMsValue, maxSpeechSeconds)
+        setVadParams(minSpeechMs, silenceGapMs, maxSpeechSeconds)
 
         val funAsr = OfflineFunAsrNanoModelConfig().apply {
             encoderAdaptor = File(modelDir, "encoder_adaptor.int8.onnx").absolutePath
@@ -169,9 +169,9 @@ object AsrEngine {
 
     fun inputLevel(): Float = smoothedLevel
 
-    fun setVadParams(minSpeechMs: Int, silenceGapMsValue: Int, maxSpeechSeconds: Float) {
+    fun setVadParams(minSpeechMs: Int, silenceGapMs: Int, maxSpeechSeconds: Float) {
         minSpeechSamples = SAMPLE_RATE * minSpeechMs.coerceAtLeast(100) / 1000
-        silenceGapMs = silenceGapMsValue.coerceAtLeast(100)
+        this.silenceGapMs = silenceGapMs.coerceAtLeast(100)
         maxSpeechSamples = (SAMPLE_RATE * maxSpeechSeconds.coerceAtLeast(1f).toDouble()).toLong()
     }
 
