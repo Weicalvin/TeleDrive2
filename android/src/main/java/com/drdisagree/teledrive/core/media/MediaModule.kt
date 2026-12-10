@@ -5,6 +5,7 @@ import coil3.ImageLoader
 import coil3.key.Keyer
 import coil3.request.Options
 import coil3.request.crossfade
+import com.drdisagree.teledrive.core.media.video3d.Video3DController
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -27,4 +28,5 @@ val mediaModule = module {
     factoryOf(::TelegramDataSourceFactory)
     single<ThumbnailMemoryCache> { CoilThumbnailMemoryCache(get()) }
     single { PipController(androidContext()) }
+    single { Video3DController(androidContext()) }
 }

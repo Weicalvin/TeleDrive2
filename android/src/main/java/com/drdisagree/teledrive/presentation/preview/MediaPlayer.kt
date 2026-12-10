@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.presentation.preview
 
 import androidx.compose.material3.Button
 import com.drdisagree.teledrive.resources.common_retry
+import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
@@ -65,6 +66,8 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
@@ -72,7 +75,10 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
+import com.drdisagree.teledrive.core.asr.AsrAudioPipeline
+import com.drdisagree.teledrive.core.asr.AsrSubtitleController
 import com.drdisagree.teledrive.core.media.PipController
+import com.drdisagree.teledrive.core.media.video3d.Video3DController
 import com.drdisagree.teledrive.core.media.TelegramDataSourceFactory
 import com.drdisagree.teledrive.core.media.ThumbnailModel
 import com.drdisagree.teledrive.resources.Res
@@ -108,6 +114,7 @@ fun MediaPlayer(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val video3DController = koinInject<Video3DController>()
     val activePage by rememberUpdatedState(isActivePage)
     val notifyControls by rememberUpdatedState(onControlsVisibilityChanged)
     val audioLanguage by rememberUpdatedState(preferredAudioLanguage)
@@ -119,7 +126,22 @@ fun MediaPlayer(
 
     LaunchedEffect(holder, isActivePage) {
         if (!isActivePage || holder.value != null) return@LaunchedEffect
-        val renderers = DefaultRenderersFactory(context)
+        // The audio sink carries the ASR tee processor: playback is bit-identical
+        // while a 16 kHz mono copy feeds the on-device recognizer (聽譯).
+        val renderers = object : DefaultRenderersFactory(context) {
+            // Media3 1.11.1: buildAudioSink(Context, enableFloatOutput,
+            // enableAudioOutputPlaybackParams) and offload is configured on the
+            // sink afterwards, not on the builder.
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioOutputPlaybackParams: Boolean,
+            ): AudioSink = DefaultAudioSink.Builder(context.applicationContext)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                .setAudioProcessors(arrayOf(AsrAudioPipeline.processor))
+                .build()
+        }
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
             .setMediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
@@ -154,6 +176,9 @@ fun MediaPlayer(
 
                 else -> Unit
             }
+            // 2D -> 3D must be registered before prepare(): Media3 builds the
+            // effect pipeline on the first call and reuses it afterwards.
+            setVideoEffects(video3DController.effects())
             prepare()
             playWhenReady = true
         }
@@ -254,6 +279,22 @@ fun MediaPlayer(
     val inPipMode by pipController.inPipMode.collectAsStateWithLifecycle()
     val pipAvailable by pipController.available.collectAsStateWithLifecycle()
 
+    // On-device AI subtitles (聽譯): share this player with the ASR controller so
+    // recognition sessions can be timestamped from the playback position.
+    val asrController = koinInject<AsrSubtitleController>()
+    DisposableEffect(player) {
+        asrController.attachPlayer(player)
+        onDispose { asrController.attachPlayer(null) }
+    }
+    LaunchedEffect(Unit) { asrController.refreshModelStatus() }
+
+    // Re-apply the 2D -> 3D effect when the mode or depth changes mid-playback.
+    val video3DMode by video3DController.mode.collectAsStateWithLifecycle()
+    val video3DDepth by video3DController.depth.collectAsStateWithLifecycle()
+    LaunchedEffect(player, video3DMode, video3DDepth) {
+        player?.setVideoEffects(video3DController.effects())
+    }
+
     val pipOwner = remember { Any() }
     DisposableEffect(pipController, pipOwner, videoRatio, activePage, audioOnly) {
         pipController.offerVideo(pipOwner, videoRatio.takeIf { activePage && !audioOnly })
@@ -323,6 +364,14 @@ fun MediaPlayer(
                     modifier = Modifier.fillMaxSize()
                 )
             }
+        }
+        if (!audioOnly && player != null) {
+            AsrSubtitleOverlay(
+                player = player,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 120.dp)
+            )
         }
         if (decoderFailed || playbackFailed) {
             Column(

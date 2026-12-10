@@ -132,6 +132,7 @@ dependencies {
     implementation(libs.androidx.paging.runtime)
 
     implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.effect)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
@@ -139,6 +140,12 @@ dependencies {
     if (providers.gradleProperty("withFfmpegDecoder").isPresent) {
         implementation(libs.androidx.media3.decoder.ffmpeg)
     }
+
+    // On-device AI subtitles (聽譯) ported from FluxPlayer 2. The sherpa-onnx
+    // Kotlin classes are vendored in android/libs (see android/libs/README.md);
+    // the FunASR Nano weights are downloaded at runtime, never bundled.
+    implementation(files("libs/sherpa-onnx-classes.jar"))
+    implementation(libs.commons.compress)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.video)

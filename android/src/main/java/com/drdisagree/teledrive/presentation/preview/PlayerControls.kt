@@ -26,7 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Audiotrack
+import androidx.compose.material.icons.filled.ThreeDRotation
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Forward10
@@ -79,7 +81,13 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.asr.AsrSubtitleController
+import com.drdisagree.teledrive.core.media.video3d.Video3DController
 import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.player_3d
+import com.drdisagree.teledrive.resources.player_ai_open_settings
+import com.drdisagree.teledrive.resources.player_ai_subtitles
 import com.drdisagree.teledrive.resources.player_audio_track
 import com.drdisagree.teledrive.resources.player_fewer_controls
 import com.drdisagree.teledrive.resources.player_hide_subtitles
@@ -101,6 +109,7 @@ import com.drdisagree.teledrive.resources.preview_back_10_seconds
 import com.drdisagree.teledrive.resources.preview_forward_10_seconds
 import com.drdisagree.teledrive.resources.preview_playback_speed
 import com.drdisagree.teledrive.presentation.common.Formatters
+import org.koin.compose.koinInject
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -144,6 +153,17 @@ fun PlayerControls(
     var showSpeeds by remember { mutableStateOf(false) }
     var showAudioTracks by remember { mutableStateOf(false) }
     var showTextTracks by remember { mutableStateOf(false) }
+
+    // On-device AI subtitles (聽譯). The controller is a singleton; the sheet
+    // exposes enable/disable, language, model management and error states.
+    val asrController = koinInject<AsrSubtitleController>()
+    val asrEnabled by asrController.enabled.collectAsStateWithLifecycle()
+    var showAsrSettings by remember { mutableStateOf(false) }
+
+    // Real-time 2D -> 3D conversion (GPU effect on the video output).
+    val video3DController = koinInject<Video3DController>()
+    val video3DMode by video3DController.mode.collectAsStateWithLifecycle()
+    var show3DSettings by remember { mutableStateOf(false) }
 
     val activity = LocalActivity.current
     var rotation by remember(activity) {
@@ -309,6 +329,19 @@ fun PlayerControls(
                                     )
                                 }
                             }
+                            if (!audioOnly) {
+                                ExtraControl(expanded || video3DMode.enabled) {
+                                    ControlButton(
+                                        icon = Icons.Filled.ThreeDRotation,
+                                        description = stringResource(Res.string.player_3d),
+                                        active = video3DMode.enabled,
+                                        onClick = {
+                                            onInteraction()
+                                            show3DSettings = true
+                                        }
+                                    )
+                                }
+                            }
                             ExtraControl(expanded) {
                                 ControlButton(
                                     icon = Icons.Filled.SlowMotionVideo,
@@ -363,6 +396,17 @@ fun PlayerControls(
                                         }
                                     )
                                 }
+                            }
+                            ExtraControl(expanded || asrEnabled) {
+                                ControlButton(
+                                    icon = Icons.Filled.AutoAwesome,
+                                    description = stringResource(Res.string.player_ai_subtitles),
+                                    active = asrEnabled,
+                                    onClick = {
+                                        onInteraction()
+                                        showAsrSettings = true
+                                    }
+                                )
                             }
                             ExtraControl(expanded || audioTracks.size > 1) {
                                 ControlButton(
@@ -579,6 +623,20 @@ fun PlayerControls(
                 onPreferredSubtitleLanguage(track.language)
             },
             onDismiss = { showTextTracks = false }
+        )
+    }
+
+    if (showAsrSettings) {
+        AsrSettingsSheet(
+            controller = asrController,
+            onDismiss = { showAsrSettings = false }
+        )
+    }
+
+    if (show3DSettings) {
+        Video3DSettingsSheet(
+            controller = video3DController,
+            onDismiss = { show3DSettings = false }
         )
     }
 }

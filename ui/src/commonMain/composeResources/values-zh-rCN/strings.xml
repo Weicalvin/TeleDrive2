@@ -973,4 +973,42 @@
         <item>Bahasa Indonesia</item>
         <item>Italiano</item>
     </string-array>
+    <string name="player_ai_subtitles">AI 字幕</string>
+    <string name="player_ai_open_settings">AI 字幕设置</string>
+    <string name="player_ai_enable">启用 AI 字幕</string>
+    <string name="player_ai_unsupported">此设备的 CPU 架构不支持 AI 字幕（仅提供 arm64-v8a）。</string>
+    <string name="player_ai_status">状态</string>
+    <string name="player_ai_status_not_installed">模型未安装</string>
+    <string name="player_ai_status_downloading">正在下载模型…</string>
+    <string name="player_ai_status_downloaded">已下载，等待解压</string>
+    <string name="player_ai_status_extracting">正在解压模型…</string>
+    <string name="player_ai_status_validating">正在校验模型…</string>
+    <string name="player_ai_status_ready">模型已就绪</string>
+    <string name="player_ai_status_invalid">模型文件不完整</string>
+    <string name="player_ai_status_error">模型出错</string>
+    <string name="player_ai_status_unsupported">此设备不支持</string>
+    <string name="player_ai_language">识别语言</string>
+    <string name="player_ai_model">模型</string>
+    <string name="player_ai_download">下载模型（约 950 MB）</string>
+    <string name="player_ai_cancel">取消</string>
+    <string name="player_ai_uninstall">删除模型</string>
+    <string name="player_ai_export">导出 .srt</string>
+    <string name="player_ai_export_failed">还没有可导出的识别文本。</string>
+    <string name="player_ai_error">错误</string>
+    <string name="player_ai_space_warning">需要约 2.5 GB 可用空间。</string>
+    <string name="player_ai_lifecycle_uninitialized">未初始化</string>
+    <string name="player_ai_lifecycle_initializing">正在加载模型…</string>
+    <string name="player_ai_lifecycle_ready">模型已就绪</string>
+    <string name="player_ai_lifecycle_listening">聆听中</string>
+    <string name="player_ai_lifecycle_decoding">识别中…</string>
+    <string name="player_ai_lifecycle_error">发生错误</string>
+    <string name="player_3d">2D 转 3D</string>
+    <string name="player_3d_open_settings">2D 转 3D 设置</string>
+    <string name="player_3d_enable">启用 2D 转 3D</string>
+    <string name="player_3d_mode">3D 模式</string>
+    <string name="player_3d_mode_off">关闭</string>
+    <string name="player_3d_mode_sbs">左右并排（半宽）</string>
+    <string name="player_3d_mode_anaglyph">红蓝立体（anaglyph）</string>
+    <string name="player_3d_depth">景深强度</string>
+    <string name="player_3d_note">实时 GPU 转换。左右并排会让每只眼睛的宽度减半；红蓝立体保持完整分辨率，需要红蓝眼镜。</string>
 </resources>

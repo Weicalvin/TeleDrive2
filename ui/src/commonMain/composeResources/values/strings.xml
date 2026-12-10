@@ -990,4 +990,42 @@
         <item>Bahasa Indonesia</item>
         <item>Italiano</item>
     </string-array>
+    <string name="player_ai_subtitles">AI subtitles</string>
+    <string name="player_ai_open_settings">AI subtitle settings</string>
+    <string name="player_ai_enable">Enable AI subtitles</string>
+    <string name="player_ai_unsupported">This device\'s CPU architecture does not support AI subtitles (arm64-v8a only).</string>
+    <string name="player_ai_status">Status</string>
+    <string name="player_ai_status_not_installed">Model not installed</string>
+    <string name="player_ai_status_downloading">Downloading model…</string>
+    <string name="player_ai_status_downloaded">Downloaded, waiting to extract</string>
+    <string name="player_ai_status_extracting">Extracting model…</string>
+    <string name="player_ai_status_validating">Validating model…</string>
+    <string name="player_ai_status_ready">Model ready</string>
+    <string name="player_ai_status_invalid">Model files incomplete</string>
+    <string name="player_ai_status_error">Model error</string>
+    <string name="player_ai_status_unsupported">Not supported on this device</string>
+    <string name="player_ai_language">Recognition language</string>
+    <string name="player_ai_model">Model</string>
+    <string name="player_ai_download">Download model (~950 MB)</string>
+    <string name="player_ai_cancel">Cancel</string>
+    <string name="player_ai_uninstall">Delete model</string>
+    <string name="player_ai_export">Export .srt</string>
+    <string name="player_ai_export_failed">No recognised text to export yet.</string>
+    <string name="player_ai_error">Error</string>
+    <string name="player_ai_space_warning">About 2.5 GB of free space is required.</string>
+    <string name="player_ai_lifecycle_uninitialized">Not initialised</string>
+    <string name="player_ai_lifecycle_initializing">Loading model…</string>
+    <string name="player_ai_lifecycle_ready">Model ready</string>
+    <string name="player_ai_lifecycle_listening">Listening</string>
+    <string name="player_ai_lifecycle_decoding">Recognising…</string>
+    <string name="player_ai_lifecycle_error">Error</string>
+    <string name="player_3d">2D to 3D</string>
+    <string name="player_3d_open_settings">2D to 3D settings</string>
+    <string name="player_3d_enable">Enable 2D to 3D</string>
+    <string name="player_3d_mode">3D mode</string>
+    <string name="player_3d_mode_off">Off</string>
+    <string name="player_3d_mode_sbs">Side-by-side (half width)</string>
+    <string name="player_3d_mode_anaglyph">Red/cyan anaglyph</string>
+    <string name="player_3d_depth">Depth strength</string>
+    <string name="player_3d_note">Real-time GPU conversion. Side-by-side halves the width per eye; anaglyph keeps full resolution and needs red/cyan glasses.</string>
 </resources>

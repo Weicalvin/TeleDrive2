@@ -9,6 +9,10 @@
     native <methods>;
 }
 
+# sherpa-onnx (AI 字幕) is reached through JNI from the Kotlin API; renaming the
+# classes or methods would break the native bindings.
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+
 # Room entities are constructed reflectively by generated code.
 -keep class com.drdisagree.teledrive.data.local.entity.** { *; }
 -keep class com.drdisagree.teledrive.data.local.dao.** { *; }
