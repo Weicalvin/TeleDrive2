@@ -116,7 +116,8 @@ fun AsrSettingsSheet(
                 Switch(
                     checked = enabled,
                     onCheckedChange = { controller.setEnabled(it) },
-                    enabled = supported
+                    enabled = supported,
+                    modifier = Modifier.playerFocusRing()
                 )
             }
             if (!supported) {
@@ -165,6 +166,7 @@ fun AsrSettingsSheet(
                             role = Role.RadioButton,
                             onClick = { controller.setLanguage(code) }
                         )
+                        .playerFocusRing()
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -185,7 +187,7 @@ fun AsrSettingsSheet(
                     Button(
                         onClick = { controller.installModel() },
                         enabled = supported,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().playerFocusRing()
                     ) {
                         Text(text = stringResource(Res.string.player_ai_download))
                     }
@@ -194,7 +196,7 @@ fun AsrSettingsSheet(
                 AsrModelStatus.DOWNLOADING -> {
                     Button(
                         onClick = { controller.cancelInstall() },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().playerFocusRing()
                     ) {
                         Text(text = stringResource(Res.string.player_ai_cancel))
                     }
@@ -203,7 +205,7 @@ fun AsrSettingsSheet(
                 AsrModelStatus.READY -> {
                     TextButton(
                         onClick = { controller.uninstallModel() },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().playerFocusRing()
                     ) {
                         Text(text = stringResource(Res.string.player_ai_uninstall))
                     }
@@ -243,7 +245,7 @@ fun AsrSettingsSheet(
                         ).show()
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().playerFocusRing()
             ) {
                 Text(text = stringResource(Res.string.player_ai_export))
             }

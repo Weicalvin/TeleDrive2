@@ -77,7 +77,8 @@ fun Video3DSettingsSheet(
                     checked = mode.enabled,
                     onCheckedChange = { checked ->
                         controller.setMode(if (checked) Video3DMode.SBS else Video3DMode.OFF)
-                    }
+                    },
+                    modifier = Modifier.playerFocusRing()
                 )
             }
 
@@ -95,6 +96,7 @@ fun Video3DSettingsSheet(
                             role = Role.RadioButton,
                             onClick = { controller.setMode(candidate) }
                         )
+                        .playerFocusRing()
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -122,7 +124,7 @@ fun Video3DSettingsSheet(
                 onValueChange = { controller.setDepth(it) },
                 valueRange = 0f..1f,
                 enabled = mode.enabled,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().playerFocusRing()
             )
 
             Text(

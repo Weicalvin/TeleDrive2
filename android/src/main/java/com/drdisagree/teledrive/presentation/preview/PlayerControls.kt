@@ -751,6 +751,7 @@ private fun ControlButton(
     IconButton(
         onClick = onClick,
         enabled = enabled,
+        modifier = Modifier.playerFocusRing(),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = if (active) {
                 MaterialTheme.colorScheme.primary.copy(alpha = SURFACE_ALPHA)
