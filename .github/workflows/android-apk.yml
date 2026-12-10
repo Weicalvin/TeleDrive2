@@ -32,24 +32,15 @@ jobs:
           ./gradlew :android:compileDebugKotlin --console=plain --stacktrace > build.log 2>&1
           status=$?
           echo "::notice::EXIT=$status"
-          echo "::notice::LINES=$(wc -l < build.log)"
-          echo "::notice::BYTES=$(wc -c < build.log)"
-          n=0
-          while IFS= read -r line; do
-            n=$((n+1))
-            line="${line//'%'/%25}"
-            line="${line//$'\r'/%0D}"
-            line="${line:0:200}"
-            echo "::notice::L$n $line"
-          done < build.log
+          echo "::notice::LINES=$(wc -l < build.log) BYTES=$(wc -c < build.log)"
+          python3 - <<'PY'
+          data = open('build.log', 'r', errors='replace').read()
+          def esc(s):
+              return s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          for i in range(0, len(data), 3000):
+              print('::notice::' + esc(data[i:i + 3000]))
+          PY
           exit 0
-
-      - name: Assemble debug APK
-        if: false
-        shell: bash
-        run: |
-          ./gradlew :android:assembleDebug -PsplitAbis=false --console=plain 2>&1 | tee apk.log
-          exit "${PIPESTATUS[0]}"
 
       - uses: actions/upload-artifact@v7
         if: always()
