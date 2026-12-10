@@ -28,8 +28,10 @@ jobs:
       - name: Compile
         shell: bash
         run: |
+          set +e
           ./gradlew :android:compileDebugKotlin --console=plain --stacktrace > build.log 2>&1
-          echo "::notice::EXIT=$?"
+          status=$?
+          echo "::notice::EXIT=$status"
           echo "::notice::LINES=$(wc -l < build.log)"
           echo "::notice::BYTES=$(wc -c < build.log)"
           n=0
