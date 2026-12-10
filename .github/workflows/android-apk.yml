@@ -28,13 +28,32 @@ jobs:
       # One APK that carries every ABI, so it installs on the Oculus Go
       # (arm64-v8a) as well as on phones and emulators.
       - name: Assemble debug APK
-        run: ./gradlew :android:assembleDebug -PsplitAbis=false
+        shell: bash
+        run: |
+          set +e
+          ./gradlew :android:assembleDebug -PsplitAbis=false --console=plain 2>&1 | tee build.log
+          status="${PIPESTATUS[0]}"
+          if [ "$status" -ne 0 ]; then
+            echo "### Gradle failed (exit $status)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E "^e: |error:|Unresolved reference|Caused by:|What went wrong|FAILED" build.log \
+              | head -80 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do
+              line="${line//'%'/%25}"
+              line="${line//$'\r'/%0D}"
+              line="${line//$'\n'/%0A}"
+              echo "::error::$line"
+            done < <(grep -E "^e: |error:|Unresolved reference|Caused by:" build.log | head -25)
+            exit "$status"
+          fi
 
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: TeleDrive-android-debug
           path: android/build/outputs/apk/debug/*-universal-debug.apk
-          if-no-files-found: error
+          if-no-files-found: warn
 
   tests:
     name: Unit tests
@@ -50,4 +69,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+        shell: bash
+        run: |
+          set +e
+          ./gradlew testDebugUnitTest --console=plain 2>&1 | tee test.log
+          status="${PIPESTATUS[0]}"
+          if [ "$status" -ne 0 ]; then
+            echo "### Unit tests failed (exit $status)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E "^e: |error:|Unresolved reference|Caused by:|FAILED|> Task .*FAILED" test.log \
+              | head -80 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do
+              line="${line//'%'/%25}"
+              line="${line//$'\r'/%0D}"
+              line="${line//$'\n'/%0A}"
+              echo "::error::$line"
+            done < <(grep -E "^e: |error:|FAILED" test.log | head -25)
+            exit "$status"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unit-test-reports
+          path: "**/build/test-results/**/*.xml"
+          if-no-files-found: warn
