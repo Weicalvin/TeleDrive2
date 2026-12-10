@@ -28,7 +28,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.ThreeDRotation
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Forward10
@@ -332,7 +331,7 @@ fun PlayerControls(
                             if (!audioOnly) {
                                 ExtraControl(expanded || video3DMode.enabled) {
                                     ControlButton(
-                                        icon = Icons.Filled.ThreeDRotation,
+                                        icon = ThreeDIcon,
                                         description = stringResource(Res.string.player_3d),
                                         active = video3DMode.enabled,
                                         onClick = {
