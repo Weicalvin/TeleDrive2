@@ -1,0 +1,42 @@
+name: SettingsDeck APK
+
+on:
+  push:
+    branches: [arena/e97fcf66-teledrive2]
+    paths:
+      - "settings-deck-android/**"
+      - ".github/workflows/settings-deck-apk.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: settings-deck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: settings-deck-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # The project has no Gradle wrapper yet, so use a fixed Gradle version.
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SettingsDeck-debug-apk
+          path: settings-deck-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
