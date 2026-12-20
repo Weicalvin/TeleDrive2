@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">系統設定捷徑</string>
+    <string name="hint_tap">點一下：加到桌面</string>
+    <string name="hint_long">長按：立即開啟</string>
+    <string name="shortcut_added">已送出加到桌面的要求，請在桌面確認</string>
+    <string name="shortcut_unsupported">此啟動器不支援加入桌面捷徑</string>
+    <string name="adb_on">USB 偵錯已開啟</string>
+    <string name="adb_off">USB 偵錯已關閉</string>
+    <string name="adb_need_permission">需要授權：請用電腦執行 adb shell pm grant com.example.settingsshortcuts android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="adb_toggle_title">USB 偵錯開關</string>
+</resources>
