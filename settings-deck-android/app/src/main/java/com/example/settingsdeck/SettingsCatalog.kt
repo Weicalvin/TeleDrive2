@@ -1,4 +1,4 @@
-package com.example.settingsshortcuts
+package com.example.settingsdeck
 
 /**
  * One entry in the catalog.

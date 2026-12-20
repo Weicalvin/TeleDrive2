@@ -1,4 +1,4 @@
-package com.example.settingsshortcuts
+package com.example.settingsdeck
 
 import android.Manifest
 import android.app.Activity

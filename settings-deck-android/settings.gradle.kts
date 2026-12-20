@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SettingsShortcuts"
+rootProject.name = "SettingsDeck"
 include(":app")

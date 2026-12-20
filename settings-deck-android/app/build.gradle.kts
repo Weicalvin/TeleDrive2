@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.settingsshortcuts"
+    namespace = "com.example.settingsdeck"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.settingsshortcuts"
+        applicationId = "com.example.settingsdeck"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

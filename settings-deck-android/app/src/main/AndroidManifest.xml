@@ -131,7 +131,7 @@
     <!--
       Only needed for the "USB 偵錯開關" toggle. Normal apps cannot grant this on the
       phone itself; grant it once from a computer with:
-        adb shell pm grant com.example.settingsshortcuts android.permission.WRITE_SECURE_SETTINGS
+        adb shell pm grant com.example.settingsdeck android.permission.WRITE_SECURE_SETTINGS
     -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
