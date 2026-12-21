@@ -34,6 +34,12 @@ jobs:
           set -o pipefail
           ./gradlew :android:assembleDebug -PsplitAbis=false --stacktrace --console=plain 2>&1 | tee android-build.log
 
+      - name: Summarize build failure
+        if: failure()
+        run: |
+          echo '### Gradle build failure (last 100 lines)' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 100 android-build.log >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
