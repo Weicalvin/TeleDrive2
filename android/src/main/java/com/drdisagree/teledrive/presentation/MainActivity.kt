@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.presentation
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
@@ -88,6 +89,10 @@ class MainActivity : FragmentActivity() {
 
     private val destination = MutableStateFlow<String?>(null)
 
+    private fun isOculusGo(): Boolean =
+        Build.MANUFACTURER.equals("Oculus", ignoreCase = true) ||
+                Build.MODEL.equals("Pacific", ignoreCase = true)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -133,6 +138,10 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isOculusGo()) {
+            // The Go presents Android apps as a floating panel; landscape uses its wide panel well.
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)

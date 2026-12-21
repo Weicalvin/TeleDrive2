@@ -14,7 +14,8 @@ android {
 
     defaultConfig {
         applicationId = "com.drdisagree.teledrive"
-        minSdk = 26
+        // Oculus Go runs Android 7.1 (API 25); keep the APK installable there.
+        minSdk = 25
         targetSdk = 37
         versionCode = libs.versions.appVersionCode.get().toInt()
         versionName = libs.versions.appVersion.get()
@@ -109,6 +110,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

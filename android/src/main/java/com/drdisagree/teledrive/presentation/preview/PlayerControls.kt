@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.SlowMotionVideo
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.SubtitlesOff
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -121,6 +122,8 @@ fun PlayerControls(
     onInteraction: () -> Unit,
     onLock: () -> Unit = {},
     onEnterPip: (() -> Unit)? = null,
+    liveTranslateOn: Boolean = false,
+    onToggleLiveTranslate: () -> Unit = {},
     onPreferredAudioLanguage: (String) -> Unit = {},
     onPreferredSubtitleLanguage: (String) -> Unit = {},
     modifier: Modifier = Modifier
@@ -211,10 +214,6 @@ fun PlayerControls(
             duration = player.duration.coerceAtLeast(0)
             delay(PROGRESS_INTERVAL_MS.milliseconds)
         }
-    }
-
-    LaunchedEffect(visible) {
-        if (!visible) expanded = false
     }
 
     AnimatedVisibility(
@@ -363,6 +362,21 @@ fun PlayerControls(
                                         }
                                     )
                                 }
+                            }
+                            ExtraControl(expanded || liveTranslateOn) {
+                                ControlButton(
+                                    icon = Icons.Filled.Translate,
+                                    description = if (liveTranslateOn) {
+                                        "關閉即時翻譯字幕"
+                                    } else {
+                                        "開啟即時翻譯字幕"
+                                    },
+                                    active = liveTranslateOn,
+                                    onClick = {
+                                        onInteraction()
+                                        onToggleLiveTranslate()
+                                    }
+                                )
                             }
                             ExtraControl(expanded || audioTracks.size > 1) {
                                 ControlButton(
@@ -694,6 +708,7 @@ private fun ControlButton(
     IconButton(
         onClick = onClick,
         enabled = enabled,
+        modifier = Modifier.size(52.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = if (active) {
                 MaterialTheme.colorScheme.primary.copy(alpha = SURFACE_ALPHA)
@@ -732,11 +747,11 @@ private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 private const val SEEK_STEP_MS = 10_000L
 private const val PROGRESS_INTERVAL_MS = 250L
 private const val SEEK_TOLERANCE_MS = 500L
-private const val SCRIM_ALPHA = 0.35f
-private const val SURFACE_ALPHA = 0.35f
+private const val SCRIM_ALPHA = 0.5f
+private const val SURFACE_ALPHA = 0.5f
 private const val SECONDARY_ALPHA = 0.7f
 private const val TRANSPORT_ALPHA = 0.7f
-private val THUMB_WIDTH = 5.dp
+private val THUMB_WIDTH = 8.dp
 private val THUMB_HEIGHT = 26.dp
 private val PLAY_BUTTON_SIZE = 72.dp
 private val PLAY_ICON_SIZE = 36.dp

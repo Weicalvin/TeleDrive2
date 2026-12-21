@@ -3,11 +3,15 @@ package com.drdisagree.teledrive.presentation.preview
 import androidx.compose.material3.Button
 import com.drdisagree.teledrive.resources.common_retry
 import android.graphics.BitmapFactory
+import android.content.Context
 import android.graphics.Color
 import android.net.Uri
+import android.widget.Toast
 import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -40,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +70,8 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
@@ -74,13 +81,30 @@ import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.drdisagree.teledrive.core.media.PipController
 import com.drdisagree.teledrive.core.media.TelegramDataSourceFactory
+import com.drdisagree.teledrive.core.crypto.CredentialCipher
+import com.drdisagree.teledrive.core.translate.CachedCue
+import com.drdisagree.teledrive.core.translate.LiveSubtitle
+import com.drdisagree.teledrive.core.translate.LiveTranslateSettings
+import com.drdisagree.teledrive.core.translate.LiveTranslateSettingsStore
+import com.drdisagree.teledrive.core.translate.PcmTapAudioProcessor
+import com.drdisagree.teledrive.core.translate.SegmentedTranslateClient
+import com.drdisagree.teledrive.core.translate.SubtitleCacheKey
+import com.drdisagree.teledrive.core.translate.SubtitleCacheStore
+import com.drdisagree.teledrive.core.translate.SubtitleExport
+import com.drdisagree.teledrive.core.translate.SubtitleExportFormat
+import com.drdisagree.teledrive.core.translate.coversSegment
 import com.drdisagree.teledrive.core.media.ThumbnailModel
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.player_codec_unsupported
 import com.drdisagree.teledrive.resources.player_playback_failed
 import com.drdisagree.teledrive.resources.player_unlock_controls
 import java.io.File
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.milliseconds
@@ -108,19 +132,147 @@ fun MediaPlayer(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val activePage by rememberUpdatedState(isActivePage)
     val notifyControls by rememberUpdatedState(onControlsVisibilityChanged)
     val audioLanguage by rememberUpdatedState(preferredAudioLanguage)
     val subtitleLanguage by rememberUpdatedState(preferredSubtitleLanguage)
 
     val holder = remember(content) { mutableStateOf<ExoPlayer?>(null) }
+    val credentialCipher = koinInject<CredentialCipher>()
+    val translateStore = remember(context, credentialCipher) {
+        LiveTranslateSettingsStore(context, credentialCipher)
+    }
+    val translateSettings by translateStore.settings.collectAsStateWithLifecycle()
+    val translateClient = remember { SegmentedTranslateClient() }
+    val translateStatus by translateClient.status.collectAsStateWithLifecycle()
+    val liveSubtitle by translateClient.subtitle.collectAsStateWithLifecycle()
+    var showTranslateSettings by remember { mutableStateOf(false) }
+    val tap16k = remember {
+        PcmTapAudioProcessor(16_000) { pcm -> translateClient.sendAudio(pcm) }
+    }
+    DisposableEffect(translateClient) {
+        onDispose {
+            tap16k.tapping = false
+            translateClient.stop()
+        }
+    }
+
+    val subtitleCache = remember(context) { SubtitleCacheStore(context) }
+    val cacheKey = remember(fileId, title, translateSettings.targetLanguage, translateSettings.provider) {
+        SubtitleCacheKey.build(
+            fileIdentity = fileId.ifBlank {
+                when (content) {
+                    is PreviewContent.LocalMedia -> content.path
+                    is PreviewContent.StreamedMedia -> content.remoteFileId
+                    else -> title
+                }
+            },
+            targetLanguage = translateSettings.targetLanguage,
+            provider = translateSettings.provider
+        )
+    }
+    var cachedCues by remember(cacheKey) { mutableStateOf<List<CachedCue>>(emptyList()) }
+    val cachedCuesRef = remember(cacheKey) { AtomicReference<List<CachedCue>>(emptyList()) }
+    var cacheStats by remember { mutableStateOf(0 to 0L) }
+    val positionMsRef = remember { AtomicLong(0L) }
+    var positionMs by remember { mutableStateOf(0L) }
+
+    LaunchedEffect(cacheKey) {
+        val loaded = withContext(Dispatchers.IO) { subtitleCache.load(cacheKey) }
+        cachedCuesRef.set(loaded)
+        cachedCues = loaded
+        cacheStats = withContext(Dispatchers.IO) { subtitleCache.stats() }
+    }
+
+    fun startTranslate(settings: LiveTranslateSettings) {
+        // Cached subtitles remain available without a key; new audio requires one.
+        if (settings.apiKey.isBlank()) return
+        tap16k.tapping = true
+        translateClient.start(
+            settings = settings.copy(enabled = true),
+            positionMsProvider = { positionMsRef.get() },
+            isSegmentCached = { startMs, endMs ->
+                cachedCuesRef.get().coversSegment(startMs, endMs)
+            },
+            onCue = { cue ->
+                coroutineScope.launch {
+                    val updated = withContext(Dispatchers.IO) {
+                        subtitleCache.mergeCue(cacheKey, title, cue)
+                    }
+                    cachedCuesRef.set(updated)
+                    cachedCues = updated
+                    cacheStats = withContext(Dispatchers.IO) { subtitleCache.stats() }
+                }
+            }
+        )
+    }
+
+    LaunchedEffect(
+        isActivePage,
+        translateSettings.enabled,
+        translateSettings.provider,
+        translateSettings.apiKey,
+        translateSettings.targetLanguage
+    ) {
+        if (isActivePage && translateSettings.enabled && translateSettings.apiKey.isNotBlank()) {
+            startTranslate(translateSettings)
+        } else {
+            tap16k.tapping = false
+            translateClient.stop()
+        }
+    }
+
+    var pendingExport by remember { mutableStateOf<String?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("*/*")
+    ) { uri ->
+        val text = pendingExport
+        pendingExport = null
+        if (uri != null && text != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { output ->
+                    output.write(text.toByteArray(Charsets.UTF_8))
+                } ?: error("Could not open the selected destination")
+            }.onSuccess {
+                Toast.makeText(context, "字幕檔已匯出", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, "字幕檔匯出失敗", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    fun exportSubtitles(format: SubtitleExportFormat, bilingual: Boolean) {
+        if (cachedCues.isEmpty()) return
+        pendingExport = SubtitleExport.format(cachedCues, format, bilingual)
+        exportLauncher.launch(
+            SubtitleExport.fileName(title, translateSettings.targetLanguage, format)
+        )
+    }
+
     val player = holder.value
+    LaunchedEffect(player) {
+        while (player != null) {
+            val current = player.currentPosition.coerceAtLeast(0)
+            positionMsRef.set(current)
+            positionMs = current
+            delay(250)
+        }
+    }
     val failedDecoders = remember(content) { mutableSetOf<String>() }
 
     LaunchedEffect(holder, isActivePage) {
         if (!isActivePage || holder.value != null) return@LaunchedEffect
-        val renderers = DefaultRenderersFactory(context)
-            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+        val renderers = object : DefaultRenderersFactory(context) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioOutputPlaybackParams: Boolean
+            ): AudioSink = DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                .setAudioProcessors(arrayOf(tap16k))
+                .build()
+        }.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
             .setMediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
                 MediaCodecSelector.DEFAULT
@@ -367,6 +519,54 @@ fun MediaPlayer(
                 }
             }
         }
+        val cachedCueNow = cachedCues.firstOrNull { cue ->
+            positionMs >= cue.startMs && positionMs <= cue.endMs + 1_500L
+        }
+        val displaySubtitle = cachedCueNow?.let { cue ->
+            LiveSubtitle(cue.sourceText, cue.translatedText, isFinal = true)
+        } ?: liveSubtitle
+        if (translateSettings.enabled && isActivePage && !inPipMode) {
+            LiveTranslateOverlay(
+                subtitle = displaySubtitle,
+                status = translateStatus,
+                showSourceText = translateSettings.showSourceText,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = if (controlsVisible) 108.dp else 36.dp)
+            )
+        }
+        if (showTranslateSettings) {
+            LiveTranslateSettingsDialog(
+                settings = translateSettings,
+                cachedCueCount = cachedCues.size,
+                cacheVideoCount = cacheStats.first,
+                cacheSizeBytes = cacheStats.second,
+                onExportSubtitles = { format, bilingual ->
+                    exportSubtitles(format, bilingual)
+                },
+                onClearCurrentCache = {
+                    coroutineScope.launch {
+                        withContext(Dispatchers.IO) { subtitleCache.clear(cacheKey) }
+                        cachedCuesRef.set(emptyList())
+                        cachedCues = emptyList()
+                        cacheStats = withContext(Dispatchers.IO) { subtitleCache.stats() }
+                    }
+                },
+                onClearAllCache = {
+                    coroutineScope.launch {
+                        withContext(Dispatchers.IO) { subtitleCache.clearAll() }
+                        cachedCuesRef.set(emptyList())
+                        cachedCues = emptyList()
+                        cacheStats = withContext(Dispatchers.IO) { subtitleCache.stats() }
+                    }
+                },
+                onDismiss = { showTranslateSettings = false },
+                onSave = { saved ->
+                    translateStore.update { saved.copy(enabled = saved.apiKey.isNotBlank()) }
+                    showTranslateSettings = false
+                }
+            )
+        }
         if (!inPipMode) {
             PlayerGestureArea(
                 onTap = {
@@ -402,6 +602,16 @@ fun MediaPlayer(
                     locked = true
                     lockHintVisible = true
                     notifyControls(false)
+                },
+                liveTranslateOn = translateSettings.enabled,
+                onToggleLiveTranslate = {
+                    if (translateSettings.enabled) {
+                        translateStore.update { it.copy(enabled = false) }
+                    } else if (translateSettings.apiKey.isBlank() && cachedCues.isEmpty()) {
+                        showTranslateSettings = true
+                    } else {
+                        translateStore.update { it.copy(enabled = true) }
+                    }
                 },
                 onPreferredAudioLanguage = onPreferredAudioLanguage,
                 onPreferredSubtitleLanguage = onPreferredSubtitleLanguage

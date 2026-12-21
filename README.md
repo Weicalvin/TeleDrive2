@@ -131,9 +131,16 @@ The universal one carries every architecture at once, so prefer a specific build
 unless you need the fallback. Most of that size is TDLib, the official Telegram
 library the app is built on.
 
+**Oculus Go:** use the `universal` APK for sideloading. TeleDrive supports the Go's
+Android 7.1 (API 25) minimum, opens in landscape on the headset, and its main
+navigation can be operated with the Go controller's D-pad and select/back buttons.
+Enable Developer Mode for the headset, connect it to a computer with ADB, then
+install with `adb install -r TeleDrive-<version>-universal-release.apk`. The app
+runs as a regular 2D Android panel; it is not an immersive VR app.
+
 ## Requirements
 
-- Android 8.0 (API 26) or newer, 64-bit Windows 10+, Linux x86_64, or macOS on
+- Android 7.1 (API 25) or newer, 64-bit Windows 10+, Linux x86_64, or macOS on
   Apple Silicon
 - A Telegram account
 - Your own Telegram API credentials, free from

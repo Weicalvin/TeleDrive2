@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.domain.model.DriveFile
@@ -54,7 +53,7 @@ fun FileListItem(
     val background = if (selected) {
         MaterialTheme.colorScheme.secondaryContainer
     } else {
-        Color.Transparent
+        MaterialTheme.colorScheme.surfaceContainerLow
     }
     Row(
         modifier = modifier
@@ -69,7 +68,7 @@ fun FileListItem(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
-            .padding(horizontal = 12.dp, vertical = if (compact) 4.dp else 8.dp),
+            .padding(horizontal = 14.dp, vertical = if (compact) 6.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box {
@@ -77,7 +76,7 @@ fun FileListItem(
                 file = file,
                 contentDescription = null,
                 modifier = Modifier
-                    .size(if (compact) 38.dp else 48.dp)
+                    .size(if (compact) 44.dp else 56.dp)
                     .clip(MaterialTheme.shapes.medium)
             )
             if (checked) {

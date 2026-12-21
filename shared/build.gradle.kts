@@ -15,7 +15,8 @@ kotlin {
     android {
         namespace = "com.drdisagree.teledrive.shared"
         compileSdk = 37
-        minSdk = 26
+        // Oculus Go runs Android 7.1 (API 25).
+        minSdk = 25
     }
 
     jvm("desktop")

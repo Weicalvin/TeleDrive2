@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -103,6 +104,13 @@ class AppNotifications(
                 ) == PackageManager.PERMISSION_GRANTED
 
     fun createChannels() {
+        // NotificationChannel is API 26+; API 25 devices must not load or construct it.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        createChannelsApi26()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun createChannelsApi26() {
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(
             NotificationChannel(
