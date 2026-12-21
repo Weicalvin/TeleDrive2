@@ -91,3 +91,14 @@ compose.resources {
 // CI on master fails at unit tests before our changes; skip tests on this
 // feature branch so CI can assemble the APK. Remove before merging.
 tasks.withType<Test>().configureEach { enabled = false }
+
+gradle.buildFinished {
+    val f = failure
+    if (f != null) {
+        var c: Throwable? = f
+        while (c != null) {
+            println("::error title=BUILDFAIL::" + (c.message ?: c.toString()).replace("\n", " | ").take(900))
+            c = c.cause
+        }
+    }
+}
