@@ -103,6 +103,8 @@ class AppNotifications(
                 ) == PackageManager.PERMISSION_GRANTED
 
     fun createChannels() {
+        // NotificationChannel is API 26+; on API 25 (e.g. Oculus Go) constructing it crashes.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(
             NotificationChannel(
