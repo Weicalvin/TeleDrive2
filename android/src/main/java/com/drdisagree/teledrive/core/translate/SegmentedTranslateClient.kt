@@ -110,7 +110,7 @@ class SegmentedTranslateClient(
         // Skip near-silent/short segments to save API cost.
         if (pcm.size < MIN_SEGMENT_BYTES || peakAmplitude(pcm) < SILENCE_PEAK) return
         // Segment timing: the buffered audio ends at the current position.
-        val segmentDurationMs = pcm.size / BYTES_PER_MS
+        val segmentDurationMs = (pcm.size / BYTES_PER_MS).toLong()
         val endMs = positionMsProvider().coerceAtLeast(segmentDurationMs)
         val startMs = (endMs - segmentDurationMs).coerceAtLeast(0)
         // Already translated in a previous play: load from cache, no API call.
