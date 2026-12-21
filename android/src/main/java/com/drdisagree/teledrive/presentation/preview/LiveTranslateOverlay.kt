@@ -1,6 +1,8 @@
 package com.drdisagree.teledrive.presentation.preview
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -110,7 +112,7 @@ fun LiveTranslateSettingsDialog(
         onDismissRequest = onDismiss,
         title = { Text("即時翻譯字幕") },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     "使用開源 Mimi 的即時翻譯方式，語音送到你選的雲端服務辨識翻譯，" +
                         "需要你自己的 API Key，服務商可能收費。Key 只存在這台裝置。",

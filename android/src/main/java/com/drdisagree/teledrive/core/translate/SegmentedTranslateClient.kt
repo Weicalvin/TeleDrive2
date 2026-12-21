@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.core.translate
 
 import android.util.Base64
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -133,6 +134,7 @@ class SegmentedTranslateClient(
             }
             _status.value = LiveTranslateStatus.Listening
         }.onFailure { error ->
+            if (error is CancellationException) throw error
             _status.value = LiveTranslateStatus.Error(error.message ?: "翻譯失敗")
         }
     }

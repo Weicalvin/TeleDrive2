@@ -123,7 +123,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
-    // WebSocket client for Mimi-style live translation providers.
+    // HTTP client for segmented cloud translation providers (Gemini/OpenAI).
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)

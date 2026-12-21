@@ -84,6 +84,7 @@ import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.media.PipController
 import com.drdisagree.teledrive.core.media.TelegramDataSourceFactory
 import com.drdisagree.teledrive.core.translate.SegmentedTranslateClient
+import com.drdisagree.teledrive.core.translate.LiveTranslateSettings
 import com.drdisagree.teledrive.core.translate.LiveTranslateSettingsStore
 import com.drdisagree.teledrive.core.translate.PcmTapAudioProcessor
 import com.drdisagree.teledrive.core.translate.CachedCue
@@ -179,10 +180,7 @@ fun MediaPlayer(
         cachedCues = withContext(Dispatchers.IO) { subtitleCache.load(cacheKey) }
         cacheStats = withContext(Dispatchers.IO) { subtitleCache.stats() }
     }
-    fun startTranslate(
-        settings: com.drdisagree.teledrive.core.translate.LiveTranslateSettings =
-            translateSettings
-    ) {
+    fun startTranslate(settings: LiveTranslateSettings) {
         // Cached cues display without an API key; only new segments need one.
         if (settings.apiKey.isBlank()) return
         applyTranslateTaps(true)
@@ -194,6 +192,11 @@ fun MediaPlayer(
                 cachedCues = subtitleCache.mergeCue(cacheKey, title, cue)
             }
         )
+    }
+    // Settings load synchronously from SharedPreferences, so an enabled
+    // state persisted from a previous session can start tapping right away.
+    LaunchedEffect(Unit) {
+        if (translateSettings.enabled) startTranslate(translateSettings)
     }
     var pendingExport by remember { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(
@@ -237,8 +240,10 @@ fun MediaPlayer(
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
-                enableAudioTrackPlaybackParams: Boolean
+                enableAudioOutputPlaybackParams: Boolean
             ): AudioSink = DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                 .setAudioProcessors(arrayOf(tap16k))
                 .build()
         }
@@ -565,7 +570,7 @@ fun MediaPlayer(
         val displaySubtitle = cachedCueNow?.let {
             LiveSubtitle(it.sourceText, it.translatedText, isFinal = true)
         } ?: liveSubtitle
-        if ((translateSettings.enabled || cachedCues.isNotEmpty()) && !inPipMode) {
+        if (translateSettings.enabled && !inPipMode) {
             LiveTranslateOverlay(
                 subtitle = displaySubtitle,
                 status = translateStatus,
@@ -651,7 +656,7 @@ fun MediaPlayer(
                         showTranslateSettings = true
                     } else {
                         translateStore.update { it.copy(enabled = true) }
-                        startTranslate()
+                        startTranslate(translateSettings)
                     }
                 },
                 onPreferredAudioLanguage = onPreferredAudioLanguage,

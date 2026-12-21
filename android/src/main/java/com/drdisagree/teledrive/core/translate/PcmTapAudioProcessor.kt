@@ -54,7 +54,7 @@ class PcmTapAudioProcessor(
         output.flip()
     }
 
-    override fun onFlush() {
+    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         resampler?.reset()
     }
 
