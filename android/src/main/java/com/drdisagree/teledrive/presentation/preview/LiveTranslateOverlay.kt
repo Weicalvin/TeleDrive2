@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drdisagree.teledrive.core.translate.CachedCue
 import com.drdisagree.teledrive.core.translate.LiveSubtitle
+import com.drdisagree.teledrive.core.translate.LiveTranslateMode
 import com.drdisagree.teledrive.core.translate.LiveTranslateProvider
 import com.drdisagree.teledrive.core.translate.LiveTranslateSettings
 import com.drdisagree.teledrive.core.translate.LiveTranslateStatus
@@ -224,11 +225,26 @@ fun LiveTranslateSettingsDialog(
     onClearCurrentCache: () -> Unit = {},
     onClearAllCache: () -> Unit = {}
 ) {
-    var apiKey by remember(settings) { mutableStateOf(settings.apiKey) }
     var targetLanguage by remember(settings) { mutableStateOf(settings.targetLanguage) }
     var provider by remember(settings) { mutableStateOf(settings.provider) }
+    var mode by remember(settings) { mutableStateOf(settings.mode) }
+    var liveModel by remember(settings) { mutableStateOf(settings.liveModel) }
     var showSource by remember(settings) { mutableStateOf(settings.showSourceText) }
-    var model by remember(settings) { mutableStateOf(settings.model) }
+    // Per-provider fields, edited in place and saved back as maps.
+    var providerKeys by remember(settings) {
+        mutableStateOf(settings.providerKeys.toMutableMap())
+    }
+    var providerBaseUrls by remember(settings) {
+        mutableStateOf(settings.providerBaseUrls.toMutableMap())
+    }
+    var providerModels by remember(settings) {
+        mutableStateOf(settings.providerModels.toMutableMap())
+    }
+    val apiKey = providerKeys[provider.name].orEmpty()
+        .ifBlank { if (provider == settings.provider) settings.apiKey else "" }
+    val baseUrl = providerBaseUrls[provider.name].orEmpty()
+    val model = providerModels[provider.name].orEmpty()
+        .ifBlank { if (provider == settings.provider) settings.model else "" }
     var fontScale by remember(settings) { mutableStateOf(settings.subtitleFontScale) }
     var bottomPadding by remember(settings) {
         mutableStateOf(settings.subtitleBottomPaddingDp)
@@ -250,24 +266,51 @@ fun LiveTranslateSettingsDialog(
                 TextButton(onClick = onShowHistory) {
                     Text("字幕歷史（本支已翻譯 $cachedCueCount 段，點選跳轉）")
                 }
-                LiveTranslateProvider.entries.forEach { option ->
-                    TextButton(
-                        onClick = {
-                            provider = option
-                            // A model typed for the other provider would be
-                            // sent to the wrong API; reset to its default.
-                            if (model.isNotBlank() && model !in option.suggestedModels) {
-                                model = ""
-                            }
-                        }
-                    ) {
+                Text("翻譯模式", style = MaterialTheme.typography.titleSmall)
+                LiveTranslateMode.entries.forEach { option ->
+                    TextButton(onClick = { mode = option }) {
                         Text(
-                            (if (provider == option) "● " else "○ ") + option.displayName
+                            (if (mode == option) "● " else "○ ") + option.displayName +
+                                when (option) {
+                                    LiveTranslateMode.SIMULTANEOUS ->
+                                        "（語音翻譯模型一次完成）"
+                                    LiveTranslateMode.ASR_MT ->
+                                        "（先辨識原文再翻譯）"
+                                    LiveTranslateMode.SOURCE_ONLY -> ""
+                                }
+                        )
+                    }
+                }
+                if (mode == LiveTranslateMode.SIMULTANEOUS) {
+                    OutlinedTextField(
+                        value = liveModel,
+                        onValueChange = { liveModel = it.trim() },
+                        label = {
+                            Text(
+                                "同聲傳譯語音翻譯模型（預設 " +
+                                    LiveTranslateSettings.DEFAULT_LIVE_MODEL + "）"
+                            )
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Text("供應商", style = MaterialTheme.typography.titleSmall)
+                LiveTranslateProvider.entries.forEach { option ->
+                    TextButton(onClick = { provider = option }) {
+                        Text(
+                            (if (provider == option) "● " else "○ ") + option.displayName +
+                                if (option.supportsAsr) "" else "（僅翻譯，辨識借用 Gemini/OpenAI）"
                         )
                     }
                 }
                 provider.suggestedModels.forEach { option ->
-                    TextButton(onClick = { model = option }) {
+                    TextButton(
+                        onClick = {
+                            providerModels = providerModels.toMutableMap()
+                                .apply { put(provider.name, option) }
+                        }
+                    ) {
                         Text(
                             (if (model == option ||
                                 (model.isBlank() && option == provider.modelName)
@@ -277,15 +320,44 @@ fun LiveTranslateSettingsDialog(
                 }
                 OutlinedTextField(
                     value = model,
-                    onValueChange = { model = it.trim() },
-                    label = { Text("模型（空白＝預設 ${provider.modelName}）") },
+                    onValueChange = {
+                        providerModels = providerModels.toMutableMap()
+                            .apply { put(provider.name, it.trim()) }
+                    },
+                    label = {
+                        Text(
+                            if (provider.modelName.isBlank()) {
+                                "模型（ASR+翻譯可用 asr模型+翻譯模型）"
+                            } else {
+                                "模型（空白＝預設 ${provider.modelName}）"
+                            }
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = baseUrl,
+                    onValueChange = {
+                        providerBaseUrls = providerBaseUrls.toMutableMap()
+                            .apply { put(provider.name, it.trim()) }
+                    },
+                    label = {
+                        Text(
+                            "Base URL（空白＝預設 " +
+                                provider.defaultBaseUrl.ifBlank { "需自行填寫" } + "）"
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = apiKey,
-                    onValueChange = { apiKey = it.trim() },
-                    label = { Text("API Key") },
+                    onValueChange = {
+                        providerKeys = providerKeys.toMutableMap()
+                            .apply { put(provider.name, it.trim()) }
+                    },
+                    label = { Text("${provider.displayName} API Key") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -358,7 +430,15 @@ fun LiveTranslateSettingsDialog(
                     onSave(
                         settings.copy(
                             provider = provider,
+                            mode = mode,
+                            liveModel = liveModel.ifBlank {
+                                LiveTranslateSettings.DEFAULT_LIVE_MODEL
+                            },
                             apiKey = apiKey,
+                            baseUrl = baseUrl,
+                            providerKeys = providerKeys.toMap(),
+                            providerBaseUrls = providerBaseUrls.toMap(),
+                            providerModels = providerModels.toMap(),
                             targetLanguage = targetLanguage.ifBlank { "zh-TW" },
                             showSourceText = showSource,
                             model = model,

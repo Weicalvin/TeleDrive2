@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
 
 /**
  * Persists live-translation settings locally only. The API key is supplied
@@ -18,26 +19,60 @@ class LiveTranslateSettingsStore(context: Context) {
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<LiveTranslateSettings> = _settings.asStateFlow()
 
-    private fun load(): LiveTranslateSettings = LiveTranslateSettings(
-        enabled = prefs.getBoolean(KEY_ENABLED, false),
-        provider = runCatching {
+    private fun loadMap(key: String): Map<String, String> {
+        val raw = prefs.getString(key, null) ?: return emptyMap()
+        val json = runCatching { JSONObject(raw) }.getOrNull() ?: return emptyMap()
+        return json.keys().asSequence().associateWith { json.optString(it) }
+    }
+
+    private fun load(): LiveTranslateSettings {
+        val provider = runCatching {
             LiveTranslateProvider.valueOf(prefs.getString(KEY_PROVIDER, null) ?: "")
-        }.getOrDefault(LiveTranslateProvider.GEMINI),
-        apiKey = prefs.getString(KEY_API_KEY, "") ?: "",
+        }.getOrDefault(LiveTranslateProvider.GEMINI)
+        val legacyKey = prefs.getString(KEY_API_KEY, "") ?: ""
+        val legacyModel = prefs.getString(KEY_MODEL, "") ?: ""
+        val keys = loadMap(KEY_PROVIDER_KEYS).toMutableMap()
+        if (legacyKey.isNotBlank() && keys[provider.name].isNullOrBlank()) {
+            keys[provider.name] = legacyKey
+        }
+        val models = loadMap(KEY_PROVIDER_MODELS).toMutableMap()
+        if (legacyModel.isNotBlank() && models[provider.name].isNullOrBlank()) {
+            models[provider.name] = legacyModel
+        }
+        return LiveTranslateSettings(
+        enabled = prefs.getBoolean(KEY_ENABLED, false),
+        provider = provider,
+        mode = runCatching {
+            LiveTranslateMode.valueOf(prefs.getString(KEY_MODE, null) ?: "")
+        }.getOrDefault(LiveTranslateMode.ASR_MT),
+        liveModel = prefs.getString(KEY_LIVE_MODEL, null)
+            ?.ifBlank { LiveTranslateSettings.DEFAULT_LIVE_MODEL }
+            ?: LiveTranslateSettings.DEFAULT_LIVE_MODEL,
+        apiKey = keys[provider.name] ?: legacyKey,
+        baseUrl = loadMap(KEY_PROVIDER_BASE_URLS)[provider.name] ?: "",
+        providerKeys = keys,
+        providerBaseUrls = loadMap(KEY_PROVIDER_BASE_URLS),
+        providerModels = models,
         targetLanguage = prefs.getString(KEY_TARGET_LANGUAGE, "zh-TW") ?: "zh-TW",
         showSourceText = prefs.getBoolean(KEY_SHOW_SOURCE, true),
-        model = prefs.getString(KEY_MODEL, "") ?: "",
+        model = models[provider.name] ?: legacyModel,
         subtitleFontScale = prefs.getFloat(KEY_FONT_SCALE, 1f).coerceIn(0.8f, 1.6f),
         subtitleBottomPaddingDp = prefs.getInt(KEY_BOTTOM_PADDING, 36).coerceIn(8, 160),
         subtitleBackgroundAlpha = prefs.getFloat(KEY_BG_ALPHA, 0.55f).coerceIn(0f, 0.9f)
-    )
+        )
+    }
 
     fun update(transform: (LiveTranslateSettings) -> LiveTranslateSettings) {
         val next = transform(_settings.value)
         prefs.edit()
             .putBoolean(KEY_ENABLED, next.enabled)
             .putString(KEY_PROVIDER, next.provider.name)
-            .putString(KEY_API_KEY, next.apiKey)
+            .putString(KEY_MODE, next.mode.name)
+            .putString(KEY_LIVE_MODEL, next.liveModel)
+            .putString(KEY_PROVIDER_KEYS, JSONObject(next.providerKeys).toString())
+            .putString(KEY_PROVIDER_BASE_URLS, JSONObject(next.providerBaseUrls).toString())
+            .putString(KEY_PROVIDER_MODELS, JSONObject(next.providerModels).toString())
+            .putString(KEY_API_KEY, next.effectiveApiKey())
             .putString(KEY_TARGET_LANGUAGE, next.targetLanguage)
             .putBoolean(KEY_SHOW_SOURCE, next.showSourceText)
             .putString(KEY_MODEL, next.model)
@@ -52,6 +87,11 @@ class LiveTranslateSettingsStore(context: Context) {
         const val PREFS_NAME = "live_translate"
         const val KEY_ENABLED = "enabled"
         const val KEY_PROVIDER = "provider"
+        const val KEY_MODE = "mode"
+        const val KEY_LIVE_MODEL = "live_model"
+        const val KEY_PROVIDER_KEYS = "provider_keys"
+        const val KEY_PROVIDER_BASE_URLS = "provider_base_urls"
+        const val KEY_PROVIDER_MODELS = "provider_models"
         const val KEY_API_KEY = "api_key"
         const val KEY_TARGET_LANGUAGE = "target_language"
         const val KEY_SHOW_SOURCE = "show_source_text"

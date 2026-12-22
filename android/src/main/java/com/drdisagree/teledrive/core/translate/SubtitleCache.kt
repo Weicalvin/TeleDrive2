@@ -35,14 +35,21 @@ object SubtitleCacheKey {
         fileIdentity: String,
         targetLanguage: String,
         provider: LiveTranslateProvider,
-        model: String = ""
+        model: String = "",
+        mode: LiveTranslateMode = LiveTranslateMode.ASR_MT,
+        liveModel: String = "",
+        baseUrl: String = ""
     ): String {
-        // Default model keeps the pre-model-selection cache key unchanged.
         val raw = listOf(
             fileIdentity.trim(),
             targetLanguage.trim().lowercase(),
             provider.name,
-            model.ifBlank { provider.modelName }
+            model.ifBlank { provider.modelName },
+            mode.name,
+            if (mode == LiveTranslateMode.SIMULTANEOUS) {
+                liveModel.ifBlank { LiveTranslateSettings.DEFAULT_LIVE_MODEL }
+            } else "",
+            baseUrl.trim().trimEnd('/').lowercase()
         ).joinToString("|")
         return sha256Hex(raw)
     }

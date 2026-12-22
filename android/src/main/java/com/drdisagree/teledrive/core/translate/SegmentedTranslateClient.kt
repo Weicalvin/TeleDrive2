@@ -66,7 +66,11 @@ class SegmentedTranslateClient(
         this.positionMsProvider = positionMsProvider
         this.isSegmentCached = isSegmentCached
         this.onCue = onCue
-        if (settings.apiKey.isBlank()) {
+        val keylessOk = settings.provider == LiveTranslateProvider.DEEPLX ||
+            settings.provider == LiveTranslateProvider.CHATMOCK
+        if (!keylessOk && settings.effectiveApiKey().isBlank() &&
+            settings.providerKeys.values.all { it.isBlank() }
+        ) {
             _status.value = LiveTranslateStatus.Error("尚未設定 API Key")
             return
         }
@@ -116,9 +120,23 @@ class SegmentedTranslateClient(
         // Already translated in a previous play: load from cache, no API call.
         if (isSegmentCached(startMs, endMs)) return
         runCatching {
-            when (current.provider) {
-                LiveTranslateProvider.GEMINI -> translateWithGemini(current, pcm)
-                LiveTranslateProvider.OPENAI_WHISPER -> translateWithOpenAi(current, pcm)
+            when (current.mode) {
+                LiveTranslateMode.SIMULTANEOUS -> simultaneous(current, pcm)
+                LiveTranslateMode.SOURCE_ONLY ->
+                    LiveSubtitle(sourceText = transcribe(current, pcm))
+                LiveTranslateMode.ASR_MT -> when (current.provider) {
+                    LiveTranslateProvider.GEMINI -> translateWithGemini(current, pcm)
+                    LiveTranslateProvider.OPENAI_WHISPER ->
+                        translateWithOpenAi(current, pcm)
+                    else -> {
+                        val source = transcribe(current, pcm)
+                        if (source.isBlank()) LiveSubtitle()
+                        else LiveSubtitle(
+                            sourceText = source,
+                            translatedText = machineTranslate(current, source)
+                        )
+                    }
+                }
             }
         }.onSuccess { subtitle ->
             if (subtitle.sourceText.isNotBlank() || subtitle.translatedText.isNotBlank()) {
@@ -168,10 +186,10 @@ class SegmentedTranslateClient(
         )
         val request = Request.Builder()
             .url(
-                "https://generativelanguage.googleapis.com/v1beta/models/" +
+                settings.effectiveBaseUrl() + "/v1beta/models/" +
                     settings.effectiveModel().substringBefore('+') + ":generateContent"
             )
-            .header("x-goog-api-key", settings.apiKey)
+            .header("x-goog-api-key", settings.effectiveApiKey())
             .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
         httpClient.newCall(request).execute().use { response ->
@@ -201,8 +219,8 @@ class SegmentedTranslateClient(
             .build()
         val source = httpClient.newCall(
             Request.Builder()
-                .url("https://api.openai.com/v1/audio/transcriptions")
-                .header("Authorization", "Bearer ${settings.apiKey}")
+                .url(settings.effectiveBaseUrl() + "/audio/transcriptions")
+                .header("Authorization", "Bearer ${settings.effectiveApiKey()}")
                 .post(transcribeBody)
                 .build()
         ).execute().use { response ->
@@ -227,8 +245,8 @@ class SegmentedTranslateClient(
             )
         val translation = httpClient.newCall(
             Request.Builder()
-                .url("https://api.openai.com/v1/chat/completions")
-                .header("Authorization", "Bearer ${settings.apiKey}")
+                .url(settings.effectiveBaseUrl() + "/chat/completions")
+                .header("Authorization", "Bearer ${settings.effectiveApiKey()}")
                 .post(translateBody.toString().toRequestBody(JSON_MEDIA_TYPE))
                 .build()
         ).execute().use { response ->
@@ -238,6 +256,328 @@ class SegmentedTranslateClient(
                 .getJSONObject("message").optString("content").trim()
         }
         return LiveSubtitle(sourceText = source, translatedText = translation)
+    }
+
+
+    // ---- MIMI modes: 同聲傳譯 / ASR+MT / 不翻譯, extra providers ----
+    // xAI Grok, DeepL, DeepLX, OpenAI-compatible and ChatMock endpoints are
+    // implemented from their public API shapes; not yet device-verified.
+
+    private fun simultaneous(
+        settings: LiveTranslateSettings,
+        pcm: ByteArray
+    ): LiveSubtitle {
+        if (!settings.provider.supportsAsr) {
+            // MT-only provider cannot take audio: ASR fallback + MT.
+            val source = transcribe(settings, pcm)
+            if (source.isBlank()) return LiveSubtitle()
+            return LiveSubtitle(source, machineTranslate(settings, source))
+        }
+        val liveModel = settings.liveModel.ifBlank {
+            LiveTranslateSettings.DEFAULT_LIVE_MODEL
+        }
+        if (settings.provider == LiveTranslateProvider.GEMINI) {
+            return geminiAudio(
+                settings, pcm, liveModel, settings.effectiveApiKey(),
+                settings.effectiveBaseUrl()
+            )
+        }
+        // OpenAI-style chat with input_audio (Grok / compatible / ChatMock).
+        val base = settings.effectiveBaseUrl()
+        check(base.isNotBlank()) { "請先設定 Base URL" }
+        val wavBase64 = Base64.encodeToString(wavBytes(pcm, SAMPLE_RATE), Base64.NO_WRAP)
+        val body = JSONObject()
+            .put("model", liveModel)
+            .put(
+                "messages",
+                JSONArray().put(
+                    JSONObject().put("role", "user").put(
+                        "content",
+                        JSONArray()
+                            .put(
+                                JSONObject().put("type", "text").put(
+                                    "text",
+                                    "Transcribe this speech and translate it to " +
+                                        settings.targetLanguage +
+                                        " (Traditional Chinese if zh-TW). Reply JSON only: " +
+                                        "{\"source\":\"...\",\"translation\":\"...\"}"
+                                )
+                            )
+                            .put(
+                                JSONObject().put("type", "input_audio").put(
+                                    "input_audio",
+                                    JSONObject().put("data", wavBase64)
+                                        .put("format", "wav")
+                                )
+                            )
+                    )
+                )
+            )
+        val answer = postJson(
+            "$base/chat/completions", body, settings.effectiveApiKey()
+        ).getJSONArray("choices").getJSONObject(0)
+            .getJSONObject("message").optString("content")
+        return parseSubtitleJson(answer)
+    }
+
+    private fun transcribe(settings: LiveTranslateSettings, pcm: ByteArray): String {
+        val provider = settings.provider
+        if (!provider.supportsAsr) {
+            // DeepL / DeepLX are MT-only: borrow Gemini or OpenAI for ASR.
+            val geminiKey = settings.keyFor(LiveTranslateProvider.GEMINI)
+            if (geminiKey.isNotBlank()) {
+                return geminiAudio(
+                    settings, pcm,
+                    LiveTranslateProvider.GEMINI.modelName, geminiKey,
+                    LiveTranslateProvider.GEMINI.defaultBaseUrl,
+                    transcribeOnly = true
+                ).sourceText
+            }
+            val openAiKey = settings.keyFor(LiveTranslateProvider.OPENAI_WHISPER)
+            if (openAiKey.isNotBlank()) {
+                return transcribeOpenAiStyle(
+                    LiveTranslateProvider.OPENAI_WHISPER.defaultBaseUrl,
+                    openAiKey, "whisper-1", pcm
+                )
+            }
+            error("此供應商僅翻譯，請另外設定 Gemini 或 OpenAI 的 API Key 做語音辨識")
+        }
+        return when (provider) {
+            LiveTranslateProvider.GEMINI -> geminiAudio(
+                settings, pcm, settings.effectiveModel().substringBefore('+'),
+                settings.effectiveApiKey(), settings.effectiveBaseUrl(),
+                transcribeOnly = true
+            ).sourceText
+            else -> transcribeOpenAiStyle(
+                settings.effectiveBaseUrl(), settings.effectiveApiKey(),
+                asrModelOf(settings), pcm
+            )
+        }
+    }
+
+    private fun asrModelOf(settings: LiveTranslateSettings): String {
+        val parts = settings.effectiveModel().split("+", limit = 2)
+        return when (settings.provider) {
+            LiveTranslateProvider.OPENAI_WHISPER,
+            LiveTranslateProvider.OPENAI_COMPATIBLE,
+            LiveTranslateProvider.CHATMOCK ->
+                parts[0].ifBlank { "whisper-1" }
+            LiveTranslateProvider.XAI_GROK ->
+                if (parts.size > 1) parts[0] else "whisper-1"
+            else -> parts[0]
+        }
+    }
+
+    private fun chatModelOf(settings: LiveTranslateSettings): String {
+        val parts = settings.effectiveModel().split("+", limit = 2)
+        return when (settings.provider) {
+            LiveTranslateProvider.OPENAI_WHISPER ->
+                parts.getOrNull(1)?.ifBlank { "gpt-4o-mini" } ?: "gpt-4o-mini"
+            LiveTranslateProvider.XAI_GROK ->
+                parts.getOrNull(1) ?: parts[0].ifBlank { "grok-4-fast" }
+            else -> parts.getOrNull(1) ?: parts[0]
+        }
+    }
+
+    private fun transcribeOpenAiStyle(
+        baseUrl: String,
+        apiKey: String,
+        model: String,
+        pcm: ByteArray
+    ): String {
+        check(baseUrl.isNotBlank()) { "請先設定 Base URL" }
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("model", model)
+            .addFormDataPart(
+                "file", "segment.wav",
+                wavBytes(pcm, SAMPLE_RATE).toRequestBody("audio/wav".toMediaType())
+            )
+            .build()
+        val builder = Request.Builder()
+            .url(baseUrl.trimEnd('/') + "/audio/transcriptions")
+            .post(body)
+        if (apiKey.isNotBlank()) builder.header("Authorization", "Bearer $apiKey")
+        httpClient.newCall(builder.build()).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            check(response.isSuccessful) { "ASR HTTP ${response.code}" }
+            return JSONObject(text).optString("text").trim()
+        }
+    }
+
+    private fun machineTranslate(
+        settings: LiveTranslateSettings,
+        source: String
+    ): String = when (settings.provider) {
+        LiveTranslateProvider.DEEPL -> translateDeepL(settings, source)
+        LiveTranslateProvider.DEEPLX -> translateDeepLX(settings, source)
+        LiveTranslateProvider.GEMINI -> {
+            val body = JSONObject().put(
+                "contents",
+                JSONArray().put(
+                    JSONObject().put(
+                        "parts",
+                        JSONArray().put(
+                            JSONObject().put(
+                                "text",
+                                "Translate to ${settings.targetLanguage} " +
+                                    "(Traditional Chinese if zh-TW), reply with " +
+                                    "the translation only:\n$source"
+                            )
+                        )
+                    )
+                )
+            )
+            val request = Request.Builder()
+                .url(
+                    settings.effectiveBaseUrl() + "/v1beta/models/" +
+                        settings.effectiveModel().substringBefore('+') +
+                        ":generateContent"
+                )
+                .header("x-goog-api-key", settings.effectiveApiKey())
+                .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
+                .build()
+            httpClient.newCall(request).execute().use { response ->
+                val text = response.body?.string().orEmpty()
+                check(response.isSuccessful) { "Gemini HTTP ${response.code}" }
+                JSONObject(text).getJSONArray("candidates").getJSONObject(0)
+                    .getJSONObject("content").getJSONArray("parts")
+                    .getJSONObject(0).optString("text").trim()
+            }
+        }
+        else -> {
+            val base = settings.effectiveBaseUrl()
+            check(base.isNotBlank()) { "請先設定 Base URL" }
+            val model = chatModelOf(settings)
+            check(model.isNotBlank()) { "請先設定模型" }
+            val body = JSONObject()
+                .put("model", model)
+                .put(
+                    "messages",
+                    JSONArray()
+                        .put(
+                            JSONObject().put("role", "system").put(
+                                "content",
+                                "Translate the user's text to " +
+                                    settings.targetLanguage +
+                                    " (Traditional Chinese if zh-TW). " +
+                                    "Reply with the translation only."
+                            )
+                        )
+                        .put(JSONObject().put("role", "user").put("content", source))
+                )
+            postJson("$base/chat/completions", body, settings.effectiveApiKey())
+                .getJSONArray("choices").getJSONObject(0)
+                .getJSONObject("message").optString("content").trim()
+        }
+    }
+
+    private fun translateDeepL(settings: LiveTranslateSettings, source: String): String {
+        val key = settings.effectiveApiKey()
+        check(key.isNotBlank()) { "尚未設定 DeepL API Key" }
+        val configured = settings.effectiveBaseUrl()
+        // Free keys end with :fx and use api-free; pro keys use api.deepl.com.
+        val base = if (configured.contains("deepl.com")) {
+            if (key.endsWith(":fx")) "https://api-free.deepl.com"
+            else "https://api.deepl.com"
+        } else configured
+        val body = JSONObject()
+            .put("text", JSONArray().put(source))
+            .put("target_lang", deepLLanguage(settings.targetLanguage))
+        val request = Request.Builder()
+            .url("$base/v2/translate")
+            .header("Authorization", "DeepL-Auth-Key $key")
+            .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            check(response.isSuccessful) { "DeepL HTTP ${response.code}" }
+            return JSONObject(text).getJSONArray("translations")
+                .getJSONObject(0).optString("text").trim()
+        }
+    }
+
+    private fun translateDeepLX(settings: LiveTranslateSettings, source: String): String {
+        val base = settings.effectiveBaseUrl()
+        check(base.isNotBlank()) { "請先設定 DeepLX Base URL" }
+        val body = JSONObject()
+            .put("text", source)
+            .put("source_lang", "auto")
+            .put("target_lang", deepLLanguage(settings.targetLanguage))
+        val json = postJson("$base/translate", body, settings.effectiveApiKey())
+        return json.optString("data").trim().ifBlank {
+            json.optJSONArray("alternatives")?.optString(0).orEmpty().trim()
+        }
+    }
+
+    private fun deepLLanguage(target: String): String = when (target.lowercase()) {
+        "zh-tw", "zh-hant" -> "ZH-HANT"
+        "zh-cn", "zh-hans", "zh" -> "ZH-HANS"
+        "en" -> "EN-US"
+        else -> target.uppercase()
+    }
+
+    private fun postJson(url: String, body: JSONObject, apiKey: String): JSONObject {
+        val builder = Request.Builder().url(url)
+            .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
+        if (apiKey.isNotBlank()) builder.header("Authorization", "Bearer $apiKey")
+        httpClient.newCall(builder.build()).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            check(response.isSuccessful) { "HTTP ${response.code}" }
+            return JSONObject(text)
+        }
+    }
+
+    private fun geminiAudio(
+        settings: LiveTranslateSettings,
+        pcm: ByteArray,
+        model: String,
+        apiKey: String,
+        baseUrl: String,
+        transcribeOnly: Boolean = false
+    ): LiveSubtitle {
+        val wavBase64 = Base64.encodeToString(wavBytes(pcm, SAMPLE_RATE), Base64.NO_WRAP)
+        val prompt = if (transcribeOnly) {
+            "Transcribe the speech in this audio. Reply with JSON only: " +
+                "{\"source\":\"...\",\"translation\":\"\"}. " +
+                "If there is no speech, reply {\"source\":\"\",\"translation\":\"\"}."
+        } else {
+            "Transcribe the speech in this audio, then translate it to " +
+                settings.targetLanguage + " (Traditional Chinese if zh-TW). " +
+                "Reply with JSON only: {\"source\":\"...\",\"translation\":\"...\"}. " +
+                "If there is no speech, reply {\"source\":\"\",\"translation\":\"\"}."
+        }
+        val body = JSONObject().put(
+            "contents",
+            JSONArray().put(
+                JSONObject().put(
+                    "parts",
+                    JSONArray()
+                        .put(JSONObject().put("text", prompt))
+                        .put(
+                            JSONObject().put(
+                                "inline_data",
+                                JSONObject().put("mime_type", "audio/wav")
+                                    .put("data", wavBase64)
+                            )
+                        )
+                )
+            )
+        )
+        val request = Request.Builder()
+            .url(baseUrl.trimEnd('/') + "/v1beta/models/$model:generateContent")
+            .header("x-goog-api-key", apiKey)
+            .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            check(response.isSuccessful) { "Gemini HTTP ${response.code}" }
+            val answer = JSONObject(text)
+                .getJSONArray("candidates").getJSONObject(0)
+                .getJSONObject("content").getJSONArray("parts")
+                .getJSONObject(0).optString("text")
+            return parseSubtitleJson(answer)
+        }
     }
 
     private fun parseSubtitleJson(answer: String): LiveSubtitle {

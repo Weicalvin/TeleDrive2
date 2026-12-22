@@ -52,9 +52,10 @@ fun MimiSettingsScreen() {
         )
         Text(
             text = "目前狀態：" + if (settings.enabled) "已開啟" else "未開啟" +
+                    " · 模式 ${settings.mode.displayName}" +
                     " · 供應商 ${settings.provider.displayName}" +
                     " · 目標語言 ${settings.targetLanguage}" +
-                    " · API Key " + if (settings.apiKey.isBlank()) "未設定" else "已設定",
+                    " · API Key " + if (settings.effectiveApiKey().isBlank()) "未設定" else "已設定",
             style = MaterialTheme.typography.bodyLarge
         )
         Text(
@@ -92,7 +93,7 @@ fun MimiSettingsScreen() {
             onDismiss = { showDialog = false },
             onSave = { saved ->
                 store.update {
-                    saved.copy(enabled = saved.enabled || saved.apiKey.isNotBlank())
+                    saved.copy(enabled = saved.enabled || saved.effectiveApiKey().isNotBlank())
                 }
                 showDialog = false
             },

@@ -222,7 +222,10 @@ fun MediaPlayer(
         fileIdentity = fileId.ifBlank { title },
         targetLanguage = translateSettings.targetLanguage,
         provider = translateSettings.provider,
-        model = translateSettings.model
+        model = translateSettings.effectiveModel(),
+        mode = translateSettings.mode,
+        liveModel = translateSettings.liveModel,
+        baseUrl = translateSettings.effectiveBaseUrl()
     )
     var cachedCues by remember(cacheKey) { mutableStateOf<List<CachedCue>>(emptyList()) }
     var cacheStats by remember { mutableStateOf(0 to 0L) }
@@ -240,7 +243,7 @@ fun MediaPlayer(
     val latestCachedCues by rememberUpdatedState(cachedCues)
     fun startTranslate(settings: LiveTranslateSettings) {
         // Cached cues display without an API key; only new segments need one.
-        if (settings.apiKey.isBlank()) return
+        if (settings.effectiveApiKey().isBlank() && settings.providerKeys.values.all { it.isBlank() }) return
         applyTranslateTaps(true)
         translateClient.start(
             settings = settings.copy(enabled = true),
@@ -261,7 +264,7 @@ fun MediaPlayer(
             translateStore.update { it.copy(enabled = false) }
             applyTranslateTaps(false)
             translateClient.stop()
-        } else if (translateSettings.apiKey.isBlank() && cachedCues.isEmpty()) {
+        } else if (translateSettings.effectiveApiKey().isBlank() && cachedCues.isEmpty()) {
             showTranslateSettings = true
         } else {
             translateStore.update { it.copy(enabled = true) }
@@ -1030,9 +1033,9 @@ fun MediaPlayer(
                 },
                 onDismiss = { showTranslateSettings = false },
                 onSave = { saved ->
-                    translateStore.update { saved.copy(enabled = saved.enabled || saved.apiKey.isNotBlank()) }
+                    translateStore.update { saved.copy(enabled = saved.enabled || saved.effectiveApiKey().isNotBlank()) }
                     showTranslateSettings = false
-                    if (saved.apiKey.isNotBlank()) {
+                    if (saved.effectiveApiKey().isNotBlank() || saved.providerKeys.values.any { it.isNotBlank() }) {
                         startTranslate(saved)
                     }
                 }
