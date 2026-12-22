@@ -102,9 +102,11 @@ fun JoinedChannelsScreen(
 
     AppBackHandler(enabled = state.selectedChannel != null) { viewModel.back() }
 
+    val category = state.category
+    val selectedChannel = state.selectedChannel
     val title = when {
-        state.category != null -> stringResource(state.category.labelRes())
-        state.selectedChannel != null -> state.selectedChannel.title
+        category != null -> stringResource(category.labelRes())
+        selectedChannel != null -> selectedChannel.title
         else -> stringResource(Res.string.joined_channels_title)
     }
 
