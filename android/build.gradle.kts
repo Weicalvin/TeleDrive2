@@ -187,13 +187,6 @@ dependencies {
 }
 
 // Temporary CI diagnostic annotations (remove after fix)
-tasks.withType<Test>().configureEach {
-    afterTest { desc, result ->
-        if (result.resultType == org.gradle.api.tasks.testing.TestResult.ResultType.FAILURE) {
-            println("::error title=TESTFAIL::" + desc.className + "." + desc.name + " | " + (result.exception?.message ?: "").replace("\n", " | ").take(800))
-        }
-    }
-}
 gradle.buildFinished {
     val f = failure
     if (f != null) {
