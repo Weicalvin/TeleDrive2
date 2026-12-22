@@ -34,13 +34,15 @@ object SubtitleCacheKey {
     fun build(
         fileIdentity: String,
         targetLanguage: String,
-        provider: LiveTranslateProvider
+        provider: LiveTranslateProvider,
+        model: String = ""
     ): String {
+        // Default model keeps the pre-model-selection cache key unchanged.
         val raw = listOf(
             fileIdentity.trim(),
             targetLanguage.trim().lowercase(),
             provider.name,
-            provider.modelName
+            model.ifBlank { provider.modelName }
         ).joinToString("|")
         return sha256Hex(raw)
     }
@@ -140,6 +142,15 @@ fun List<CachedCue>.coversSegment(startMs: Long, endMs: Long): Boolean =
     any { it.startMs <= startMs + COVER_TOLERANCE_MS && it.endMs >= endMs - COVER_TOLERANCE_MS }
 
 private const val COVER_TOLERANCE_MS = 1_500L
+
+/**
+ * Cue aligned to [positionMs] for display: the last cue whose window
+ * covers the position, kept [graceMs] past its end so short gaps between
+ * segments do not flicker. After a seek this is a pure function of the
+ * new position, so the correct cue (or none) shows immediately.
+ */
+fun List<CachedCue>.cueAt(positionMs: Long, graceMs: Long = COVER_TOLERANCE_MS): CachedCue? =
+    lastOrNull { positionMs >= it.startMs && positionMs <= it.endMs + graceMs }
 
 object SubtitleExport {
 

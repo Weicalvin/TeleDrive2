@@ -9,6 +9,10 @@ interface PlatformScreens {
     fun Preview(onBack: () -> Unit, onEditNote: (String, String) -> Unit)
 
     /** Streams one joined-channel media message; [remoteFileId] is a TDLib file id. */
+    /** Bluetooth remote custom key mapping (Android only). */
+    @Composable
+    fun RemoteKeySettings()
+
     @Composable
     fun ChannelMedia(
         chatId: Long,

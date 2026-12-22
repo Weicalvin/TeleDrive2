@@ -1,5 +1,13 @@
-Live translated subtitles in TeleDrive follow the approach of the
-open-source Mimi project (https://github.com/yuxino/Mimi).
+Live translated subtitles in TeleDrive follow the architecture of the
+open-source Mimi project (https://github.com/yuxino/Mimi): segmented
+cloud speech recognition + translation with the user's own API key
+(Gemini first, OpenAI second), source + translation subtitle display
+with adjustable style/position, playback-time cue alignment, subtitle
+history with seek, provider/model/target-language settings, a local
+translation cache, and SRT/VTT export. TeleDrive captures audio from
+its own player's PCM tap instead of Mimi's Android 10+ system-audio
+capture, so the feature also works on API 25 (Oculus Go). The Mimi
+project is used under the MIT License below.
 
 MIT License
 

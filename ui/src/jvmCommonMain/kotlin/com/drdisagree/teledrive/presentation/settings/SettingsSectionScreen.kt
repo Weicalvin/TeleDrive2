@@ -67,6 +67,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.platform.LocalFolderPicker
 import com.drdisagree.teledrive.presentation.platform.LocalLauncherIconOptions
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
+import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.platform.LocalStandardFolders
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.resources.Res
@@ -329,6 +330,7 @@ fun SettingsSectionScreen(
                     SettingsSectionType.SECURITY -> SecuritySection(state, viewModel)
                     SettingsSectionType.APPEARANCE -> AppearanceSection(state, viewModel)
                     SettingsSectionType.PLAYBACK -> PlaybackSection(state, viewModel)
+                    SettingsSectionType.REMOTE -> LocalPlatformScreens.current.RemoteKeySettings()
                     SettingsSectionType.NOTIFICATIONS -> NotificationsSection(state, viewModel)
                     SettingsSectionType.ADVANCED -> AdvancedSection(
                         state = state,

@@ -13,7 +13,10 @@ package com.drdisagree.teledrive.core.translate
 data class LiveSubtitle(
     val sourceText: String = "",
     val translatedText: String = "",
-    val isFinal: Boolean = false
+    val isFinal: Boolean = false,
+    /** Playback window this subtitle belongs to; 0 = untimed (status only). */
+    val startMs: Long = 0L,
+    val endMs: Long = 0L
 )
 
 sealed interface LiveTranslateStatus {
@@ -28,10 +31,30 @@ data class LiveTranslateSettings(
     val provider: LiveTranslateProvider = LiveTranslateProvider.GEMINI,
     val apiKey: String = "",
     val targetLanguage: String = "zh-TW",
-    val showSourceText: Boolean = true
-)
+    val showSourceText: Boolean = true,
+    /** Blank = provider default. OpenAI uses "whisperModel+chatModel". */
+    val model: String = "",
+    /** Subtitle presentation (Mimi-style display settings). */
+    val subtitleFontScale: Float = 1f,
+    val subtitleBottomPaddingDp: Int = 36,
+    val subtitleBackgroundAlpha: Float = 0.55f
+) {
+    fun effectiveModel(): String = model.ifBlank { provider.modelName }
+}
 
-enum class LiveTranslateProvider(val displayName: String, val modelName: String) {
-    GEMINI("Gemini（辨識＋翻譯）", "gemini-2.5-flash"),
-    OPENAI_WHISPER("OpenAI Whisper＋翻譯", "whisper-1+gpt-4o-mini")
+enum class LiveTranslateProvider(
+    val displayName: String,
+    val modelName: String,
+    val suggestedModels: List<String>
+) {
+    GEMINI(
+        "Gemini（辨識＋翻譯）",
+        "gemini-2.5-flash",
+        listOf("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash")
+    ),
+    OPENAI_WHISPER(
+        "OpenAI Whisper＋翻譯",
+        "whisper-1+gpt-4o-mini",
+        listOf("whisper-1+gpt-4o-mini", "whisper-1+gpt-4o", "whisper-1+gpt-4.1-mini")
+    )
 }

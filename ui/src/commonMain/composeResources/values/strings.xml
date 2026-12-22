@@ -653,6 +653,8 @@
     <string name="settings_section_permissions_title">Permissions</string>
     <string name="settings_section_playback_subtitle">Streaming, background audio</string>
     <string name="settings_section_playback_title">Playback</string>
+    <string name="settings_section_remote_subtitle">Single, double and long-press actions</string>
+    <string name="settings_section_remote_title">Bluetooth remote</string>
     <string name="settings_section_security_subtitle">App lock, encryption</string>
     <string name="settings_section_security_title">Security</string>
     <string name="settings_section_storage_subtitle">Cache, trash auto-clear</string>

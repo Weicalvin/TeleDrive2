@@ -86,6 +86,10 @@ fun SettingsScreen(
                 val hiddenSections = buildSet {
                     if (!capabilities.supportsAutoBackup) add(SettingsSectionType.BACKUP)
                     if (!capabilities.requiresPermissions) add(SettingsSectionType.PERMISSIONS)
+                    // Android-only; desktop is the pointer-selection platform.
+                    // Not gated on usesRemoteControl: phones and Oculus Go
+                    // (no leanback feature) pair Bluetooth remotes too.
+                    if (capabilities.usesPointerSelection) add(SettingsSectionType.REMOTE)
                 }
                 SECTION_GROUPS
                     .map { group -> group.filterNot { it in hiddenSections } }
@@ -156,6 +160,7 @@ private val SECTION_GROUPS = listOf(
     listOf(
         SettingsSectionType.APPEARANCE,
         SettingsSectionType.PLAYBACK,
+        SettingsSectionType.REMOTE,
         SettingsSectionType.NOTIFICATIONS
     ),
     listOf(

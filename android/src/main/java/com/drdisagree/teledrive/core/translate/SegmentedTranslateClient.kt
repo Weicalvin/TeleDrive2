@@ -122,7 +122,7 @@ class SegmentedTranslateClient(
             }
         }.onSuccess { subtitle ->
             if (subtitle.sourceText.isNotBlank() || subtitle.translatedText.isNotBlank()) {
-                _subtitle.value = subtitle.copy(isFinal = true)
+                _subtitle.value = subtitle.copy(isFinal = true, startMs = startMs, endMs = endMs)
                 onCue(
                     CachedCue(
                         startMs = startMs,
@@ -169,7 +169,7 @@ class SegmentedTranslateClient(
         val request = Request.Builder()
             .url(
                 "https://generativelanguage.googleapis.com/v1beta/models/" +
-                    "gemini-2.5-flash:generateContent"
+                    settings.effectiveModel().substringBefore('+') + ":generateContent"
             )
             .header("x-goog-api-key", settings.apiKey)
             .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
@@ -190,9 +190,10 @@ class SegmentedTranslateClient(
         pcm: ByteArray
     ): LiveSubtitle {
         val wav = wavBytes(pcm, SAMPLE_RATE)
+        val modelParts = settings.effectiveModel().split("+", limit = 2)
         val transcribeBody = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
-            .addFormDataPart("model", "whisper-1")
+            .addFormDataPart("model", modelParts[0].ifBlank { "whisper-1" })
             .addFormDataPart(
                 "file", "segment.wav",
                 wav.toRequestBody("audio/wav".toMediaType())
@@ -211,7 +212,7 @@ class SegmentedTranslateClient(
         }
         if (source.isBlank()) return LiveSubtitle()
         val translateBody = JSONObject()
-            .put("model", "gpt-4o-mini")
+            .put("model", modelParts.getOrNull(1)?.ifBlank { "gpt-4o-mini" } ?: "gpt-4o-mini")
             .put(
                 "messages",
                 JSONArray()

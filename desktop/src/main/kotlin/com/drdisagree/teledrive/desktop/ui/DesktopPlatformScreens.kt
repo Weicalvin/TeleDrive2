@@ -24,6 +24,14 @@ object DesktopPlatformScreens : PlatformScreens {
     }
 
     @Composable
+    override fun RemoteKeySettings() {
+        // Remote key mapping is Android-only (Bluetooth remote / VR).
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Remote key mapping is only available on Android.")
+        }
+    }
+
+    @Composable
     override fun ChannelMedia(
         chatId: Long,
         messageId: Long,

@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.media.AudioManager
 import android.graphics.Color
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -19,6 +20,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -42,7 +45,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -112,6 +117,7 @@ import com.drdisagree.teledrive.core.translate.SubtitleCacheStore
 import com.drdisagree.teledrive.core.translate.SubtitleExport
 import com.drdisagree.teledrive.core.translate.SubtitleExportFormat
 import com.drdisagree.teledrive.core.translate.coversSegment
+import com.drdisagree.teledrive.core.translate.cueAt
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -132,7 +138,9 @@ import com.drdisagree.teledrive.R
 import com.drdisagree.teledrive.presentation.components.glass.LocalLiquidGlass
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -156,6 +164,11 @@ fun MediaPlayer(
     onPreferredAudioLanguage: (String) -> Unit = {},
     onPreferredSubtitleLanguage: (String) -> Unit = {},
     onControlsVisibilityChanged: (Boolean) -> Unit = {},
+    // Remote-mapping targets supplied by the host screen; null = unavailable
+    // there (e.g. channel playback has no previous/next item).
+    onPreviousItem: (() -> Unit)? = null,
+    onNextItem: (() -> Unit)? = null,
+    onBackAction: (() -> Unit)? = null,
     session: PlayerSession = remember { PlayerSession() },
     modifier: Modifier = Modifier
 ) {
@@ -174,6 +187,28 @@ fun MediaPlayer(
     val translateStatus by translateClient.status.collectAsStateWithLifecycle()
     val liveSubtitle by translateClient.subtitle.collectAsStateWithLifecycle()
     var showTranslateSettings by remember { mutableStateOf(false) }
+    var showSubtitleHistory by remember { mutableStateOf(false) }
+    // 2D -> 3D SBS: persisted toggle + parallax for VR headsets (Oculus Go).
+    val sbsStore = remember { SbsSettingsStore(context) }
+    var sbsEnabled by remember { mutableStateOf(sbsStore.enabled) }
+    var sbsParallaxPercent by remember { mutableStateOf(sbsStore.parallaxPercent) }
+    var sbsHintVisible by remember { mutableStateOf(false) }
+    var sbsSwapEyes by remember { mutableStateOf(sbsStore.swapEyes) }
+    fun toggleSbs() {
+        sbsEnabled = !sbsEnabled
+        sbsStore.enabled = sbsEnabled
+        if (sbsEnabled) sbsHintVisible = true
+    }
+    fun adjustSbsParallax(deltaPercent: Int) {
+        sbsParallaxPercent = (sbsParallaxPercent + deltaPercent).coerceIn(-8, 8)
+        sbsStore.parallaxPercent = sbsParallaxPercent
+        sbsHintVisible = true
+    }
+    LaunchedEffect(sbsHintVisible, sbsParallaxPercent) {
+        if (!sbsHintVisible) return@LaunchedEffect
+        delay(1_500)
+        sbsHintVisible = false
+    }
     val tap16k = remember { PcmTapAudioProcessor(16_000) { translateClient.sendAudio(it) } }
     fun applyTranslateTaps(enabled: Boolean) {
         tap16k.tapping = enabled
@@ -186,7 +221,8 @@ fun MediaPlayer(
     val cacheKey = SubtitleCacheKey.build(
         fileIdentity = fileId.ifBlank { title },
         targetLanguage = translateSettings.targetLanguage,
-        provider = translateSettings.provider
+        provider = translateSettings.provider,
+        model = translateSettings.model
     )
     var cachedCues by remember(cacheKey) { mutableStateOf<List<CachedCue>>(emptyList()) }
     var cacheStats by remember { mutableStateOf(0 to 0L) }
@@ -196,6 +232,12 @@ fun MediaPlayer(
         cachedCues = withContext(Dispatchers.IO) { subtitleCache.load(cacheKey) }
         cacheStats = withContext(Dispatchers.IO) { subtitleCache.stats() }
     }
+    // Latest cache key/cues for callbacks captured by the running client,
+    // so changing provider/model/language in settings does not write new
+    // cues into the previous cache entry.
+    val cacheKeyRef = remember { mutableStateOf(cacheKey) }
+    SideEffect { cacheKeyRef.value = cacheKey }
+    val latestCachedCues by rememberUpdatedState(cachedCues)
     fun startTranslate(settings: LiveTranslateSettings) {
         // Cached cues display without an API key; only new segments need one.
         if (settings.apiKey.isBlank()) return
@@ -203,9 +245,9 @@ fun MediaPlayer(
         translateClient.start(
             settings = settings.copy(enabled = true),
             positionMsProvider = { positionMsRef.get() },
-            isSegmentCached = { startMs, endMs -> cachedCues.coversSegment(startMs, endMs) },
+            isSegmentCached = { startMs, endMs -> latestCachedCues.coversSegment(startMs, endMs) },
             onCue = { cue ->
-                cachedCues = subtitleCache.mergeCue(cacheKey, title, cue)
+                cachedCues = subtitleCache.mergeCue(cacheKeyRef.value, title, cue)
             }
         )
     }
@@ -213,6 +255,18 @@ fun MediaPlayer(
     // state persisted from a previous session can start tapping right away.
     LaunchedEffect(Unit) {
         if (translateSettings.enabled) startTranslate(translateSettings)
+    }
+    fun toggleLiveTranslate() {
+        if (translateSettings.enabled) {
+            translateStore.update { it.copy(enabled = false) }
+            applyTranslateTaps(false)
+            translateClient.stop()
+        } else if (translateSettings.apiKey.isBlank() && cachedCues.isEmpty()) {
+            showTranslateSettings = true
+        } else {
+            translateStore.update { it.copy(enabled = true) }
+            startTranslate(translateSettings)
+        }
     }
     var pendingExport by remember { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(
@@ -382,6 +436,18 @@ fun MediaPlayer(
                 playing = isPlaying
             }
 
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int
+            ) {
+                // Re-align subtitles to the seek target immediately instead
+                // of waiting for the 250 ms position poll.
+                val current = newPosition.positionMs.coerceAtLeast(0)
+                positionMsRef.set(current)
+                positionMs = current
+            }
+
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 sized = videoSize.width > 0 && videoSize.height > 0
                 videoRatio = videoSize.toRational()
@@ -496,14 +562,232 @@ fun MediaPlayer(
         }
     }
 
+    // SBS only for video and not in PiP (a PiP window is single-eye).
+    val sbsActive = sbsEnabled && !audioOnly && !inPipMode
+
+    // Custom Bluetooth remote mapping (settings: Bluetooth remote). Reloaded
+    // when this page becomes active so edits apply without restarting.
+    val remoteMappingStore = remember { RemoteKeyMappingStore(context) }
+    var remoteMappings by remember { mutableStateOf(remoteMappingStore.load()) }
+    LaunchedEffect(isActivePage) {
+        if (isActivePage) remoteMappings = remoteMappingStore.load()
+    }
+    val remoteDetector = remember { RemoteGestureDetector(mappings = { remoteMappings }) }
+    val remoteScope = rememberCoroutineScope()
+    var remoteTimerJob by remember { mutableStateOf<Job?>(null) }
+    var volumeBeforeMute by remember { mutableStateOf<Float?>(null) }
+    // Key whose mapped key-down we consumed; its key-up must be swallowed
+    // too even if the action just showed the controls (navigation guard
+    // would otherwise let the release reach the newly focused button).
+    var remoteKeyDownConsumed by remember { mutableStateOf<Int?>(null) }
+    DisposableEffect(remoteDetector) {
+        onDispose {
+            remoteTimerJob?.cancel()
+            remoteDetector.cancel()
+        }
+    }
+
+    fun remoteToast(text: String) {
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+    }
+
+    fun executeRemoteAction(binding: RemoteBinding) {
+        interactionTick++
+        val current = player
+        when (binding.action) {
+            RemoteAction.TOGGLE_PLAY -> if (current != null) {
+                if (current.isPlaying) current.pause() else current.play()
+                if (!visibleControls && !locked) {
+                    focusPlayOnShow = true
+                    notifyControls(true)
+                }
+            }
+            RemoteAction.PLAY -> current?.play()
+            RemoteAction.PAUSE -> current?.pause()
+            RemoteAction.SEEK_BACK -> current?.seekTo(
+                (current.currentPosition - binding.seekSeconds * 1_000L).coerceAtLeast(0)
+            )
+            RemoteAction.SEEK_FORWARD -> current?.seekTo(
+                (current.currentPosition + binding.seekSeconds * 1_000L)
+                    .coerceAtMost(current.duration.coerceAtLeast(0))
+            )
+            RemoteAction.PREVIOUS ->
+                if (onPreviousItem != null) onPreviousItem.invoke()
+                else remoteToast("此畫面沒有上一部")
+            RemoteAction.NEXT ->
+                if (onNextItem != null) onNextItem.invoke()
+                else remoteToast("此畫面沒有下一部")
+            RemoteAction.VOLUME_UP -> adjustVolume(context, AudioManager.ADJUST_RAISE)
+            RemoteAction.VOLUME_DOWN -> adjustVolume(context, AudioManager.ADJUST_LOWER)
+            RemoteAction.TOGGLE_MUTE -> if (current != null) {
+                if (current.volume > 0f) {
+                    volumeBeforeMute = current.volume
+                    current.volume = 0f
+                    remoteToast("已靜音")
+                } else {
+                    current.volume = volumeBeforeMute ?: 1f
+                    remoteToast("已取消靜音")
+                }
+            }
+            RemoteAction.TOGGLE_SUBTITLES -> if (current != null) {
+                val subtitlesOn = current.currentTracks.groups.any { group ->
+                    group.type == C.TRACK_TYPE_TEXT && group.isSelected
+                }
+                current.trackSelectionParameters =
+                    current.trackSelectionParameters.buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, subtitlesOn)
+                        .build()
+                remoteToast(if (subtitlesOn) "字幕已關閉" else "字幕已開啟")
+            }
+            RemoteAction.TOGGLE_TRANSLATE -> toggleLiveTranslate()
+            RemoteAction.OPEN_TRANSLATE_PANEL -> showTranslateSettings = true
+            RemoteAction.TOGGLE_SBS -> {
+                toggleSbs()
+                remoteToast(if (sbsEnabled) "SBS 3D 已開啟" else "SBS 3D 已關閉")
+            }
+            RemoteAction.PARALLAX_UP -> {
+                adjustSbsParallax(1)
+                if (!sbsActive) remoteToast("3D 視差 $sbsParallaxPercent%")
+            }
+            RemoteAction.PARALLAX_DOWN -> {
+                adjustSbsParallax(-1)
+                if (!sbsActive) remoteToast("3D 視差 $sbsParallaxPercent%")
+            }
+            RemoteAction.SWAP_EYES -> {
+                sbsSwapEyes = !sbsSwapEyes
+                sbsStore.swapEyes = sbsSwapEyes
+                sbsHintVisible = true
+                remoteToast(if (sbsSwapEyes) "SBS 左右眼已交換" else "SBS 左右眼正常")
+            }
+            // Fullscreen and controls share the host chrome state: hiding it
+            // is what makes the preview immersive (system bars included).
+            RemoteAction.TOGGLE_FULLSCREEN, RemoteAction.TOGGLE_CONTROLS -> {
+                if (!visibleControls) focusPlayOnShow = true
+                notifyControls(!visibleControls)
+            }
+            RemoteAction.SHOW_CONTROLS -> {
+                focusPlayOnShow = true
+                notifyControls(true)
+            }
+            RemoteAction.HIDE_CONTROLS -> notifyControls(false)
+            RemoteAction.BACK -> {
+                if (visibleControls && !locked) {
+                    notifyControls(false)
+                } else if (onBackAction != null) {
+                    onBackAction.invoke()
+                } else {
+                    remoteToast("此畫面無法返回")
+                }
+            }
+            RemoteAction.CYCLE_RESIZE_MODE -> {
+                resizeMode = resizeMode.next()
+                remoteToast("畫面比例：${resizeMode.description}")
+            }
+            RemoteAction.SPEED_UP, RemoteAction.SPEED_DOWN -> {
+                val steps = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+                val index = steps.indexOfFirst { it >= session.speed }
+                    .let { if (it < 0) steps.lastIndex else it }
+                val delta = if (binding.action == RemoteAction.SPEED_UP) 1 else -1
+                session.speed = steps[(index + delta).coerceIn(0, steps.lastIndex)]
+                current?.setPlaybackSpeed(session.speed)
+                remoteToast("播放速度 ${session.speed}x")
+            }
+            RemoteAction.TOGGLE_REPEAT -> if (current != null) {
+                val repeatOne = current.repeatMode == Player.REPEAT_MODE_ONE
+                current.repeatMode =
+                    if (repeatOne) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE
+                remoteToast(if (repeatOne) "單曲重複已關閉" else "單曲重複已開啟")
+            }
+            RemoteAction.LOCK_CONTROLS -> {
+                locked = true
+                lockHintVisible = true
+                notifyControls(false)
+            }
+            RemoteAction.ENTER_PIP -> {
+                val host = activity
+                if (host != null && pipAvailable) {
+                    pipController.enter(host)
+                } else {
+                    remoteToast("子母畫面不可用")
+                }
+            }
+        }
+    }
+
+    // Fires resolved gestures and (re)arms the timer for the detector's next
+    // deadline (long-press threshold or delayed single after double window).
+    fun processRemoteOutcomes(outcomes: List<RemoteGestureOutcome>): Boolean {
+        var consumed = false
+        for (outcome in outcomes) {
+            when (outcome) {
+                is RemoteGestureOutcome.Fire -> {
+                    executeRemoteAction(outcome.binding)
+                    consumed = true
+                }
+                RemoteGestureOutcome.Consumed -> consumed = true
+                RemoteGestureOutcome.PassThrough -> Unit
+            }
+        }
+        remoteTimerJob?.cancel()
+        val deadline = remoteDetector.nextDeadlineMs()
+        if (deadline != null) {
+            val waitMs = (deadline - SystemClock.uptimeMillis()).coerceAtLeast(0L)
+            remoteTimerJob = remoteScope.launch {
+                delay(waitMs)
+                processRemoteOutcomes(
+                    remoteDetector.onTimeout(SystemClock.uptimeMillis())
+                )
+            }
+        }
+        return consumed
+    }
+
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(stageColor)
             .focusRequester(stageFocus)
             .onPreviewKeyEvent { event ->
+                val native = event.nativeKeyEvent
+                // Mapped keys: single/double/long resolution needs key-up
+                // too. D-pad/select mappings yield to focus navigation
+                // while controls are shown or locked; other mapped keys
+                // apply in both states. Unmapped keys keep defaults below.
+                val mapped = remoteMappings.containsKey(native.keyCode) &&
+                        (!((visibleControls || locked) &&
+                                RemoteKeys.isNavigationKey(native.keyCode)) ||
+                                remoteKeyDownConsumed == native.keyCode)
+                if (mapped) {
+                    interactionTick++
+                    remoteKeyDownConsumed =
+                        if (event.type == KeyEventType.KeyDown) native.keyCode else null
+                    val outcomes = if (event.type == KeyEventType.KeyDown) {
+                        remoteDetector.onKeyDown(
+                            native.keyCode, native.eventTime, native.repeatCount
+                        )
+                    } else {
+                        remoteDetector.onKeyUp(native.keyCode, native.eventTime)
+                    }
+                    return@onPreviewKeyEvent processRemoteOutcomes(outcomes)
+                }
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 interactionTick++
+                // SBS parallax from the remote: Up/Down while controls are
+                // hidden (with controls shown they keep D-pad navigation).
+                if (sbsActive && !visibleControls && !locked) {
+                    when (event.nativeKeyEvent.keyCode) {
+                        android.view.KeyEvent.KEYCODE_DPAD_UP -> {
+                            adjustSbsParallax(1)
+                            return@onPreviewKeyEvent true
+                        }
+                        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
+                            adjustSbsParallax(-1)
+                            return@onPreviewKeyEvent true
+                        }
+                    }
+                }
                 val current = player ?: return@onPreviewKeyEvent false
                 val action = RemoteKeys.playerAction(
                     event.nativeKeyEvent.keyCode,
@@ -536,6 +820,9 @@ fun MediaPlayer(
 
                     RemoteAction.VOLUME_UP -> adjustVolume(context, AudioManager.ADJUST_RAISE)
                     RemoteAction.VOLUME_DOWN -> adjustVolume(context, AudioManager.ADJUST_LOWER)
+                    // playerAction only returns the defaults above; the rest
+                    // are reachable only through custom mappings.
+                    else -> Unit
                 }
                 true
             }
@@ -548,7 +835,20 @@ fun MediaPlayer(
                 modifier = Modifier.align(Alignment.Center)
             )
         }
-        if (!audioOnly && player != null) {
+        if (!audioOnly && player != null && sbsActive) {
+            AndroidView(
+                factory = { viewContext -> SbsVideoView(viewContext) },
+                update = { view ->
+                    view.bindPlayer(player)
+                    view.parallax = sbsParallaxPercent / 100f
+                    view.swapEyes = sbsSwapEyes
+                    view.videoAspect = videoRatio?.toFloat() ?: 0f
+                },
+                onRelease = { view -> view.release() },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        if (!audioOnly && player != null && !sbsActive) {
             key(glass) {
                 AndroidView(
                     factory = { viewContext ->
@@ -658,22 +958,86 @@ fun MediaPlayer(
         BackHandler(enabled = controlsVisible && !locked && !inPipMode) {
             notifyControls(false)
         }
-        val cachedCueNow = cachedCues.firstOrNull {
-            positionMs >= it.startMs && positionMs <= it.endMs + 1_500
-        }
+        // Subtitle alignment is a pure function of playback position, so
+        // seeking forward/back shows the cue for the new position (or
+        // none) at once. The just-translated live cue gets a longer grace
+        // because the cloud reply arrives seconds after its segment ended.
+        val cachedCueNow = cachedCues.cueAt(positionMs)
+        val liveCueNow = liveSubtitle.takeIf {
+            it.endMs <= 0L ||
+                (positionMs >= it.startMs - 1_000 && positionMs <= it.endMs + 10_000)
+        } ?: LiveSubtitle()
         val displaySubtitle = cachedCueNow?.let {
-            LiveSubtitle(it.sourceText, it.translatedText, isFinal = true)
-        } ?: liveSubtitle
-        if (translateSettings.enabled && !inPipMode) {
-            LiveTranslateOverlay(
-                subtitle = displaySubtitle,
-                status = translateStatus,
-                showSourceText = translateSettings.showSourceText,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    // Sit above the seek bar while controls are shown.
-                    .padding(bottom = if (controlsVisible) 108.dp else 36.dp)
+            LiveSubtitle(
+                it.sourceText, it.translatedText,
+                isFinal = true, startMs = it.startMs, endMs = it.endMs
             )
+        } ?: liveCueNow
+        if (translateSettings.enabled && !inPipMode) {
+            // Sit above the seek bar while controls are shown.
+            val subtitleBottom = translateSettings.subtitleBottomPaddingDp.dp +
+                if (controlsVisible) 72.dp else 0.dp
+            if (sbsActive) {
+                // One subtitle card per eye, centred in each half, so both
+                // eyes read the same text at the same place.
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(bottom = subtitleBottom)
+                ) {
+                    repeat(2) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            LiveTranslateOverlay(
+                                subtitle = displaySubtitle,
+                                status = translateStatus,
+                                showSourceText = translateSettings.showSourceText,
+                                fontScale = translateSettings.subtitleFontScale,
+                                backgroundAlpha = translateSettings.subtitleBackgroundAlpha
+                            )
+                        }
+                    }
+                }
+            } else {
+                LiveTranslateOverlay(
+                    subtitle = displaySubtitle,
+                    status = translateStatus,
+                    showSourceText = translateSettings.showSourceText,
+                    fontScale = translateSettings.subtitleFontScale,
+                    backgroundAlpha = translateSettings.subtitleBackgroundAlpha,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = subtitleBottom)
+                )
+            }
+        }
+        if (sbsActive && sbsHintVisible && !controlsVisible) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(top = 24.dp)
+            ) {
+                repeat(2) {
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "3D 視差 $sbsParallaxPercent%" +
+                                (if (sbsSwapEyes) "（左右眼已交換）" else "") +
+                                "（遙控器上/下調整）",
+                            color = ComposeColor.White,
+                            modifier = Modifier
+                                .background(
+                                    ComposeColor.Black.copy(alpha = 0.55f),
+                                    MaterialTheme.shapes.medium
+                                )
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
         }
         if (showTranslateSettings) {
             LiveTranslateSettingsDialog(
@@ -681,6 +1045,10 @@ fun MediaPlayer(
                 cachedCueCount = cachedCues.size,
                 cacheVideoCount = cacheStats.first,
                 cacheSizeBytes = cacheStats.second,
+                onShowHistory = {
+                    showTranslateSettings = false
+                    showSubtitleHistory = true
+                },
                 onExportSubtitles = { format, bilingual ->
                     exportSubtitles(format, bilingual)
                 },
@@ -696,12 +1064,26 @@ fun MediaPlayer(
                 },
                 onDismiss = { showTranslateSettings = false },
                 onSave = { saved ->
-                    translateStore.update { saved.copy(enabled = saved.apiKey.isNotBlank()) }
+                    translateStore.update { saved.copy(enabled = saved.enabled || saved.apiKey.isNotBlank()) }
                     showTranslateSettings = false
                     if (saved.apiKey.isNotBlank()) {
                         startTranslate(saved)
                     }
                 }
+            )
+        }
+        if (showSubtitleHistory) {
+            SubtitleHistoryDialog(
+                cues = cachedCues,
+                positionMs = positionMs,
+                showSourceText = translateSettings.showSourceText,
+                onSeek = { targetMs ->
+                    player?.seekTo(targetMs)
+                    positionMsRef.set(targetMs)
+                    positionMs = targetMs
+                    showSubtitleHistory = false
+                },
+                onDismiss = { showSubtitleHistory = false }
             )
         }
         if (!inPipMode) {
@@ -741,18 +1123,12 @@ fun MediaPlayer(
                     notifyControls(false)
                 },
                 liveTranslateOn = translateSettings.enabled,
-                onToggleLiveTranslate = {
-                    if (translateSettings.enabled) {
-                        translateStore.update { it.copy(enabled = false) }
-                        applyTranslateTaps(false)
-                        translateClient.stop()
-                    } else if (translateSettings.apiKey.isBlank() && cachedCues.isEmpty()) {
-                        showTranslateSettings = true
-                    } else {
-                        translateStore.update { it.copy(enabled = true) }
-                        startTranslate(translateSettings)
-                    }
-                },
+                onToggleLiveTranslate = { toggleLiveTranslate() },
+                onOpenLiveTranslatePanel = { showTranslateSettings = true },
+                sbsOn = sbsEnabled,
+                onToggleSbs = { toggleSbs() },
+                sbsParallaxPercent = sbsParallaxPercent,
+                onAdjustSbsParallax = { delta -> adjustSbsParallax(delta) },
                 onPreferredAudioLanguage = onPreferredAudioLanguage,
                 onPreferredSubtitleLanguage = onPreferredSubtitleLanguage,
                 playFocusRequester = playFocus

@@ -379,6 +379,19 @@ fun PreviewScreen(
                     onPreferredAudioLanguage = viewModel::setPreferredAudioLanguage,
                     onPreferredSubtitleLanguage = viewModel::setPreferredSubtitleLanguage,
                     onToggleChrome = { chromeVisible = !chromeVisible },
+                    onPreviousItem = {
+                        val target = pagerState.currentPage - 1
+                        if (target in state.files.indices) {
+                            pageScope.launch { pagerState.animateScrollToPage(target) }
+                        }
+                    },
+                    onNextItem = {
+                        val target = pagerState.currentPage + 1
+                        if (target in state.files.indices) {
+                            pageScope.launch { pagerState.animateScrollToPage(target) }
+                        }
+                    },
+                    onBackAction = onBack,
                     onChromeRequested = { visible -> chromeVisible = visible },
                     playerSession = playerSession
                 )
@@ -652,6 +665,9 @@ private fun PreviewPage(
     onPreferredSubtitleLanguage: (String) -> Unit,
     onToggleChrome: () -> Unit,
     onChromeRequested: (Boolean) -> Unit,
+    onPreviousItem: () -> Unit,
+    onNextItem: () -> Unit,
+    onBackAction: () -> Unit,
     loadLinkMetadata: suspend (String) -> LinkMetadata?,
     playerSession: PlayerSession,
     storedTextScale: Float,
@@ -747,6 +763,9 @@ private fun PreviewPage(
                 onPreferredAudioLanguage = onPreferredAudioLanguage,
                 onPreferredSubtitleLanguage = onPreferredSubtitleLanguage,
                 onControlsVisibilityChanged = onChromeRequested,
+                onPreviousItem = onPreviousItem,
+                onNextItem = onNextItem,
+                onBackAction = onBackAction,
                 session = playerSession
             )
 

@@ -639,6 +639,8 @@
     <string name="settings_section_permissions_title">权限</string>
     <string name="settings_section_playback_subtitle">串流、后台播放</string>
     <string name="settings_section_playback_title">播放</string>
+    <string name="settings_section_remote_subtitle">单击、双击、长按自定义动作</string>
+    <string name="settings_section_remote_title">蓝牙遥控器</string>
     <string name="settings_section_security_subtitle">应用锁、加密</string>
     <string name="settings_section_security_title">安全</string>
     <string name="settings_section_storage_subtitle">缓存、回收站自动清理</string>

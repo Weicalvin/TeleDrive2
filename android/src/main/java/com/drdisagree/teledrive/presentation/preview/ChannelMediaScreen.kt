@@ -65,6 +65,7 @@ fun ChannelMediaScreen(
             isActivePage = true,
             controlsVisible = controlsVisible,
             onControlsVisibilityChanged = { controlsVisible = it },
+            onBackAction = onBack,
             modifier = Modifier.fillMaxSize()
         )
         if (controlsVisible) {

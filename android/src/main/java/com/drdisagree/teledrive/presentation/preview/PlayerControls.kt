@@ -28,6 +28,10 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.ViewColumn
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Forward10
@@ -127,6 +131,11 @@ fun PlayerControls(
     onEnterPip: (() -> Unit)? = null,
     liveTranslateOn: Boolean = false,
     onToggleLiveTranslate: () -> Unit = {},
+    onOpenLiveTranslatePanel: () -> Unit = {},
+    sbsOn: Boolean = false,
+    onToggleSbs: () -> Unit = {},
+    sbsParallaxPercent: Int = 0,
+    onAdjustSbsParallax: (Int) -> Unit = {},
     onPreferredAudioLanguage: (String) -> Unit = {},
     onPreferredSubtitleLanguage: (String) -> Unit = {},
     playFocusRequester: FocusRequester? = null,
@@ -358,6 +367,56 @@ fun PlayerControls(
                                     onClick = {
                                         onInteraction()
                                         onToggleLiveTranslate()
+                                    }
+                                )
+                            }
+                            ExtraControl(expanded || liveTranslateOn) {
+                                ControlButton(
+                                    icon = Icons.Filled.History,
+                                    description = "字幕歷史與翻譯設定",
+                                    onClick = {
+                                        onInteraction()
+                                        onOpenLiveTranslatePanel()
+                                    }
+                                )
+                            }
+                            if (!audioOnly) {
+                                ExtraControl(expanded || sbsOn) {
+                                    ControlButton(
+                                        icon = Icons.Filled.ViewColumn,
+                                        description = if (sbsOn) {
+                                            "關閉 2D 轉 3D（SBS）"
+                                        } else {
+                                            "開啟 2D 轉 3D（SBS 左右分屏）"
+                                        },
+                                        active = sbsOn,
+                                        onClick = {
+                                            onInteraction()
+                                            onToggleSbs()
+                                        }
+                                    )
+                                }
+                            }
+                            if (!audioOnly && sbsOn) {
+                                ControlButton(
+                                    icon = Icons.Filled.Remove,
+                                    description = "減少 3D 視差",
+                                    onClick = {
+                                        onInteraction()
+                                        onAdjustSbsParallax(-1)
+                                    }
+                                )
+                                Text(
+                                    text = "視差 $sbsParallaxPercent%",
+                                    color = playerContentColor(),
+                                    modifier = Modifier.padding(top = 14.dp)
+                                )
+                                ControlButton(
+                                    icon = Icons.Filled.Add,
+                                    description = "增加 3D 視差",
+                                    onClick = {
+                                        onInteraction()
+                                        onAdjustSbsParallax(1)
                                     }
                                 )
                             }

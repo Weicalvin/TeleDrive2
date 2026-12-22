@@ -1,11 +1,17 @@
 package com.drdisagree.teledrive.presentation.preview
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -15,6 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +34,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.drdisagree.teledrive.core.translate.CachedCue
 import com.drdisagree.teledrive.core.translate.LiveSubtitle
 import com.drdisagree.teledrive.core.translate.LiveTranslateProvider
 import com.drdisagree.teledrive.core.translate.LiveTranslateSettings
@@ -35,15 +43,19 @@ import com.drdisagree.teledrive.core.translate.SubtitleExportFormat
 
 /**
  * In-player live-translation subtitle card, following Mimi's presentation
- * (current sentence only, source + translation lines, text-hugging card)
- * but drawn inside the player instead of a system overlay window, so no
- * overlay permission is needed and it works on Oculus Go.
+ * (current sentence only, source + translation lines, text-hugging card,
+ * adjustable size/position/background) but drawn inside the player instead
+ * of a system overlay window, so no overlay permission is needed and it
+ * works on Oculus Go. Mimi: https://github.com/yuxino/Mimi (MIT, see
+ * assets/THIRD_PARTY_LICENSES.txt).
  */
 @Composable
 fun LiveTranslateOverlay(
     subtitle: LiveSubtitle,
     status: LiveTranslateStatus,
     showSourceText: Boolean,
+    fontScale: Float = 1f,
+    backgroundAlpha: Float = 0.55f,
     modifier: Modifier = Modifier
 ) {
     val statusText = when (status) {
@@ -58,7 +70,10 @@ fun LiveTranslateOverlay(
         Column(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
-                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                .background(
+                    Color.Black.copy(alpha = backgroundAlpha.coerceIn(0f, 0.9f)),
+                    RoundedCornerShape(10.dp)
+                )
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -66,7 +81,7 @@ fun LiveTranslateOverlay(
                 Text(
                     text = subtitle.sourceText,
                     color = Color.White.copy(alpha = 0.75f),
-                    fontSize = 15.sp,
+                    fontSize = (15f * fontScale).sp,
                     textAlign = TextAlign.Center
                 )
             }
@@ -74,7 +89,7 @@ fun LiveTranslateOverlay(
                 Text(
                     text = subtitle.translatedText,
                     color = Color.White,
-                    fontSize = 19.sp,
+                    fontSize = (19f * fontScale).sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
@@ -83,11 +98,116 @@ fun LiveTranslateOverlay(
                 Text(
                     text = statusText,
                     color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 14.sp,
+                    fontSize = (14f * fontScale).sp,
                     textAlign = TextAlign.Center
                 )
             }
         }
+    }
+}
+
+/**
+ * Translated-segment history (Mimi-style): every cached cue with its time,
+ * the cue covering the current position highlighted, tap/remote-select to
+ * seek to that segment. Rows are clickable, so D-pad focus + center works.
+ */
+@Composable
+fun SubtitleHistoryDialog(
+    cues: List<CachedCue>,
+    positionMs: Long,
+    showSourceText: Boolean,
+    onSeek: (Long) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val sorted = remember(cues) { cues.sortedBy { it.startMs } }
+    val currentIndex = sorted.indexOfLast {
+        positionMs >= it.startMs && positionMs <= it.endMs + 1_500L
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(currentIndex) {
+        if (currentIndex > 0) listState.scrollToItem(currentIndex)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("字幕歷史（${sorted.size} 段）") },
+        text = {
+            if (sorted.isEmpty()) {
+                Text("尚無已翻譯段落。開啟即時翻譯播放後，譯文會逐段累積在這裡。")
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.heightIn(max = 420.dp)
+                ) {
+                    itemsIndexed(sorted) { index, cue ->
+                        val isCurrent = index == currentIndex
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    if (isCurrent) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                    RoundedCornerShape(8.dp)
+                                )
+                                .clickable { onSeek(cue.startMs) }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = formatCueTime(cue.startMs) +
+                                    if (isCurrent) "（播放中）" else "",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            if (showSourceText && cue.sourceText.isNotBlank()) {
+                                Text(
+                                    text = cue.sourceText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (cue.translatedText.isNotBlank()) {
+                                Text(
+                                    text = cue.translatedText,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("關閉") }
+        }
+    )
+}
+
+private fun formatCueTime(ms: Long): String {
+    val totalSeconds = ms.coerceAtLeast(0) / 1_000
+    val hours = totalSeconds / 3_600
+    val minutes = (totalSeconds % 3_600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours > 0) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%02d:%02d".format(minutes, seconds)
+    }
+}
+
+@Composable
+private fun StepperRow(
+    label: String,
+    valueText: String,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f))
+        TextButton(onClick = onDecrease) { Text("－") }
+        Text(valueText)
+        TextButton(onClick = onIncrease) { Text("＋") }
     }
 }
 
@@ -99,6 +219,7 @@ fun LiveTranslateSettingsDialog(
     cachedCueCount: Int = 0,
     cacheVideoCount: Int = 0,
     cacheSizeBytes: Long = 0,
+    onShowHistory: () -> Unit = {},
     onExportSubtitles: (SubtitleExportFormat, Boolean) -> Unit = { _, _ -> },
     onClearCurrentCache: () -> Unit = {},
     onClearAllCache: () -> Unit = {}
@@ -107,6 +228,14 @@ fun LiveTranslateSettingsDialog(
     var targetLanguage by remember(settings) { mutableStateOf(settings.targetLanguage) }
     var provider by remember(settings) { mutableStateOf(settings.provider) }
     var showSource by remember(settings) { mutableStateOf(settings.showSourceText) }
+    var model by remember(settings) { mutableStateOf(settings.model) }
+    var fontScale by remember(settings) { mutableStateOf(settings.subtitleFontScale) }
+    var bottomPadding by remember(settings) {
+        mutableStateOf(settings.subtitleBottomPaddingDp)
+    }
+    var backgroundAlpha by remember(settings) {
+        mutableStateOf(settings.subtitleBackgroundAlpha)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -118,13 +247,41 @@ fun LiveTranslateSettingsDialog(
                         "需要你自己的 API Key，服務商可能收費。Key 只存在這台裝置。",
                     style = MaterialTheme.typography.bodySmall
                 )
+                TextButton(onClick = onShowHistory) {
+                    Text("字幕歷史（本支已翻譯 $cachedCueCount 段，點選跳轉）")
+                }
                 LiveTranslateProvider.entries.forEach { option ->
-                    TextButton(onClick = { provider = option }) {
+                    TextButton(
+                        onClick = {
+                            provider = option
+                            // A model typed for the other provider would be
+                            // sent to the wrong API; reset to its default.
+                            if (model.isNotBlank() && model !in option.suggestedModels) {
+                                model = ""
+                            }
+                        }
+                    ) {
                         Text(
                             (if (provider == option) "● " else "○ ") + option.displayName
                         )
                     }
                 }
+                provider.suggestedModels.forEach { option ->
+                    TextButton(onClick = { model = option }) {
+                        Text(
+                            (if (model == option ||
+                                (model.isBlank() && option == provider.modelName)
+                            ) "● " else "○ ") + option
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = model,
+                    onValueChange = { model = it.trim() },
+                    label = { Text("模型（空白＝預設 ${provider.modelName}）") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it.trim() },
@@ -140,12 +297,32 @@ fun LiveTranslateSettingsDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                androidx.compose.foundation.layout.Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("顯示原文", modifier = Modifier.weight(1f))
                     Switch(checked = showSource, onCheckedChange = { showSource = it })
                 }
+                StepperRow(
+                    label = "字幕大小",
+                    valueText = "${(fontScale * 100).toInt()}%",
+                    onDecrease = { fontScale = (fontScale - 0.1f).coerceIn(0.8f, 1.6f) },
+                    onIncrease = { fontScale = (fontScale + 0.1f).coerceIn(0.8f, 1.6f) }
+                )
+                StepperRow(
+                    label = "字幕位置（距底部）",
+                    valueText = "$bottomPadding dp",
+                    onDecrease = { bottomPadding = (bottomPadding - 8).coerceIn(8, 160) },
+                    onIncrease = { bottomPadding = (bottomPadding + 8).coerceIn(8, 160) }
+                )
+                StepperRow(
+                    label = "字幕背景濃度",
+                    valueText = "${(backgroundAlpha * 100).toInt()}%",
+                    onDecrease = {
+                        backgroundAlpha = (backgroundAlpha - 0.15f).coerceIn(0f, 0.9f)
+                    },
+                    onIncrease = {
+                        backgroundAlpha = (backgroundAlpha + 0.15f).coerceIn(0f, 0.9f)
+                    }
+                )
                 // Subtitle cache: replay loads cached cues without API calls.
                 Text(
                     "字幕快取：本支已翻譯 $cachedCueCount 段；" +
@@ -183,7 +360,11 @@ fun LiveTranslateSettingsDialog(
                             provider = provider,
                             apiKey = apiKey,
                             targetLanguage = targetLanguage.ifBlank { "zh-TW" },
-                            showSourceText = showSource
+                            showSourceText = showSource,
+                            model = model,
+                            subtitleFontScale = fontScale,
+                            subtitleBottomPaddingDp = bottomPadding,
+                            subtitleBackgroundAlpha = backgroundAlpha
                         )
                     )
                 }
