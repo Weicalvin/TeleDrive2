@@ -175,9 +175,9 @@ class SegmentedTranslateClient(
                         .put(JSONObject().put("text", prompt))
                         .put(
                             JSONObject().put(
-                                "inline_data",
+                                "inlineData",
                                 JSONObject()
-                                    .put("mime_type", "audio/wav")
+                                    .put("mimeType", "audio/wav")
                                     .put("data", wavBase64)
                             )
                         )
@@ -194,7 +194,7 @@ class SegmentedTranslateClient(
             .build()
         httpClient.newCall(request).execute().use { response ->
             val text = response.body?.string().orEmpty()
-            check(response.isSuccessful) { "Gemini HTTP ${response.code}" }
+            check(response.isSuccessful) { httpError("Gemini", response.code, text) }
             val answer = JSONObject(text)
                 .getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts")
@@ -439,7 +439,7 @@ class SegmentedTranslateClient(
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val text = response.body?.string().orEmpty()
-                check(response.isSuccessful) { "Gemini HTTP ${response.code}" }
+                check(response.isSuccessful) { httpError("Gemini", response.code, text) }
                 JSONObject(text).getJSONArray("candidates").getJSONObject(0)
                     .getJSONObject("content").getJSONArray("parts")
                     .getJSONObject(0).optString("text").trim()
@@ -556,8 +556,8 @@ class SegmentedTranslateClient(
                         .put(JSONObject().put("text", prompt))
                         .put(
                             JSONObject().put(
-                                "inline_data",
-                                JSONObject().put("mime_type", "audio/wav")
+                                "inlineData",
+                                JSONObject().put("mimeType", "audio/wav")
                                     .put("data", wavBase64)
                             )
                         )
@@ -571,13 +571,23 @@ class SegmentedTranslateClient(
             .build()
         httpClient.newCall(request).execute().use { response ->
             val text = response.body?.string().orEmpty()
-            check(response.isSuccessful) { "Gemini HTTP ${response.code}" }
+            check(response.isSuccessful) { httpError("Gemini", response.code, text) }
             val answer = JSONObject(text)
                 .getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts")
                 .getJSONObject(0).optString("text")
             return parseSubtitleJson(answer)
         }
+    }
+
+    /** HTTP error with response body summary for on-device diagnosis. */
+    private fun httpError(provider: String, code: Int, body: String): String {
+        val detail = runCatching {
+            JSONObject(body).optJSONObject("error")?.optString("message").orEmpty()
+        }.getOrDefault("").ifBlank { body.replace(Regex("\\s+"), " ").trim() }
+            .take(200)
+        return if (detail.isBlank()) "$provider HTTP $code"
+        else "$provider HTTP $code：$detail"
     }
 
     private fun parseSubtitleJson(answer: String): LiveSubtitle {

@@ -75,7 +75,7 @@ data class LiveTranslateSettings(
             .ifBlank { if (other == provider) apiKey else "" }
 
     companion object {
-        const val DEFAULT_LIVE_MODEL = "gemini-4-live-translate"
+        const val DEFAULT_LIVE_MODEL = "gemini-2.5-flash"
     }
 }
 

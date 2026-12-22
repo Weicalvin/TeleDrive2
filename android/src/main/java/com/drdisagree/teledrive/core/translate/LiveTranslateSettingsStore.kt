@@ -45,7 +45,9 @@ class LiveTranslateSettingsStore(context: Context) {
         mode = runCatching {
             LiveTranslateMode.valueOf(prefs.getString(KEY_MODE, null) ?: "")
         }.getOrDefault(LiveTranslateMode.ASR_MT),
+        // Migrate the old non-existent default live model to a usable one.
         liveModel = prefs.getString(KEY_LIVE_MODEL, null)
+            ?.takeUnless { it == "gemini-4-live-translate" }
             ?.ifBlank { LiveTranslateSettings.DEFAULT_LIVE_MODEL }
             ?: LiveTranslateSettings.DEFAULT_LIVE_MODEL,
         apiKey = keys[provider.name] ?: legacyKey,
