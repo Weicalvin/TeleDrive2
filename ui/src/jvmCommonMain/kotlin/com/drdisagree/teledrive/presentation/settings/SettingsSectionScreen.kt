@@ -330,6 +330,7 @@ fun SettingsSectionScreen(
                     SettingsSectionType.SECURITY -> SecuritySection(state, viewModel)
                     SettingsSectionType.APPEARANCE -> AppearanceSection(state, viewModel)
                     SettingsSectionType.PLAYBACK -> PlaybackSection(state, viewModel)
+                    SettingsSectionType.MIMI -> LocalPlatformScreens.current.MimiSettings()
                     SettingsSectionType.REMOTE -> LocalPlatformScreens.current.RemoteKeySettings()
                     SettingsSectionType.NOTIFICATIONS -> NotificationsSection(state, viewModel)
                     SettingsSectionType.ADVANCED -> AdvancedSection(

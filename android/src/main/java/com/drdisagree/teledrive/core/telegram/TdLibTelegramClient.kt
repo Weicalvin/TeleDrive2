@@ -1184,6 +1184,22 @@ class TdLibTelegramClient(
         send(TdApi.CancelDownloadFile(fileId, false))
     }
 
+    // Refcount of stream DataSources using a file, mirroring the desktop
+    // client: a closing sibling must not cancel the shared download.
+    private val activeClaims = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+
+    override fun claimFile(fileId: Int) {
+        activeClaims.merge(fileId, 1, Int::plus)
+    }
+
+    override fun releaseFile(fileId: Int) {
+        activeClaims.computeIfPresent(fileId) { _, count ->
+            (count - 1).takeIf { it > 0 }
+        }
+    }
+
+    override fun isFileClaimed(fileId: Int): Boolean = activeClaims.containsKey(fileId)
+
     override suspend fun clearDownloadedFiles() {
         if (client == null) {
             File(File(context.filesDir, "tdlib"), "files").deleteRecursively()

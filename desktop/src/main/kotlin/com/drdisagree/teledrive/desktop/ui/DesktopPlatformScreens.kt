@@ -32,6 +32,13 @@ object DesktopPlatformScreens : PlatformScreens {
     }
 
     @Composable
+    override fun MimiSettings() {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("MIMI live translation is only available on Android.")
+        }
+    }
+
+    @Composable
     override fun ChannelMedia(
         chatId: Long,
         messageId: Long,

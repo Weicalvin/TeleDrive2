@@ -359,9 +359,9 @@ fun PlayerControls(
                                 ControlButton(
                                     icon = Icons.Filled.Translate,
                                     description = if (liveTranslateOn) {
-                                        "關閉即時翻譯字幕"
+                                        "關閉 MIMI 即時翻譯字幕"
                                     } else {
-                                        "開啟即時翻譯字幕"
+                                        "開啟 MIMI 即時翻譯字幕"
                                     },
                                     active = liveTranslateOn,
                                     onClick = {
@@ -373,7 +373,7 @@ fun PlayerControls(
                             ExtraControl(expanded || liveTranslateOn) {
                                 ControlButton(
                                     icon = Icons.Filled.History,
-                                    description = "字幕歷史與翻譯設定",
+                                    description = "MIMI 設定與字幕歷史",
                                     onClick = {
                                         onInteraction()
                                         onOpenLiveTranslatePanel()

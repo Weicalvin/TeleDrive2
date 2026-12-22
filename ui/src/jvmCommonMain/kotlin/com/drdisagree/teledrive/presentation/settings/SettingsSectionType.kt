@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.drdisagree.teledrive.resources.Res
@@ -31,6 +32,8 @@ import com.drdisagree.teledrive.resources.settings_section_permissions_subtitle
 import com.drdisagree.teledrive.resources.settings_section_permissions_title
 import com.drdisagree.teledrive.resources.settings_section_playback_subtitle
 import com.drdisagree.teledrive.resources.settings_section_playback_title
+import com.drdisagree.teledrive.resources.settings_section_mimi_subtitle
+import com.drdisagree.teledrive.resources.settings_section_mimi_title
 import com.drdisagree.teledrive.resources.settings_section_remote_subtitle
 import com.drdisagree.teledrive.resources.settings_section_remote_title
 import com.drdisagree.teledrive.resources.settings_section_security_subtitle
@@ -77,6 +80,11 @@ enum class SettingsSectionType(
         Res.string.settings_section_playback_title,
         Res.string.settings_section_playback_subtitle,
         Icons.Filled.PlayCircle
+    ),
+    MIMI(
+        Res.string.settings_section_mimi_title,
+        Res.string.settings_section_mimi_subtitle,
+        Icons.Filled.Translate
     ),
     REMOTE(
         Res.string.settings_section_remote_title,

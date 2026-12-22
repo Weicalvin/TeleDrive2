@@ -13,6 +13,10 @@ interface PlatformScreens {
     @Composable
     fun RemoteKeySettings()
 
+    /** MIMI live-translation settings (Android only). */
+    @Composable
+    fun MimiSettings()
+
     @Composable
     fun ChannelMedia(
         chatId: Long,

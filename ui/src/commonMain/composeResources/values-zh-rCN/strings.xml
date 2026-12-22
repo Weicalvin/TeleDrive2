@@ -640,6 +640,8 @@
     <string name="settings_section_playback_subtitle">串流、后台播放</string>
     <string name="settings_section_playback_title">播放</string>
     <string name="settings_section_remote_subtitle">单击、双击、长按自定义动作</string>
+    <string name="settings_section_mimi_subtitle">供应商、API Key、模型与字幕样式</string>
+    <string name="settings_section_mimi_title">MIMI 即时翻译</string>
     <string name="settings_section_remote_title">蓝牙遥控器</string>
     <string name="settings_section_security_subtitle">应用锁、加密</string>
     <string name="settings_section_security_title">安全</string>

@@ -53,8 +53,13 @@ class PartedMediaByteSource(
         // Only serve ranges TDLib reports as downloaded; trusting any
         // non-empty readFilePart answer for a not-yet-downloaded range
         // fed garbage to the extractor sniff (container unsupported).
-        val info = awaitAvailable(active.fileId, within, count.toLong())
-        return readDownloadedBytes(telegramClient, info, within, count.toLong())
+        // Serve the covered slice instead of waiting for the whole chunk;
+        // see TelegramMediaByteSource for why all-or-nothing stalls.
+        val wanted = count.toLong()
+        val info = awaitAvailable(active.fileId, within, minOf(wanted, MIN_BUFFER_BYTES))
+        val covered = minOf(wanted, info.coveredBytes(within, active.storedSize))
+        if (covered <= 0) return ByteArray(0)
+        return readDownloadedBytes(telegramClient, info, within, covered)
     }
 
     private suspend fun readEncrypted(active: OpenPart, within: Long, count: Int): ByteArray {
@@ -175,5 +180,6 @@ class PartedMediaByteSource(
         const val BUFFER_TIMEOUT_MS = 30_000L
         const val RECHECK_INTERVAL_MS = 500L
         const val PRELOAD_MARGIN = 8L * 1024 * 1024
+        const val MIN_BUFFER_BYTES = 128L * 1024
     }
 }

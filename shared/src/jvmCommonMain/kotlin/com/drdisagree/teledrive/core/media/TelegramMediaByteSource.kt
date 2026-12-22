@@ -52,8 +52,21 @@ class TelegramMediaByteSource(
         // readFilePart first and trusted any non-empty answer, so a range
         // that was not downloaded yet could be served as garbage/empty and
         // every extractor sniff failed (PARSING_CONTAINER_UNSUPPORTED).
-        val info = awaitAvailable(position, toRead)
-        return readDownloadedBytes(telegramClient, info, position, toRead)
+        // Wait only for a first slice, then serve whatever is already
+        // covered: requiring the whole (up to 512 KB) chunk before
+        // returning any byte stalls playback until the buffer timeout
+        // whenever the download is slower than the player, and the player
+        // then reports a generic playback failure even though the
+        // container and codecs parsed fine.
+        val info = awaitAvailable(position, minOf(toRead, MIN_BUFFER_BYTES))
+        val covered = minOf(toRead, info.coveredBytes(position, totalSize))
+        if (covered <= 0) {
+            val retry = awaitAvailable(position, minOf(toRead, MIN_BUFFER_BYTES))
+            val retryCovered = minOf(toRead, retry.coveredBytes(position, totalSize))
+            if (retryCovered <= 0) return ByteArray(0)
+            return readDownloadedBytes(telegramClient, retry, position, retryCovered)
+        }
+        return readDownloadedBytes(telegramClient, info, position, covered)
     }
 
     private suspend fun resolve() {
@@ -138,7 +151,13 @@ class TelegramMediaByteSource(
     override fun close() {
         if (fileId != 0) {
             telegramClient.releaseFile(fileId)
-            runCatching { runBlocking { telegramClient.cancelFileDownload(fileId) } }
+            // ExoPlayer opens sibling DataSources for the same file
+            // (sniffing, then loading); closing one must not cancel the
+            // download the others are still streaming from.
+            if (!telegramClient.isFileClaimed(fileId)) {
+                runCatching { runBlocking { telegramClient.cancelFileDownload(fileId) } }
+            }
+            fileId = 0
         }
     }
 
@@ -147,5 +166,6 @@ class TelegramMediaByteSource(
         const val BUFFER_TIMEOUT_MS = 30_000L
         const val SIZE_TIMEOUT_MS = 10_000L
         const val RECHECK_INTERVAL_MS = 500L
+        const val MIN_BUFFER_BYTES = 128L * 1024
     }
 }

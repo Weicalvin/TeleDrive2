@@ -239,7 +239,7 @@ fun LiveTranslateSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("即時翻譯字幕") },
+        title = { Text("MIMI 即時翻譯字幕") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(

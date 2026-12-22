@@ -28,15 +28,29 @@ internal suspend fun readDownloadedBytes(
 internal fun readLocalBytes(path: String?, position: Long, count: Long): ByteArray? {
     if (path.isNullOrEmpty() || count <= 0) return null
     val file = File(path)
-    if (!file.isFile || file.length() < position + count) return null
+    if (!file.isFile || file.length() <= position) return null
+    // Serve a short read when the local file currently ends inside the
+    // requested range instead of failing the whole read: callers only ask
+    // for ranges TDLib reports as downloaded, and a short read lets the
+    // player keep buffering while the download catches up.
+    val available = minOf(count, file.length() - position)
     return runCatching {
         RandomAccessFile(file, "r").use { raf ->
-            val bytes = ByteArray(count.toInt())
+            val bytes = ByteArray(available.toInt())
             raf.seek(position)
             raf.readFully(bytes)
             bytes
         }
     }.getOrNull()
+}
+
+/** Bytes already downloaded contiguously starting at [position] (0 if none). */
+internal fun TelegramFileInfo.coveredBytes(position: Long, totalSize: Long): Long {
+    if (isDownloadingCompleted) {
+        return if (hasLocalCopy) (totalSize - position).coerceAtLeast(0) else 0
+    }
+    if (position < downloadOffset) return 0
+    return (downloadOffset + downloadedPrefixSize - position).coerceAtLeast(0)
 }
 
 /** True when [position, position+count) is inside the downloaded range. */

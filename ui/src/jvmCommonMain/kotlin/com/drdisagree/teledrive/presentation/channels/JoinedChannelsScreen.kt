@@ -15,7 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -56,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,6 +139,22 @@ fun JoinedChannelsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val unsupportedMessage = stringResource(Res.string.channel_media_unsupported)
+    // Scroll positions survive opening a video and coming back (and
+    // switching tree levels): rememberSaveable restores them from the
+    // back-stack entry instead of jumping back to the first item.
+    val channelListState = rememberSaveable(saver = LazyListState.Saver) {
+        LazyListState()
+    }
+    val categoryListState = rememberSaveable(saver = LazyListState.Saver) {
+        LazyListState()
+    }
+    val fileGridState = rememberSaveable(
+        state.selectedChannel?.chatId,
+        state.category,
+        saver = LazyGridState.Saver
+    ) { LazyGridState() }
+    var lastOpenedMessageId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var lastOpenedChannelId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     AppBackHandler(enabled = state.selectedChannel != null) { viewModel.back() }
 
@@ -214,22 +235,31 @@ fun JoinedChannelsScreen(
                     when {
                         state.selectedChannel == null -> ChannelList(
                             state = state,
+                            listState = channelListState,
+                            lastOpenedChannelId = lastOpenedChannelId,
                             onRetry = viewModel::refresh,
-                            onOpen = viewModel::openChannel
+                            onOpen = { channel ->
+                                lastOpenedChannelId = channel.chatId
+                                viewModel.openChannel(channel)
+                            }
                         )
 
                         // Searching from the category level goes straight
                         // to matching files across all categories.
                         state.category == null && state.fileQuery.isBlank() -> CategoryList(
                             state = state,
+                            listState = categoryListState,
                             onOpen = viewModel::openCategory,
                             onLoadMore = viewModel::loadMoreFiles
                         )
 
                         else -> FileGrid(
                             state = state,
+                            gridState = fileGridState,
+                            lastOpenedMessageId = lastOpenedMessageId,
                             onLoadMore = viewModel::loadMoreFiles,
                             onOpen = { document ->
+                                lastOpenedMessageId = document.messageId
                                 if (document.mimeType.startsWith("video/") ||
                                     document.mimeType.startsWith("audio/")
                                 ) {
@@ -349,6 +379,8 @@ private fun ChannelSortMenu(
 @Composable
 private fun ChannelList(
     state: JoinedChannelsUiState,
+    listState: LazyListState,
+    lastOpenedChannelId: Long?,
     onRetry: () -> Unit,
     onOpen: (JoinedChannel) -> Unit
 ) {
@@ -373,12 +405,17 @@ private fun ChannelList(
         )
 
         else -> LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(state.visibleChannels, key = { it.chatId }) { channel ->
-                ChannelBigRow(channel = channel, onClick = { onOpen(channel) })
+                ChannelBigRow(
+                    channel = channel,
+                    selected = channel.chatId == lastOpenedChannelId,
+                    onClick = { onOpen(channel) }
+                )
             }
         }
     }
@@ -387,10 +424,12 @@ private fun ChannelList(
 @Composable
 private fun CategoryList(
     state: JoinedChannelsUiState,
+    listState: LazyListState,
     onOpen: (ChannelFileCategory) -> Unit,
     onLoadMore: () -> Unit
 ) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -416,6 +455,8 @@ private fun CategoryList(
 @Composable
 private fun FileGrid(
     state: JoinedChannelsUiState,
+    gridState: LazyGridState,
+    lastOpenedMessageId: Long?,
     onLoadMore: () -> Unit,
     onOpen: (RemoteDocument) -> Unit
 ) {
@@ -446,6 +487,7 @@ private fun FileGrid(
         return
     }
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Adaptive(minSize = 112.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 8.dp),
@@ -453,7 +495,11 @@ private fun FileGrid(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         itemsIndexed(files, key = { _, document -> document.messageId }) { _, document ->
-            ChannelFileGridItem(document = document, onClick = { onOpen(document) })
+            ChannelFileGridItem(
+                document = document,
+                selected = document.messageId == lastOpenedMessageId,
+                onClick = { onOpen(document) }
+            )
         }
         if (!state.endReached || state.filesLoading) {
             item(key = "load-more", span = { GridItemSpan(maxLineSpan) }) {
@@ -496,14 +542,31 @@ private fun BigRow(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
-    thumbnail: (@Composable () -> Unit)? = null
+    thumbnail: (@Composable () -> Unit)? = null,
+    selected: Boolean = false
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                }
+            )
+            .then(
+                if (selected) {
+                    Modifier.border(
+                        BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                        MaterialTheme.shapes.large
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
@@ -545,7 +608,11 @@ private fun BigRow(
 }
 
 @Composable
-private fun ChannelBigRow(channel: JoinedChannel, onClick: () -> Unit) {
+private fun ChannelBigRow(
+    channel: JoinedChannel,
+    selected: Boolean = false,
+    onClick: () -> Unit
+) {
     val kind = stringResource(
         if (channel.isChannel) {
             Res.string.joined_channels_channel
@@ -566,6 +633,7 @@ private fun ChannelBigRow(channel: JoinedChannel, onClick: () -> Unit) {
         title = channel.title,
         subtitle = subtitle,
         onClick = onClick,
+        selected = selected,
         thumbnail = channel.photoPath?.let { path ->
             {
                 AsyncImage(
@@ -587,14 +655,34 @@ private fun ChannelBigRow(channel: JoinedChannel, onClick: () -> Unit) {
  * badge, name, then size · date.
  */
 @Composable
-private fun ChannelFileGridItem(document: RemoteDocument, onClick: () -> Unit) {
+private fun ChannelFileGridItem(
+    document: RemoteDocument,
+    selected: Boolean = false,
+    onClick: () -> Unit
+) {
     val title = document.fileName.ifBlank {
         document.caption.lineSequence().firstOrNull().orEmpty()
     }
     Column(
         modifier = Modifier
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                }
+            )
+            .then(
+                if (selected) {
+                    Modifier.border(
+                        BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                        MaterialTheme.shapes.large
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .clickable(onClick = onClick)
     ) {
         Box(

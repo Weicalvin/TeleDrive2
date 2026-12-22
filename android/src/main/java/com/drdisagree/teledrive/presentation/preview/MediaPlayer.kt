@@ -424,6 +424,9 @@ fun MediaPlayer(
     }
     var decoderFailed by remember(player) { mutableStateOf(false) }
     var playbackFailed by remember(player) { mutableStateOf(false) }
+    // Exact ExoPlayer error for the overlay, so a failure says why
+    // (error code + root cause) instead of only "try again later".
+    var errorDetail by remember(player) { mutableStateOf<String?>(null) }
     // Human-readable codec summary for the error overlay and log, so an
     // unplayable file says what it contains instead of showing black.
     var codecDetail by remember(player) { mutableStateOf<String?>(null) }
@@ -475,6 +478,20 @@ fun MediaPlayer(
                 if (codecDetail == null) {
                     codecDetail = error.errorCodeName
                 }
+                val rootCause = generateSequence<Throwable>(error) { it.cause }.last()
+                errorDetail = buildString {
+                    append(error.errorCodeName)
+                    rootCause.message?.takeIf { it.isNotBlank() }?.let {
+                        append("\n")
+                        append(rootCause.javaClass.simpleName)
+                        append(": ")
+                        append(it.take(300))
+                    }
+                }
+                // Keep every player button reachable in the error state so
+                // subtitles/translation/SBS/speed etc. can still be tested
+                // and used even when this file cannot play.
+                notifyControls(true)
                 when (error.errorCode) {
                     PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
                     PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED -> {
@@ -885,57 +902,6 @@ fun MediaPlayer(
                 )
             }
         }
-        if (decoderFailed || playbackFailed) {
-            Column(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f))
-                    .padding(horizontal = 32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.error
-                )
-                Text(
-                    // Traditional Chinese directly, like the audio banner
-                    // below: there is no zh-rTW string table, so the
-                    // resource fell back to Simplified Chinese.
-                    text = if (decoderFailed) {
-                        "此裝置無法解碼此影片，請下載後用其他應用程式播放。"
-                    } else {
-                        "播放失敗，請稍後再試。"
-                    },
-                    modifier = Modifier.padding(top = 16.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = formatDetail(content, title, codecDetail),
-                    modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (playbackFailed && player != null) {
-                    Button(
-                        onClick = {
-                            playbackFailed = false
-                            player.prepare()
-                            player.play()
-                        },
-                        modifier = Modifier.padding(top = 20.dp),
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Text(stringResource(Res.string.common_retry))
-                    }
-                }
-            }
-        }
         if (audioUnsupported && !decoderFailed && !playbackFailed) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -1101,15 +1067,80 @@ fun MediaPlayer(
                 modifier = Modifier.matchParentSize()
             )
         }
+        if (decoderFailed || playbackFailed) {
+            // Non-blocking card: the gesture area and control bar stay
+            // usable around/above it in the error state.
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 32.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.ErrorOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(40.dp),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                    Text(
+                        text = if (decoderFailed) {
+                            "此裝置無法解碼此影片，請下載後用其他應用程式播放。"
+                        } else {
+                            "播放失敗，請稍後再試。"
+                        },
+                        modifier = Modifier.padding(top = 12.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = formatDetail(content, title, codecDetail),
+                        modifier = Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    errorDetail?.let { detail ->
+                        Text(
+                            text = detail,
+                            modifier = Modifier.padding(top = 6.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    if (player != null) {
+                        Button(
+                            onClick = {
+                                decoderFailed = false
+                                playbackFailed = false
+                                errorDetail = null
+                                player.prepare()
+                                player.play()
+                            },
+                            modifier = Modifier.padding(top = 16.dp),
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            Text(stringResource(Res.string.common_retry))
+                        }
+                    }
+                }
+            }
+        }
         if (player != null) {
             PlayerControls(
                 player = player,
                 session = session,
+                // Visible in the error state too: every menu/button must
+                // stay testable when the file itself cannot play.
                 visible = controlsVisible &&
                         !locked &&
-                        !inPipMode &&
-                        !decoderFailed &&
-                        !playbackFailed,
+                        !inPipMode,
                 audioOnly = audioOnly,
                 resizeMode = resizeMode,
                 onCycleResizeMode = { resizeMode = resizeMode.next() },
