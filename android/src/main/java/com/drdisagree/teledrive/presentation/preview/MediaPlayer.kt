@@ -412,7 +412,7 @@ fun MediaPlayer(
                             encrypted = content.encrypted
                         )
                     } else {
-                        dataSourceFactory.create(content.remoteFileId)
+                        dataSourceFactory.create(content.remoteFileId, content.chatId, content.messageId)
                     }
                     // The stream URI carries the real extension and the item
                     // carries the mime type, and the matching extractor is

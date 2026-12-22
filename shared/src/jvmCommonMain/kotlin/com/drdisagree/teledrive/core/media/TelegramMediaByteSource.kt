@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.core.media
 
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.telegram.TelegramClient
+import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramFileInfo
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
@@ -14,18 +15,65 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 class TelegramMediaByteSource(
     private val telegramClient: TelegramClient,
-    private val remoteFileId: String
+    remoteFileId: String,
+    private val chatId: Long = 0L,
+    private val messageId: Long = 0L
 ) : MediaByteSource {
 
+    private var currentRemoteFileId: String = remoteFileId
     private var fileId: Int = 0
     private var totalSize: Long = -1
+    private var refreshedReference = false
 
-    override suspend fun size(): Long {
+    override suspend fun size(): Long = withNotFoundRetry {
         resolve()
-        return totalSize
+        totalSize
     }
 
-    override suspend fun read(position: Long, count: Int): ByteArray {
+    override suspend fun read(position: Long, count: Int): ByteArray =
+        withNotFoundRetry { readInternal(position, count) }
+
+    /**
+     * A channel file's remote id is a file reference that expires: TDLib
+     * then answers download/read calls with "Not Found" even though the
+     * message and file still exist. Re-fetch the message once to get a
+     * fresh reference and retry, instead of failing playback outright.
+     */
+    private suspend fun <T> withNotFoundRetry(block: suspend () -> T): T {
+        try {
+            return block()
+        } catch (e: TelegramException) {
+            if (!e.isNotFound || refreshedReference || chatId == 0L || messageId == 0L) {
+                throw e
+            }
+            refreshedReference = true
+            val fresh = telegramClient.getDocument(chatId, messageId)
+                ?: throw e
+            SafeLog.w(
+                TAG,
+                "Stream file reference expired for message $messageId, " +
+                        "re-resolved from message and retrying"
+            )
+            reset(fresh.remoteFileId)
+            return block()
+        }
+    }
+
+    private fun reset(newRemoteFileId: String) {
+        if (fileId != 0) {
+            telegramClient.releaseFile(fileId)
+            if (!telegramClient.isFileClaimed(fileId)) {
+                runCatching {
+                    runBlocking { telegramClient.cancelFileDownload(fileId) }
+                }
+            }
+        }
+        currentRemoteFileId = newRemoteFileId
+        fileId = 0
+        totalSize = -1
+    }
+
+    private suspend fun readInternal(position: Long, count: Int): ByteArray {
         resolve()
         if (totalSize <= 0) {
             // Size still unknown after resolve(): do not report EOF, which
@@ -73,7 +121,7 @@ class TelegramMediaByteSource(
         if (totalSize > 0) return
         if (fileId == 0) {
             val info = try {
-                telegramClient.resolveFile(remoteFileId)
+                telegramClient.resolveFile(currentRemoteFileId)
             } catch (e: Exception) {
                 if (e !is CancellationException || e is TimeoutCancellationException) {
                     SafeLog.w(TAG, "Stream could not resolve its file", e)

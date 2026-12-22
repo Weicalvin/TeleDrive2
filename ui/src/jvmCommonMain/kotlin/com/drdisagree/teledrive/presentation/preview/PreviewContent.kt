@@ -26,7 +26,10 @@ sealed interface PreviewContent {
         val parts: List<MediaPart> = emptyList(),
         val encrypted: Boolean = false,
         /** Container hint for extractor selection; empty when unknown. */
-        val mimeType: String = ""
+        val mimeType: String = "",
+        /** Source message, used to refresh an expired file reference. */
+        val chatId: Long = 0L,
+        val messageId: Long = 0L
     ) : PreviewContent
 
     data class Pdf(val path: String) : PreviewContent

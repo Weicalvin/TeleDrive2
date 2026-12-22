@@ -75,7 +75,7 @@ data class LiveTranslateSettings(
             .ifBlank { if (other == provider) apiKey else "" }
 
     companion object {
-        const val DEFAULT_LIVE_MODEL = "gemini-2.5-flash"
+        const val DEFAULT_LIVE_MODEL = "gemini-3.5-flash-lite"
     }
 }
 
@@ -89,8 +89,8 @@ enum class LiveTranslateProvider(
 ) {
     GEMINI(
         "Gemini（辨識＋翻譯）",
-        "gemini-2.5-flash",
-        listOf("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"),
+        "gemini-3.5-flash-lite",
+        listOf("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite"),
         "https://generativelanguage.googleapis.com"
     ),
     OPENAI_WHISPER(

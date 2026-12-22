@@ -36,6 +36,13 @@ class LiveTranslateSettingsStore(context: Context) {
             keys[provider.name] = legacyKey
         }
         val models = loadMap(KEY_PROVIDER_MODELS).toMutableMap()
+        // gemini-2.5-flash is no longer available to new users (HTTP 404)
+        // and gemini-4-live-translate never existed: migrate stored values.
+        val staleGeminiModels = setOf("gemini-2.5-flash", "gemini-4-live-translate")
+        if (models[LiveTranslateProvider.GEMINI.name] in staleGeminiModels) {
+            models[LiveTranslateProvider.GEMINI.name] =
+                LiveTranslateSettings.DEFAULT_LIVE_MODEL
+        }
         if (legacyModel.isNotBlank() && models[provider.name].isNullOrBlank()) {
             models[provider.name] = legacyModel
         }
@@ -47,7 +54,7 @@ class LiveTranslateSettingsStore(context: Context) {
         }.getOrDefault(LiveTranslateMode.ASR_MT),
         // Migrate the old non-existent default live model to a usable one.
         liveModel = prefs.getString(KEY_LIVE_MODEL, null)
-            ?.takeUnless { it == "gemini-4-live-translate" }
+            ?.takeUnless { it in setOf("gemini-4-live-translate", "gemini-2.5-flash") }
             ?.ifBlank { LiveTranslateSettings.DEFAULT_LIVE_MODEL }
             ?: LiveTranslateSettings.DEFAULT_LIVE_MODEL,
         apiKey = keys[provider.name] ?: legacyKey,
@@ -57,7 +64,11 @@ class LiveTranslateSettingsStore(context: Context) {
         providerModels = models,
         targetLanguage = prefs.getString(KEY_TARGET_LANGUAGE, "zh-TW") ?: "zh-TW",
         showSourceText = prefs.getBoolean(KEY_SHOW_SOURCE, true),
-        model = models[provider.name] ?: legacyModel,
+        model = (models[provider.name] ?: legacyModel).let {
+            if (provider == LiveTranslateProvider.GEMINI &&
+                it in setOf("gemini-2.5-flash", "gemini-4-live-translate")
+            ) LiveTranslateSettings.DEFAULT_LIVE_MODEL else it
+        },
         subtitleFontScale = prefs.getFloat(KEY_FONT_SCALE, 1f).coerceIn(0.8f, 1.6f),
         subtitleBottomPaddingDp = prefs.getInt(KEY_BOTTOM_PADDING, 36).coerceIn(8, 160),
         subtitleBackgroundAlpha = prefs.getFloat(KEY_BG_ALPHA, 0.55f).coerceIn(0f, 0.9f)

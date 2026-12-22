@@ -9,6 +9,10 @@ class TelegramException(
 
     val isRateLimit: Boolean get() = code == 429
 
+    /** Stale/expired file reference or deleted message file. */
+    val isNotFound: Boolean
+        get() = code == 404 || message.contains("Not Found", ignoreCase = true)
+
     val isChannelLimit: Boolean
         get() = message.contains("CHANNELS_TOO_MUCH", ignoreCase = true) ||
                 message.contains("too many chats", ignoreCase = true) ||

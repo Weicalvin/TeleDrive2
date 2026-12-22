@@ -112,7 +112,9 @@ class PreviewContentResolver(
                     PreviewContent.StreamedMedia(
                         remoteFileId = remoteFileId,
                         isAudio = file.category == FileCategory.AUDIO,
-                        mimeType = file.mimeType
+                        mimeType = file.mimeType,
+                        chatId = file.chatId ?: 0L,
+                        messageId = file.messageId ?: 0L
                     )
                 )
                 return@flow

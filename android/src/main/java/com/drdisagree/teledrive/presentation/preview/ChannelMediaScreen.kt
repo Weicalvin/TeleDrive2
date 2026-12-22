@@ -47,7 +47,9 @@ fun ChannelMediaScreen(
         PreviewContent.StreamedMedia(
             remoteFileId = remoteFileId,
             isAudio = mimeType.startsWith("audio/"),
-            mimeType = mimeType
+            mimeType = mimeType,
+            chatId = chatId,
+            messageId = messageId
         )
     }
 
