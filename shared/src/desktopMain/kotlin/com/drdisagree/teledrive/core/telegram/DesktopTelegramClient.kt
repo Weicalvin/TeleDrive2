@@ -691,6 +691,47 @@ class DesktopTelegramClient(
             }
     }
 
+    override suspend fun listJoinedChannels(): List<JoinedChannel> {
+        awaitAuthorized()
+        val candidates = LinkedHashSet<Long>()
+        for (chatList in listOf(TdApi.ChatListMain(), TdApi.ChatListArchive())) {
+            loadEveryChat(chatList)
+            runCatchingCancellable { send(TdApi.GetChats(chatList, CHAT_LIST_LIMIT)) }
+                .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        }
+        val channels = candidates.mapNotNull { chatId ->
+            runCatchingCancellable {
+                val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
+                val type = chat.type as? TdApi.ChatTypeSupergroup
+                    ?: return@runCatching null
+                // TeleDrive storage drives have their own screen.
+                if (isDriveTitle(chat.title)) return@runCatching null
+                val supergroup = runCatchingCancellable {
+                    send<TdApi.Supergroup>(TdApi.GetSupergroup(type.supergroupId))
+                }.getOrNull()
+                val status = supergroup?.status
+                if (status is TdApi.ChatMemberStatusLeft ||
+                    status is TdApi.ChatMemberStatusBanned
+                ) {
+                    return@runCatching null
+                }
+                JoinedChannel(
+                    chatId = chatId,
+                    title = chat.title,
+                    isChannel = type.isChannel,
+                    username = supergroup?.usernames?.activeUsernames?.firstOrNull(),
+                    photoPath = chat.photo?.small?.local?.path?.takeIf { it.isNotEmpty() },
+                    memberCount = supergroup?.memberCount ?: 0
+                )
+            }.getOrNull()
+        }
+        SafeLog.d(TAG, "Joined channels/supergroups: ${channels.size}")
+        return channels.sortedWith(
+            compareByDescending<JoinedChannel> { it.isChannel }
+                .thenBy { it.title.lowercase() }
+        )
+    }
+
     private suspend fun validateCandidates(candidates: Set<Long>): List<StorageChannel> =
         candidates.mapNotNull { chatId ->
             runCatchingCancellable {

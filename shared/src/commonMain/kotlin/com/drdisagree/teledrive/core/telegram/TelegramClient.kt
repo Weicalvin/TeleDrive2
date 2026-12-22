@@ -21,6 +21,13 @@ interface TelegramClient {
 
     suspend fun createStorageChannel(label: String): StorageChannel
 
+    /**
+     * Channels and supergroups the user has joined (main + archive chat
+     * lists), excluding TeleDrive storage drives. Files inside one are read
+     * with [fetchDocuments].
+     */
+    suspend fun listJoinedChannels(): List<JoinedChannel>
+
     /** Replaces a message's document in place, keeping its id and manifest. */
     suspend fun editDocument(
         chatId: Long,

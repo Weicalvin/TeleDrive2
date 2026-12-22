@@ -74,6 +74,22 @@
     <string name="nav_gallery">Gallery</string>
     <string name="nav_home">Home</string>
     <string name="nav_settings">Settings</string>
+    <string name="nav_channels">Channels</string>
+    <string name="joined_channels_title">Joined channels</string>
+    <string name="joined_channels_empty">No joined channels or groups yet</string>
+    <string name="joined_channels_empty_desc">Channels and supergroups you joined in Telegram will appear here.</string>
+    <string name="joined_channels_load_failed">Could not load channels. Check the connection and retry.</string>
+    <string name="joined_channels_channel">Channel</string>
+    <string name="joined_channels_supergroup">Group</string>
+    <string name="joined_channels_members">%1$d members</string>
+    <string name="channel_category_all">All files</string>
+    <string name="channel_category_video">Videos</string>
+    <string name="channel_category_audio">Audio</string>
+    <string name="channel_category_image">Images</string>
+    <string name="channel_category_document">Documents</string>
+    <string name="channel_files_empty">No files in this category yet</string>
+    <string name="channel_files_load_more">Load more</string>
+    <string name="channel_media_unsupported">This file type cannot be played here yet.</string>
 
     <!-- Shared labels and dialogs -->
     <string name="common_loading">Loading</string>

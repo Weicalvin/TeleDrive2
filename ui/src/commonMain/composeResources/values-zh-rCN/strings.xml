@@ -60,6 +60,22 @@
     <string name="nav_gallery">图库</string>
     <string name="nav_home">首页</string>
     <string name="nav_settings">设置</string>
+    <string name="nav_channels">频道</string>
+    <string name="joined_channels_title">已加入的频道</string>
+    <string name="joined_channels_empty">尚未加入任何频道或群组</string>
+    <string name="joined_channels_empty_desc">你在 Telegram 加入的频道与超级群组会显示在这里。</string>
+    <string name="joined_channels_load_failed">无法载入频道，请检查连线后重试。</string>
+    <string name="joined_channels_channel">频道</string>
+    <string name="joined_channels_supergroup">群组</string>
+    <string name="joined_channels_members">%1$d 位成员</string>
+    <string name="channel_category_all">全部档案</string>
+    <string name="channel_category_video">影片</string>
+    <string name="channel_category_audio">音讯</string>
+    <string name="channel_category_image">图片</string>
+    <string name="channel_category_document">文件</string>
+    <string name="channel_files_empty">此分类尚无档案</string>
+    <string name="channel_files_load_more">载入更多</string>
+    <string name="channel_media_unsupported">此档案类型尚无法在此播放。</string>
 
     <!-- Shared labels and dialogs -->
     <string name="common_loading">正在加载</string>

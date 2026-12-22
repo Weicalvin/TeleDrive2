@@ -7,6 +7,17 @@ interface PlatformScreens {
 
     @Composable
     fun Preview(onBack: () -> Unit, onEditNote: (String, String) -> Unit)
+
+    /** Streams one joined-channel media message; [remoteFileId] is a TDLib file id. */
+    @Composable
+    fun ChannelMedia(
+        chatId: Long,
+        messageId: Long,
+        remoteFileId: String,
+        title: String,
+        mimeType: String,
+        onBack: () -> Unit
+    )
 }
 
 val LocalPlatformScreens = staticCompositionLocalOf<PlatformScreens> {

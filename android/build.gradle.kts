@@ -152,9 +152,12 @@ dependencies {
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.datasource)
-    if (providers.gradleProperty("withFfmpegDecoder").isPresent) {
-        implementation(libs.androidx.media3.decoder.ffmpeg)
-    }
+    // NextLib bundles FFmpeg software decoders (HEVC/H.264/VP9 video, AC3/EAC3/
+    // DTS/TrueHD audio) and dav1d AV1 for media3. The official media3 FFmpeg
+    // extension is audio-only, is not published to Maven, and the CI-built
+    // natives targeted API 26, so they could not load on Oculus Go (API 25).
+    // Hardware MediaCodec stays first via EXTENSION_RENDERER_MODE_ON.
+    implementation(libs.nextlib.media3ext)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.video)

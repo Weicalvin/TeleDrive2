@@ -1,10 +1,13 @@
 package com.drdisagree.teledrive.presentation.preview
 
+import android.content.Context.AUDIO_SERVICE
 import android.graphics.BitmapFactory
+import android.media.AudioManager
 import android.graphics.Color
 import android.net.Uri
 import android.util.Rational
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
@@ -81,6 +84,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.drdisagree.teledrive.core.common.SafeLog
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
 import com.drdisagree.teledrive.core.media.PipController
 import com.drdisagree.teledrive.core.media.TelegramDataSourceFactory
 import com.drdisagree.teledrive.core.translate.SegmentedTranslateClient
@@ -236,7 +240,7 @@ fun MediaPlayer(
 
     LaunchedEffect(holder, isActivePage) {
         if (!isActivePage || holder.value != null) return@LaunchedEffect
-        val renderers = object : DefaultRenderersFactory(context) {
+        val renderers = object : NextRenderersFactory(context) {
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
@@ -330,6 +334,10 @@ fun MediaPlayer(
     }
     var decoderFailed by remember(player) { mutableStateOf(false) }
     var playbackFailed by remember(player) { mutableStateOf(false) }
+    // Human-readable codec summary for the error overlay and log, so an
+    // unplayable file says what it contains instead of showing black.
+    var codecDetail by remember(player) { mutableStateOf<String?>(null) }
+    var audioUnsupported by remember(player) { mutableStateOf(false) }
 
     DisposableEffect(player) {
         if (player == null) return@DisposableEffect onDispose { }
@@ -344,6 +352,10 @@ fun MediaPlayer(
             }
 
             override fun onTracksChanged(tracks: Tracks) {
+                codecDetail = tracks.codecSummary()
+                SafeLog.d(TAG, "Tracks: $codecDetail")
+                audioUnsupported = tracks.containsType(C.TRACK_TYPE_AUDIO) &&
+                        !tracks.isTypeSupported(C.TRACK_TYPE_AUDIO, true)
                 if (tracks.containsType(C.TRACK_TYPE_VIDEO) &&
                     !tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)
                 ) {
@@ -353,7 +365,14 @@ fun MediaPlayer(
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                SafeLog.w(TAG, "Playback error ${error.errorCodeName}", error)
+                SafeLog.w(
+                    TAG,
+                    "Playback error ${error.errorCodeName} tracks=$codecDetail",
+                    error
+                )
+                if (codecDetail == null) {
+                    codecDetail = error.errorCodeName
+                }
                 when (error.errorCode) {
                     PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED -> {
                         decoderFailed = true
@@ -454,8 +473,13 @@ fun MediaPlayer(
                     controlsVisible = visibleControls || locked
                 ) ?: return@onPreviewKeyEvent false
                 when (action) {
-                    RemoteAction.TOGGLE_PLAY ->
+                    RemoteAction.TOGGLE_PLAY -> {
                         if (current.isPlaying) current.pause() else current.play()
+                        if (!visibleControls && !locked) {
+                            focusPlayOnShow = true
+                            notifyControls(true)
+                        }
+                    }
 
                     RemoteAction.PLAY -> current.play()
                     RemoteAction.PAUSE -> current.pause()
@@ -472,6 +496,9 @@ fun MediaPlayer(
                         focusPlayOnShow = true
                         notifyControls(true)
                     }
+
+                    RemoteAction.VOLUME_UP -> adjustVolume(context, AudioManager.ADJUST_RAISE)
+                    RemoteAction.VOLUME_DOWN -> adjustVolume(context, AudioManager.ADJUST_LOWER)
                 }
                 true
             }
@@ -549,6 +576,15 @@ fun MediaPlayer(
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+                codecDetail?.let { detail ->
+                    Text(
+                        text = detail,
+                        modifier = Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 if (playbackFailed && player != null) {
                     Button(
                         onClick = {
@@ -563,6 +599,28 @@ fun MediaPlayer(
                     }
                 }
             }
+        }
+        if (audioUnsupported && !decoderFailed && !playbackFailed) {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 16.dp, start = 24.dp, end = 24.dp)
+            ) {
+                Text(
+                    text = "此影片的音訊編碼不受支援，將無聲播放" +
+                            (codecDetail?.let { "\n$it" } ?: ""),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+        }
+        // BACK first hides the controls; a second BACK leaves the player.
+        BackHandler(enabled = controlsVisible && !locked && !inPipMode) {
+            notifyControls(false)
         }
         val cachedCueNow = cachedCues.firstOrNull {
             positionMs >= it.startMs && positionMs <= it.endMs + 1_500
@@ -804,6 +862,37 @@ private fun PlaybackException.failedDecoderName(): String? =
                 else -> null
             }
         }
+
+private fun adjustVolume(context: Context, direction: Int) {
+    val audio = context.getSystemService(AUDIO_SERVICE) as? AudioManager ?: return
+    audio.adjustStreamVolume(
+        AudioManager.STREAM_MUSIC,
+        direction,
+        AudioManager.FLAG_SHOW_UI
+    )
+}
+
+/** e.g. "video/hevc 1920x1080 · audio/vnd.dts 6ch" for diagnostics. */
+@OptIn(UnstableApi::class)
+private fun Tracks.codecSummary(): String? {
+    val parts = groups.mapNotNull { group ->
+        val format = (0 until group.length)
+            .firstOrNull { group.isTrackSupported(it) }
+            ?.let { group.getTrackFormat(it) }
+            ?: if (group.length > 0) group.getTrackFormat(0) else null
+            ?: return@mapNotNull null
+        buildString {
+            append(format.sampleMimeType ?: format.codecs ?: "unknown")
+            format.codecs?.takeIf { it != format.sampleMimeType }?.let { append(" ($it)") }
+            if (format.width > 0 && format.height > 0) {
+                append(" ${format.width}x${format.height}")
+            }
+            if (format.channelCount > 0) append(" ${format.channelCount}ch")
+            if (format.sampleRate > 0) append(" ${format.sampleRate}Hz")
+        }
+    }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
 
 private fun createPlayerView(context: Context, textureSurface: Boolean): PlayerView =
     if (textureSurface) {

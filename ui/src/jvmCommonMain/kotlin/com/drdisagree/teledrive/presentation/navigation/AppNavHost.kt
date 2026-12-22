@@ -14,6 +14,7 @@ import androidx.navigation.toRoute
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.album_not_in_folder
 import com.drdisagree.teledrive.presentation.channels.ChannelsScreen
+import com.drdisagree.teledrive.presentation.channels.JoinedChannelsScreen
 import com.drdisagree.teledrive.presentation.collection.CollectionScreen
 import com.drdisagree.teledrive.presentation.files.FilesScreen
 import com.drdisagree.teledrive.presentation.gallery.GalleryScreen
@@ -225,6 +226,34 @@ fun AppNavHost(
         }
         composable<Route.Channels> {
             ChannelsScreen(onBack = { navController.popBackStackOnce() })
+        }
+        composable<Route.JoinedChannels> {
+            UnderBottomBar {
+                JoinedChannelsScreen(
+                    onOpenMedia = { document ->
+                        navController.navigateOnce(
+                            Route.ChannelMedia(
+                                chatId = document.chatId,
+                                messageId = document.messageId,
+                                remoteFileId = document.remoteFileId,
+                                title = document.fileName,
+                                mimeType = document.mimeType
+                            )
+                        )
+                    }
+                )
+            }
+        }
+        composable<Route.ChannelMedia> { entry ->
+            val route = entry.toRoute<Route.ChannelMedia>()
+            LocalPlatformScreens.current.ChannelMedia(
+                chatId = route.chatId,
+                messageId = route.messageId,
+                remoteFileId = route.remoteFileId,
+                title = route.title,
+                mimeType = route.mimeType,
+                onBack = { navController.popBackStackOnce() }
+            )
         }
         composable<Route.Trash> {
             TrashScreen(onBack = { navController.popBackStackOnce() })

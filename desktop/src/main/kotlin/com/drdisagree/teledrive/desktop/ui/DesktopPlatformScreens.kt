@@ -1,12 +1,45 @@
 package com.drdisagree.teledrive.desktop.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.presentation.platform.PlatformScreens
+import com.drdisagree.teledrive.resources.Res
+import com.drdisagree.teledrive.resources.channel_media_unsupported
+import com.drdisagree.teledrive.resources.common_back
+import org.jetbrains.compose.resources.stringResource
 
 object DesktopPlatformScreens : PlatformScreens {
 
     @Composable
     override fun Preview(onBack: () -> Unit, onEditNote: (String, String) -> Unit) {
         DesktopPreviewScreen(onBack = onBack)
+    }
+
+    @Composable
+    override fun ChannelMedia(
+        chatId: Long,
+        messageId: Long,
+        remoteFileId: String,
+        title: String,
+        mimeType: String,
+        onBack: () -> Unit
+    ) {
+        // Joined-channel streaming playback is Android-only for now.
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(Res.string.channel_media_unsupported))
+                Button(onClick = onBack, modifier = Modifier.padding(top = 16.dp)) {
+                    Text(stringResource(Res.string.common_back))
+                }
+            }
+        }
     }
 }

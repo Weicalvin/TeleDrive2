@@ -54,6 +54,20 @@ sealed interface Route {
     @Serializable
     data object Channels : Route
 
+    /** Joined Telegram channels/supergroups (bottom navigation tab). */
+    @Serializable
+    data object JoinedChannels : Route
+
+    /** Plays one media message from a joined channel, streamed via TDLib. */
+    @Serializable
+    data class ChannelMedia(
+        val chatId: Long,
+        val messageId: Long,
+        val remoteFileId: String,
+        val title: String,
+        val mimeType: String
+    ) : Route
+
     @Serializable
     data class NoteEditor(
         val fileId: String? = null,

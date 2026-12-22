@@ -2,7 +2,10 @@ package com.drdisagree.teledrive.presentation.preview
 
 import android.view.KeyEvent
 
-enum class RemoteAction { TOGGLE_PLAY, PLAY, PAUSE, SEEK_BACK, SEEK_FORWARD, SHOW_CONTROLS }
+enum class RemoteAction {
+    TOGGLE_PLAY, PLAY, PAUSE, SEEK_BACK, SEEK_FORWARD, SHOW_CONTROLS,
+    VOLUME_UP, VOLUME_DOWN
+}
 
 object RemoteKeys {
 
@@ -15,6 +18,8 @@ object RemoteKeys {
             KeyEvent.KEYCODE_MEDIA_PAUSE -> RemoteAction.PAUSE
             KeyEvent.KEYCODE_MEDIA_REWIND -> RemoteAction.SEEK_BACK
             KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> RemoteAction.SEEK_FORWARD
+            KeyEvent.KEYCODE_VOLUME_UP -> RemoteAction.VOLUME_UP
+            KeyEvent.KEYCODE_VOLUME_DOWN -> RemoteAction.VOLUME_DOWN
             else -> if (controlsVisible) null else hiddenControlsAction(keyCode)
         }
 
@@ -26,9 +31,12 @@ object RemoteKeys {
     private fun hiddenControlsAction(keyCode: Int): RemoteAction? = when {
         keyCode == KeyEvent.KEYCODE_DPAD_LEFT -> RemoteAction.SEEK_BACK
         keyCode == KeyEvent.KEYCODE_DPAD_RIGHT -> RemoteAction.SEEK_FORWARD
+        // Center/Enter toggles playback directly (Oculus Go / TV remotes);
+        // the player also reveals the controls with play focused, so the next
+        // press lands on the play/pause button. Up/Down only reveal controls.
+        isSelect(keyCode) -> RemoteAction.TOGGLE_PLAY
         keyCode == KeyEvent.KEYCODE_DPAD_UP ||
-                keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
-                isSelect(keyCode) -> RemoteAction.SHOW_CONTROLS
+                keyCode == KeyEvent.KEYCODE_DPAD_DOWN -> RemoteAction.SHOW_CONTROLS
 
         else -> null
     }
