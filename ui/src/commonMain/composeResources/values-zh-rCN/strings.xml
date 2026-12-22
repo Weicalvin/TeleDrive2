@@ -76,6 +76,10 @@
     <string name="channel_files_empty">此分类尚无档案</string>
     <string name="channel_files_load_more">载入更多</string>
     <string name="channel_media_unsupported">此档案类型尚无法在此播放。</string>
+    <string name="joined_channels_search_channels">搜寻频道</string>
+    <string name="channel_files_search">搜寻此频道的档案</string>
+    <string name="channel_sort_date">日期</string>
+    <string name="channel_sort_duration">长度</string>
 
     <!-- Shared labels and dialogs -->
     <string name="common_loading">正在加载</string>

@@ -29,12 +29,17 @@ class TelegramDataSource(
         position = dataSpec.position
 
         val totalSize = runTelegram("resolve") { source.size() }
-        bytesRemaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
-            dataSpec.length
-        } else {
-            totalSize - position
+        bytesRemaining = when {
+            dataSpec.length != C.LENGTH_UNSET.toLong() -> dataSpec.length
+            // Unknown size must not become a zero-length stream: the
+            // extractor sniff then sees EOF and reports the container as
+            // unsupported for every video.
+            totalSize <= 0 -> C.LENGTH_UNSET.toLong()
+            else -> totalSize - position
         }
-        if (bytesRemaining < 0) throw IOException("Position beyond end of file")
+        if (bytesRemaining != C.LENGTH_UNSET.toLong() && bytesRemaining < 0) {
+            throw IOException("Position beyond end of file")
+        }
 
         opened = true
         transferStarted(dataSpec)
@@ -45,13 +50,19 @@ class TelegramDataSource(
         if (length == 0) return 0
         if (bytesRemaining == 0L) return C.RESULT_END_OF_INPUT
 
-        val toRead = minOf(length.toLong(), bytesRemaining).toInt()
+        val toRead = if (bytesRemaining == C.LENGTH_UNSET.toLong()) {
+            length
+        } else {
+            minOf(length.toLong(), bytesRemaining).toInt()
+        }
         val data = runTelegram("read") { source.read(position, toRead) }
         if (data.isEmpty()) return C.RESULT_END_OF_INPUT
 
         System.arraycopy(data, 0, buffer, offset, data.size)
         position += data.size
-        bytesRemaining -= data.size
+        if (bytesRemaining != C.LENGTH_UNSET.toLong()) {
+            bytesRemaining -= data.size
+        }
         bytesTransferred(data.size)
         return data.size
     }

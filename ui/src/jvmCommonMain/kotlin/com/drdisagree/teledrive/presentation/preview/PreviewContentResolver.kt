@@ -98,7 +98,8 @@ class PreviewContentResolver(
                         remoteFileId = remoteFileId,
                         isAudio = file.category == FileCategory.AUDIO,
                         parts = mediaParts,
-                        encrypted = file.isEncrypted
+                        encrypted = file.isEncrypted,
+                        mimeType = file.mimeType
                     )
                 )
                 return@flow
@@ -110,7 +111,8 @@ class PreviewContentResolver(
                 emit(
                     PreviewContent.StreamedMedia(
                         remoteFileId = remoteFileId,
-                        isAudio = file.category == FileCategory.AUDIO
+                        isAudio = file.category == FileCategory.AUDIO,
+                        mimeType = file.mimeType
                     )
                 )
                 return@flow
@@ -124,7 +126,8 @@ class PreviewContentResolver(
                         remoteFileId = remoteFileId,
                         isAudio = file.category == FileCategory.AUDIO,
                         parts = single,
-                        encrypted = true
+                        encrypted = true,
+                        mimeType = file.mimeType
                     )
                 )
                 return@flow
@@ -173,8 +176,8 @@ class PreviewContentResolver(
         val format = DocumentFormat.of(file.name)
         return when {
             MimeTypes.isImage(file.mimeType) -> PreviewContent.Image(File(path))
-            MimeTypes.isVideo(file.mimeType) -> PreviewContent.LocalMedia(path, isAudio = false)
-            MimeTypes.isAudio(file.mimeType) -> PreviewContent.LocalMedia(path, isAudio = true)
+            MimeTypes.isVideo(file.mimeType) -> PreviewContent.LocalMedia(path, isAudio = false, mimeType = file.mimeType)
+            MimeTypes.isAudio(file.mimeType) -> PreviewContent.LocalMedia(path, isAudio = true, mimeType = file.mimeType)
             MimeTypes.isPdf(file.mimeType) -> PreviewContent.Pdf(path)
             format != null -> readDocument(format, path, file.name)
             isTextFile(file) -> readText(path)

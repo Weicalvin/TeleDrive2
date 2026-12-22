@@ -50,18 +50,12 @@ class PartedMediaByteSource(
     }
 
     private suspend fun readPlain(active: OpenPart, within: Long, count: Int): ByteArray {
-        readDownloaded(active.fileId, within, count.toLong())?.let { return it }
-        awaitAvailable(active.fileId, within, count.toLong())
-        return telegramClient.readFilePart(active.fileId, within, count.toLong())
+        // Only serve ranges TDLib reports as downloaded; trusting any
+        // non-empty readFilePart answer for a not-yet-downloaded range
+        // fed garbage to the extractor sniff (container unsupported).
+        val info = awaitAvailable(active.fileId, within, count.toLong())
+        return readDownloadedBytes(telegramClient, info, within, count.toLong())
     }
-
-    private suspend fun readDownloaded(
-        fileId: Int,
-        position: Long,
-        count: Long
-    ): ByteArray? = runCatching {
-        telegramClient.readFilePart(fileId, position, count).takeIf { it.isNotEmpty() }
-    }.getOrNull()
 
     private suspend fun readEncrypted(active: OpenPart, within: Long, count: Int): ByteArray {
         val key = contentKey ?: throw IOException("Encryption key missing")
@@ -75,10 +69,8 @@ class PartedMediaByteSource(
                 streamCrypto.frameStoredSize(StreamCrypto.CHUNK_SIZE).toLong(),
                 active.storedSize - start
             )
-            val sealed = readDownloaded(active.fileId, start, span) ?: run {
-                awaitAvailable(active.fileId, start, span)
-                telegramClient.readFilePart(active.fileId, start, span)
-            }
+            val info = awaitAvailable(active.fileId, start, span)
+            val sealed = readDownloadedBytes(telegramClient, info, start, span)
             frame = streamCrypto.decryptFrame(key, salt, wanted, sealed)
             frameIndex = wanted
         }
@@ -101,8 +93,10 @@ class PartedMediaByteSource(
         }
         val salt = if (encrypted) {
             val headerSize = streamCrypto.headerSize().toLong()
-            awaitAvailable(info.fileId, 0, headerSize)
-            streamCrypto.saltOf(telegramClient.readFilePart(info.fileId, 0, headerSize))
+            val headerInfo = awaitAvailable(info.fileId, 0, headerSize)
+            streamCrypto.saltOf(
+                readDownloadedBytes(telegramClient, headerInfo, 0, headerSize)
+            )
         } else {
             null
         }
@@ -129,10 +123,35 @@ class PartedMediaByteSource(
         }
     }
 
-    private suspend fun awaitAvailable(fileId: Int, readPosition: Long, count: Long) {
-        val info = telegramClient.getFileInfo(fileId)
-        if (covers(info, readPosition, count)) return
+    private suspend fun awaitAvailable(
+        fileId: Int,
+        readPosition: Long,
+        count: Long
+    ): TelegramFileInfo {
+        var info = telegramClient.getFileInfo(fileId)
+        if (info.coversRange(readPosition, count)) return info
+        requestIfNeeded(fileId, info, readPosition)
+        withTimeout(BUFFER_TIMEOUT_MS.milliseconds) {
+            while (true) {
+                info = telegramClient.getFileInfo(fileId)
+                if (info.coversRange(readPosition, count)) break
+                // A sibling DataSource closing cancels the shared download;
+                // re-request instead of stalling to the timeout.
+                requestIfNeeded(fileId, info, readPosition)
+                withTimeoutOrNull(RECHECK_INTERVAL_MS.milliseconds) {
+                    telegramClient.fileUpdates(fileId)
+                        .first { it.coversRange(readPosition, count) }
+                }
+            }
+        }
+        return telegramClient.getFileInfo(fileId)
+    }
 
+    private suspend fun requestIfNeeded(
+        fileId: Int,
+        info: TelegramFileInfo,
+        readPosition: Long
+    ) {
         val downloading = info.hasLocalCopy || info.isDownloadingActive
         if (!downloading ||
             readPosition < info.downloadOffset ||
@@ -140,20 +159,6 @@ class PartedMediaByteSource(
         ) {
             telegramClient.requestFileRange(fileId, readPosition, 0)
         }
-        withTimeout(BUFFER_TIMEOUT_MS.milliseconds) {
-            while (!covers(telegramClient.getFileInfo(fileId), readPosition, count)) {
-                withTimeoutOrNull(RECHECK_INTERVAL_MS.milliseconds) {
-                    telegramClient.fileUpdates(fileId).first { covers(it, readPosition, count) }
-                }
-            }
-        }
-    }
-
-    private fun covers(info: TelegramFileInfo, readPosition: Long, count: Long): Boolean {
-        if (info.isDownloadingCompleted) return info.hasLocalCopy
-        val start = info.downloadOffset
-        val end = start + info.downloadedPrefixSize
-        return readPosition >= start && readPosition + count <= end
     }
 
     override fun close() {

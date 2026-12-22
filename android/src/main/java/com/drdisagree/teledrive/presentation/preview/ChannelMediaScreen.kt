@@ -46,7 +46,8 @@ fun ChannelMediaScreen(
     val content = remember(remoteFileId, mimeType) {
         PreviewContent.StreamedMedia(
             remoteFileId = remoteFileId,
-            isAudio = mimeType.startsWith("audio/")
+            isAudio = mimeType.startsWith("audio/"),
+            mimeType = mimeType
         )
     }
 

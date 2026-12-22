@@ -80,6 +80,20 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.ExtractorsFactory
+import androidx.media3.extractor.amr.AmrExtractor
+import androidx.media3.extractor.avi.AviExtractor
+import androidx.media3.extractor.flac.FlacExtractor
+import androidx.media3.extractor.flv.FlvExtractor
+import androidx.media3.extractor.mkv.MatroskaExtractor
+import androidx.media3.extractor.mp3.Mp3Extractor
+import androidx.media3.extractor.mp4.Mp4Extractor
+import androidx.media3.extractor.ogg.OggExtractor
+import androidx.media3.extractor.ts.AdtsExtractor
+import androidx.media3.extractor.ts.TsExtractor
+import androidx.media3.extractor.wav.WavExtractor
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
@@ -110,8 +124,6 @@ import com.drdisagree.teledrive.core.media.ThumbnailModel
 import com.drdisagree.teledrive.presentation.platform.rememberIsTv
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_retry
-import com.drdisagree.teledrive.resources.player_codec_unsupported
-import com.drdisagree.teledrive.resources.player_playback_failed
 import com.drdisagree.teledrive.resources.player_unlock_controls
 import android.content.Context
 import android.view.LayoutInflater
@@ -270,7 +282,13 @@ fun MediaPlayer(
                 .build()
             when (content) {
                 is PreviewContent.LocalMedia -> {
-                    setMediaItem(MediaItem.fromUri(Uri.fromFile(File(content.path))))
+                    setMediaItem(
+                        mediaItem(
+                            uri = Uri.fromFile(File(content.path)),
+                            title = title,
+                            mimeType = content.mimeType
+                        )
+                    )
                 }
 
                 is PreviewContent.StreamedMedia -> {
@@ -282,8 +300,26 @@ fun MediaPlayer(
                     } else {
                         dataSourceFactory.create(content.remoteFileId)
                     }
-                    val source = ProgressiveMediaSource.Factory(factory)
-                        .createMediaSource(MediaItem.fromUri("telegram://stream"))
+                    // The stream URI carries the real extension and the item
+                    // carries the mime type, and the matching extractor is
+                    // tried first. A bare "telegram://stream" with no hint
+                    // left container detection to sniffing alone, which
+                    // reported PARSING_CONTAINER_UNSUPPORTED for every video
+                    // whenever the first bytes were not yet readable.
+                    val extension = containerExtension(title, content.mimeType)
+                    val source = ProgressiveMediaSource.Factory(
+                        factory,
+                        extractorsFactory(extension, content.mimeType)
+                    ).createMediaSource(
+                        mediaItem(
+                            uri = Uri.parse(
+                                "telegram://stream" +
+                                        (extension?.let { ".$it" } ?: "")
+                            ),
+                            title = title,
+                            mimeType = content.mimeType
+                        )
+                    )
                     setMediaSource(source)
                 }
 
@@ -374,7 +410,8 @@ fun MediaPlayer(
                     codecDetail = error.errorCodeName
                 }
                 when (error.errorCode) {
-                    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED -> {
+                    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+                    PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED -> {
                         decoderFailed = true
                     }
 
@@ -564,27 +601,26 @@ fun MediaPlayer(
                     tint = MaterialTheme.colorScheme.error
                 )
                 Text(
-                    text = stringResource(
-                        if (decoderFailed) {
-                            Res.string.player_codec_unsupported
-                        } else {
-                            Res.string.player_playback_failed
-                        }
-                    ),
+                    // Traditional Chinese directly, like the audio banner
+                    // below: there is no zh-rTW string table, so the
+                    // resource fell back to Simplified Chinese.
+                    text = if (decoderFailed) {
+                        "此裝置無法解碼此影片，請下載後用其他應用程式播放。"
+                    } else {
+                        "播放失敗，請稍後再試。"
+                    },
                     modifier = Modifier.padding(top = 16.dp),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                codecDetail?.let { detail ->
-                    Text(
-                        text = detail,
-                        modifier = Modifier.padding(top = 8.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = formatDetail(content, title, codecDetail),
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 if (playbackFailed && player != null) {
                     Button(
                         onClick = {
@@ -892,6 +928,92 @@ private fun Tracks.codecSummary(): String? {
         }
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
+
+
+/** Container extension from the file name, falling back to the mime type. */
+private fun containerExtension(title: String, mimeType: String): String? {
+    val fromName = title.substringAfterLast('.', "")
+        .lowercase()
+        .takeIf { it.length in 2..5 && it.all { c -> c.isLetterOrDigit() } }
+    if (fromName != null) return fromName
+    return when (mimeType.substringBefore(';').trim().lowercase()) {
+        "video/mp4", "video/x-m4v" -> "mp4"
+        "video/quicktime" -> "mov"
+        "video/x-matroska" -> "mkv"
+        "video/webm", "audio/webm" -> "webm"
+        "video/x-msvideo", "video/avi" -> "avi"
+        "video/mp2t" -> "ts"
+        "video/x-flv" -> "flv"
+        "video/3gpp" -> "3gp"
+        "audio/mpeg" -> "mp3"
+        "audio/flac", "audio/x-flac" -> "flac"
+        "audio/ogg", "video/ogg" -> "ogg"
+        "audio/wav", "audio/x-wav" -> "wav"
+        "audio/aac", "audio/x-aac" -> "aac"
+        "audio/mp4", "audio/x-m4a" -> "m4a"
+        "audio/amr" -> "amr"
+        else -> null
+    }
+}
+
+private fun mediaItem(uri: Uri, title: String, mimeType: String): MediaItem =
+    MediaItem.Builder()
+        .setUri(uri)
+        .setMimeType(mimeType.substringBefore(';').trim().ifBlank { null })
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build())
+        .build()
+
+/**
+ * The extractor matching the known container goes first; the default set
+ * stays behind it so a mislabelled file can still be sniffed correctly.
+ */
+@OptIn(UnstableApi::class)
+private fun extractorsFactory(extension: String?, mimeType: String): ExtractorsFactory {
+    val preferred: (() -> Extractor)? = when (extension) {
+        "mp4", "m4v", "mov", "3gp", "3gpp", "m4a", "m4b" -> ({ Mp4Extractor() })
+        "mkv", "webm", "mka" -> ({ MatroskaExtractor() })
+        "avi" -> ({ AviExtractor() })
+        "ts", "mts", "m2ts" -> ({ TsExtractor() })
+        "flv" -> ({ FlvExtractor() })
+        "mp3" -> ({ Mp3Extractor() })
+        "flac" -> ({ FlacExtractor() })
+        "ogg", "oga", "opus" -> ({ OggExtractor() })
+        "wav" -> ({ WavExtractor() })
+        "aac" -> ({ AdtsExtractor() })
+        "amr" -> ({ AmrExtractor() })
+        else -> when (mimeType.substringBefore(';').trim().lowercase()) {
+            "video/mp4", "video/quicktime", "video/3gpp", "audio/mp4" -> ({ Mp4Extractor() })
+            "video/x-matroska", "video/webm", "audio/webm" -> ({ MatroskaExtractor() })
+            else -> null
+        }
+    }
+    val defaults = DefaultExtractorsFactory()
+        .setConstantBitrateSeekingEnabled(true)
+    return ExtractorsFactory { uri, headers ->
+        val all = defaults.createExtractors(uri, headers)
+        val first = preferred?.invoke() ?: return@ExtractorsFactory all
+        arrayOf(first) + all.filterNot { it.javaClass == first.javaClass }
+    }
+}
+
+/** e.g. "格式：.mkv · video/x-matroska · video/hevc 1920x1080". */
+private fun formatDetail(
+    content: PreviewContent,
+    title: String,
+    codecDetail: String?
+): String {
+    val mimeType = when (content) {
+        is PreviewContent.LocalMedia -> content.mimeType
+        is PreviewContent.StreamedMedia -> content.mimeType
+        else -> ""
+    }
+    val parts = listOfNotNull(
+        containerExtension(title, mimeType)?.let { ".$it" },
+        mimeType.ifBlank { null },
+        codecDetail
+    )
+    return if (parts.isEmpty()) "格式：未知" else "格式：" + parts.joinToString(" · ")
 }
 
 private fun createPlayerView(context: Context, textureSurface: Boolean): PlayerView =

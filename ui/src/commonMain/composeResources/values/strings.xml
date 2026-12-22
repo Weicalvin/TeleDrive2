@@ -90,6 +90,10 @@
     <string name="channel_files_empty">No files in this category yet</string>
     <string name="channel_files_load_more">Load more</string>
     <string name="channel_media_unsupported">This file type cannot be played here yet.</string>
+    <string name="joined_channels_search_channels">Search channels</string>
+    <string name="channel_files_search">Search files in this channel</string>
+    <string name="channel_sort_date">Date</string>
+    <string name="channel_sort_duration">Duration</string>
 
     <!-- Shared labels and dialogs -->
     <string name="common_loading">Loading</string>
