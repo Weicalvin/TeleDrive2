@@ -6,6 +6,20 @@ import androidx.sqlite.execSQL
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.domain.model.FileCategory
 
+val MIGRATION_19_20 = object : Migration(19, 20) {
+    override fun migrate(connection: SQLiteConnection) {
+        // Older releases stored APK as a file category, but the current
+        // FileCategory enum has no APK value, so Room throws
+        // IllegalArgumentException when reading those rows. Normalize any
+        // unsupported legacy category to OTHER before Room deserializes it,
+        // so upgrading keeps the existing database (no data clear needed).
+        connection.execSQL(
+            "UPDATE `files` SET `category` = 'OTHER' " +
+                    "WHERE `category` NOT IN ('IMAGE', 'VIDEO', 'AUDIO', 'DOCUMENT', 'ARCHIVE', 'OTHER')"
+        )
+    }
+}
+
 val MIGRATION_18_19 = object : Migration(18, 19) {
     override fun migrate(connection: SQLiteConnection) {
         MimeTypes.byExtension.forEach { (extension, mimeType) ->
