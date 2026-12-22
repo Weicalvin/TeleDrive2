@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ViewColumn
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -136,6 +137,8 @@ fun PlayerControls(
     onToggleSbs: () -> Unit = {},
     sbsParallaxPercent: Int = 0,
     onAdjustSbsParallax: (Int) -> Unit = {},
+    decoderModeLabel: String = "",
+    onCycleDecoderMode: () -> Unit = {},
     onPreferredAudioLanguage: (String) -> Unit = {},
     onPreferredSubtitleLanguage: (String) -> Unit = {},
     playFocusRequester: FocusRequester? = null,
@@ -419,6 +422,18 @@ fun PlayerControls(
                                         onAdjustSbsParallax(1)
                                     }
                                 )
+                            }
+                            if (!audioOnly) {
+                                ExtraControl(expanded) {
+                                    ControlButton(
+                                        icon = Icons.Filled.Memory,
+                                        description = "解碼方式：$decoderModeLabel（點按切換）",
+                                        onClick = {
+                                            onInteraction()
+                                            onCycleDecoderMode()
+                                        }
+                                    )
+                                }
                             }
                             if (!audioOnly) {
                                 ExtraControl(expanded || textTracks.isNotEmpty()) {

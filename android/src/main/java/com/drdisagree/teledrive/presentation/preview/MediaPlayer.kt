@@ -194,6 +194,25 @@ fun MediaPlayer(
     var sbsParallaxPercent by remember { mutableStateOf(sbsStore.parallaxPercent) }
     var sbsHintVisible by remember { mutableStateOf(false) }
     var sbsSwapEyes by remember { mutableStateOf(sbsStore.swapEyes) }
+    // Hardware / software decoder selection, persisted; switching rebuilds
+    // the player at the current position.
+    val decoderModeStore = remember { DecoderModeStore(context) }
+    var decoderMode by remember { mutableStateOf(decoderModeStore.mode) }
+    val resumePositionMs = remember { mutableStateOf(0L) }
+    val resumePlayWhenReady = remember { mutableStateOf(true) }
+    fun cycleDecoderMode() {
+        decoderMode = decoderMode.next()
+        decoderModeStore.mode = decoderMode
+        holder.value?.let { current ->
+            resumePositionMs.value = current.currentPosition.coerceAtLeast(0)
+            resumePlayWhenReady.value = current.playWhenReady
+            current.release()
+            holder.value = null
+        }
+        Toast.makeText(
+            context, "解碼方式：${decoderMode.label}", Toast.LENGTH_SHORT
+        ).show()
+    }
     fun toggleSbs() {
         sbsEnabled = !sbsEnabled
         sbsStore.enabled = sbsEnabled
@@ -307,26 +326,64 @@ fun MediaPlayer(
     }
     val failedDecoders = remember(content) { mutableSetOf<String>() }
 
-    LaunchedEffect(holder, isActivePage) {
+    LaunchedEffect(holder, isActivePage, decoderMode) {
         if (!isActivePage || holder.value != null) return@LaunchedEffect
-        val renderers = object : NextRenderersFactory(context) {
-            override fun buildAudioSink(
-                context: Context,
-                enableFloatOutput: Boolean,
-                enableAudioOutputPlaybackParams: Boolean
-            ): AudioSink = DefaultAudioSink.Builder(context)
-                .setEnableFloatOutput(enableFloatOutput)
-                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                .setAudioProcessors(arrayOf(tap16k))
-                .build()
-        }
-            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-            .setEnableDecoderFallback(true)
-            .setMediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
-                MediaCodecSelector.DEFAULT
-                    .getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
-                    .filterNot { it.name in failedDecoders }
+        // AUTO: hardware MediaCodec first, NextLib FFmpeg/dav1d fallback.
+        // HARDWARE: MediaCodec only, no extension renderers.
+        // SOFTWARE: extension renderers preferred and MediaCodec selector
+        // empty, so FFmpeg/dav1d do all decoding.
+        val renderers = when (decoderMode) {
+            DecoderMode.HARDWARE -> object : DefaultRenderersFactory(context) {
+                override fun buildAudioSink(
+                    context: Context,
+                    enableFloatOutput: Boolean,
+                    enableAudioOutputPlaybackParams: Boolean
+                ): AudioSink = DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .setAudioProcessors(arrayOf(tap16k))
+                    .build()
             }
+                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
+                .setEnableDecoderFallback(true)
+                .setMediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
+                    MediaCodecSelector.DEFAULT
+                        .getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
+                        .filterNot { it.name in failedDecoders }
+                }
+            DecoderMode.SOFTWARE -> object : NextRenderersFactory(context) {
+                override fun buildAudioSink(
+                    context: Context,
+                    enableFloatOutput: Boolean,
+                    enableAudioOutputPlaybackParams: Boolean
+                ): AudioSink = DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .setAudioProcessors(arrayOf(tap16k))
+                    .build()
+            }
+                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+                .setEnableDecoderFallback(true)
+                .setMediaCodecSelector { _, _, _ -> emptyList() }
+            DecoderMode.AUTO -> object : NextRenderersFactory(context) {
+                override fun buildAudioSink(
+                    context: Context,
+                    enableFloatOutput: Boolean,
+                    enableAudioOutputPlaybackParams: Boolean
+                ): AudioSink = DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .setAudioProcessors(arrayOf(tap16k))
+                    .build()
+            }
+                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+                .setEnableDecoderFallback(true)
+                .setMediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
+                    MediaCodecSelector.DEFAULT
+                        .getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
+                        .filterNot { it.name in failedDecoders }
+                }
+        }
         val loadControl = DefaultLoadControl.Builder()
             .setTargetBufferBytes(MAX_BUFFER_BYTES)
             .build()
@@ -382,8 +439,9 @@ fun MediaPlayer(
 
                 else -> Unit
             }
+            if (resumePositionMs.value > 0) seekTo(resumePositionMs.value)
             prepare()
-            playWhenReady = true
+            playWhenReady = resumePlayWhenReady.value
         }
     }
 
@@ -724,6 +782,7 @@ fun MediaPlayer(
                 lockHintVisible = true
                 notifyControls(false)
             }
+            RemoteAction.CYCLE_DECODER_MODE -> cycleDecoderMode()
             RemoteAction.ENTER_PIP -> {
                 val host = activity
                 if (host != null && pipAvailable) {
@@ -1163,6 +1222,8 @@ fun MediaPlayer(
                 onToggleSbs = { toggleSbs() },
                 sbsParallaxPercent = sbsParallaxPercent,
                 onAdjustSbsParallax = { delta -> adjustSbsParallax(delta) },
+                decoderModeLabel = decoderMode.label,
+                onCycleDecoderMode = { cycleDecoderMode() },
                 onPreferredAudioLanguage = onPreferredAudioLanguage,
                 onPreferredSubtitleLanguage = onPreferredSubtitleLanguage,
                 playFocusRequester = playFocus

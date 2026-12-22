@@ -37,7 +37,8 @@ enum class RemoteAction(val label: String, val repeatable: Boolean = false) {
     SPEED_DOWN("播放速度減少"),
     TOGGLE_REPEAT("單曲重複開關"),
     LOCK_CONTROLS("鎖定控制列"),
-    ENTER_PIP("子母畫面")
+    ENTER_PIP("子母畫面"),
+    CYCLE_DECODER_MODE("硬體／軟體解碼切換")
 }
 
 object RemoteKeys {

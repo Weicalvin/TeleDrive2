@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.core.translate.LiveTranslateSettingsStore
 import com.drdisagree.teledrive.core.translate.SubtitleCacheStore
+import com.drdisagree.teledrive.presentation.preview.DecoderMode
+import com.drdisagree.teledrive.presentation.preview.DecoderModeStore
 import com.drdisagree.teledrive.presentation.preview.LiveTranslateSettingsDialog
 
 /**
@@ -72,6 +74,24 @@ fun MimiSettingsScreen() {
             }
         ) {
             Text(if (settings.enabled) "關閉即時翻譯" else "開啟即時翻譯")
+        }
+        // Decoder selection shared with the player controls / remote mapping.
+        val decoderModeStore = remember { DecoderModeStore(context) }
+        var decoderMode by remember { mutableStateOf(decoderModeStore.mode) }
+        Text(
+            text = "播放解碼方式：${decoderMode.label}。自動為硬解優先、失敗軟解；" +
+                    "僅軟體解碼用 NextLib FFmpeg/dav1d。切換後下次播放或播放器內切換即生效。",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        DecoderMode.entries.forEach { mode ->
+            OutlinedButton(
+                onClick = {
+                    decoderMode = mode
+                    decoderModeStore.mode = mode
+                }
+            ) {
+                Text((if (mode == decoderMode) "● " else "○ ") + mode.label)
+            }
         }
         if (cacheStats.first > 0) {
             OutlinedButton(
