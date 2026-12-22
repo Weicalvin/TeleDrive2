@@ -990,8 +990,8 @@ private fun extractorsFactory(extension: String?, mimeType: String): ExtractorsF
     }
     val defaults = DefaultExtractorsFactory()
         .setConstantBitrateSeekingEnabled(true)
-    return ExtractorsFactory { uri, headers ->
-        val all = defaults.createExtractors(uri, headers)
+    return ExtractorsFactory {
+        val all = defaults.createExtractors()
         val first = preferred?.invoke() ?: return@ExtractorsFactory all
         arrayOf(first) + all.filterNot { it.javaClass == first.javaClass }
     }

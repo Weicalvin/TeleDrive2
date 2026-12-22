@@ -87,15 +87,3 @@ compose.resources {
         directoryProvider = layout.dir(composeResourcesWithLegacyCodes.map { it.destinationDir })
     )
 }
-
-// Temporary CI diagnostic annotations (remove after fix)
-gradle.buildFinished {
-    val f = failure
-    if (f != null) {
-        var c: Throwable? = f
-        while (c != null) {
-            println("::error title=BUILDFAIL::" + (c.message ?: c.toString()).replace("\n", " | ").take(900))
-            c = c.cause
-        }
-    }
-}
