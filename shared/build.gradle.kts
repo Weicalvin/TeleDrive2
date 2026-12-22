@@ -78,4 +78,21 @@ dependencies {
     add("kspDesktop", libs.androidx.room.compiler)
 }
 
-
+// Temporary CI diagnostic annotations (remove after fix)
+tasks.withType<Test>().configureEach {
+    afterTest { desc, result ->
+        if (result.resultType == org.gradle.api.tasks.testing.TestResult.ResultType.FAILURE) {
+            println("::error title=TESTFAIL::" + desc.className + "." + desc.name + " | " + (result.exception?.message ?: "").replace("\n", " | ").take(800))
+        }
+    }
+}
+gradle.buildFinished {
+    val f = failure
+    if (f != null) {
+        var c: Throwable? = f
+        while (c != null) {
+            println("::error title=BUILDFAIL::" + (c.message ?: c.toString()).replace("\n", " | ").take(900))
+            c = c.cause
+        }
+    }
+}
