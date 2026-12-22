@@ -44,13 +44,19 @@ class PcmTapAudioProcessor(
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        // Copy input into an independent byte array first: Media3 may hand
+        // back the same buffer object from replaceOutputBuffer(), and
+        // ByteBuffer.put() throws IllegalArgumentException ("The source
+        // buffer is this buffer") on self-copy. The copy also feeds the
+        // translation tap, so playback output is forwarded unchanged.
+        val copy = ByteArray(inputBuffer.remaining())
+        inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN).get(copy)
+        inputBuffer.position(inputBuffer.limit())
         if (tapping) {
-            val copy = ByteArray(inputBuffer.remaining())
-            inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN).get(copy)
             resampler?.process(copy)?.takeIf { it.isNotEmpty() }?.let(onPcm16Mono)
         }
-        val output = replaceOutputBuffer(inputBuffer.remaining())
-        output.put(inputBuffer)
+        val output = replaceOutputBuffer(copy.size)
+        output.put(copy)
         output.flip()
     }
 
