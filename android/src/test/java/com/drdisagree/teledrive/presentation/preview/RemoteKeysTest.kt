@@ -35,8 +35,9 @@ class RemoteKeysTest {
             RemoteAction.SEEK_FORWARD,
             RemoteKeys.playerAction(KeyEvent.KEYCODE_DPAD_RIGHT, controlsVisible = false)
         )
+        // Center toggles playback directly (Oculus Go / TV remotes).
         assertEquals(
-            RemoteAction.SHOW_CONTROLS,
+            RemoteAction.TOGGLE_PLAY,
             RemoteKeys.playerAction(KeyEvent.KEYCODE_DPAD_CENTER, controlsVisible = false)
         )
         assertEquals(
@@ -52,8 +53,15 @@ class RemoteKeysTest {
     }
 
     @Test
-    fun otherKeysAreLeftAlone() {
-        assertNull(RemoteKeys.playerAction(KeyEvent.KEYCODE_VOLUME_UP, controlsVisible = false))
+    fun volumeKeysAdjustVolumeAndOtherKeysAreLeftAlone() {
+        assertEquals(
+            RemoteAction.VOLUME_UP,
+            RemoteKeys.playerAction(KeyEvent.KEYCODE_VOLUME_UP, controlsVisible = false)
+        )
+        assertEquals(
+            RemoteAction.VOLUME_DOWN,
+            RemoteKeys.playerAction(KeyEvent.KEYCODE_VOLUME_DOWN, controlsVisible = true)
+        )
         assertNull(RemoteKeys.playerAction(KeyEvent.KEYCODE_BACK, controlsVisible = false))
     }
 }

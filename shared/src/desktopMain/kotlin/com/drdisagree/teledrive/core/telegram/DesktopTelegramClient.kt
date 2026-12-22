@@ -703,9 +703,9 @@ class DesktopTelegramClient(
             runCatchingCancellable {
                 val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup
-                    ?: return@runCatching null
+                    ?: return@runCatchingCancellable null
                 // TeleDrive storage drives have their own screen.
-                if (isDriveTitle(chat.title)) return@runCatching null
+                if (isDriveTitle(chat.title)) return@runCatchingCancellable null
                 val supergroup = runCatchingCancellable {
                     send<TdApi.Supergroup>(TdApi.GetSupergroup(type.supergroupId))
                 }.getOrNull()
@@ -713,7 +713,7 @@ class DesktopTelegramClient(
                 if (status is TdApi.ChatMemberStatusLeft ||
                     status is TdApi.ChatMemberStatusBanned
                 ) {
-                    return@runCatching null
+                    return@runCatchingCancellable null
                 }
                 JoinedChannel(
                     chatId = chatId,
