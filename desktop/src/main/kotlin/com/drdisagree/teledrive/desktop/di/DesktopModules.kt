@@ -16,6 +16,8 @@ import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
 import com.drdisagree.teledrive.core.dispatchers.DefaultDispatcherProvider
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.files.AppStoragePaths
+import com.drdisagree.teledrive.core.files.NoOpRestrictedFolderStager
+import com.drdisagree.teledrive.core.files.RestrictedFolderStager
 import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
@@ -125,6 +127,7 @@ val desktopModule = module {
     )
 
     singleOf(::DesktopStoragePaths) bind AppStoragePaths::class
+    single<RestrictedFolderStager> { NoOpRestrictedFolderStager }
     single<CredentialCipher> {
         val os = System.getProperty("os.name").orEmpty().lowercase()
         if (os.contains("win")) DpapiCredentialCipher() else LocalKeyCredentialCipher(get())

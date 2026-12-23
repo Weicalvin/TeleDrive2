@@ -912,7 +912,7 @@
     <!-- Folder Picker -->
     <string name="picker_folder_create_failed">创建文件夹失败</string>
     <string name="picker_folder_unreadable">无法读取文件夹内容</string>
-    <string name="picker_folder_unreadable_hint">请在设置中授予所有文件访问权限，或使用下方的系统 SAF 选择器。</string>
+    <string name="picker_folder_unreadable_hint">Android/data 文件夹即使授予所有文件访问权限或使用 SAF 也无法读取，请启动 Shizuku 并授权本应用后再进入。</string>
     <string name="picker_internal_storage">内部存储</string>
     <string name="picker_select_this_folder">选择此文件夹</string>
     <string name="picker_title_select_folder">选择文件夹</string>

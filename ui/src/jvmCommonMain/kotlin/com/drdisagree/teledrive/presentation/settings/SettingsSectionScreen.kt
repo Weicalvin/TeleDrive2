@@ -659,13 +659,13 @@ private fun BackupSection(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = "影視資料夾在 Nekogram 的 Android/data 目錄內，" +
-                        "備份掃描需要「所有檔案存取」權限；未授權時掃不到檔案。" +
-                        "點下方按鈕前往授權。",
+                        "Android 系統限制其他 App 讀取此目錄，「所有檔案存取」也讀不到。" +
+                        "請啟動 Shizuku 並在掃描時授權本 App，備份會經 Shizuku 讀取。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
-                TextButton(onClick = { systemScreens.openAllFilesAccess() }) {
-                    Text("授權所有檔案存取")
+                TextButton(onClick = { viewModel.scanBackupNow() }) {
+                    Text("立即掃描備份（授權 Shizuku）")
                 }
             }
         }
@@ -681,7 +681,7 @@ private fun BackupSection(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "已授權「所有檔案存取」，影視資料夾（Nekogram Telegram Video）可正常掃描備份。",
+                    text = "影視資料夾在 Android/data 內，備份經 Shizuku 讀取（需 Shizuku 啟動並授權本 App），「所有檔案存取」單獨授權讀不到此目錄。",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 TextButton(onClick = { viewModel.scanBackupNow() }) {

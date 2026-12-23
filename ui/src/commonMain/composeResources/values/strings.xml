@@ -929,7 +929,7 @@
     <!-- Folder Picker -->
     <string name="picker_folder_create_failed">Failed to create folder</string>
     <string name="picker_folder_unreadable">Cannot read folder contents</string>
-    <string name="picker_folder_unreadable_hint">Grant All files access in Settings or use the system SAF picker below.</string>
+    <string name="picker_folder_unreadable_hint">Android/data folders cannot be read even with All files access or SAF. Start Shizuku and authorize this app to browse them.</string>
     <string name="picker_internal_storage">Internal Storage</string>
     <string name="picker_select_this_folder">Select this folder</string>
     <string name="picker_title_select_folder">Select Folder</string>

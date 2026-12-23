@@ -8,6 +8,8 @@ import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.DriveFolderMapper
 import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.MimeTypes
+import com.drdisagree.teledrive.core.files.NoOpRestrictedFolderStager
+import com.drdisagree.teledrive.core.files.RestrictedFolderStager
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
 import com.drdisagree.teledrive.data.local.dao.BackupDao
@@ -57,7 +59,8 @@ class BackupRepositoryImpl(
     private val fileRepository: FileRepository,
     private val channelRepository: ChannelRepository,
     private val storagePaths: AppStoragePaths,
-    private val dispatchers: DispatcherProvider
+    private val dispatchers: DispatcherProvider,
+    private val restrictedFolderStager: RestrictedFolderStager = NoOpRestrictedFolderStager
 ) : BackupRepository {
 
     private val scanLock = Mutex()
@@ -99,7 +102,14 @@ class BackupRepositoryImpl(
         val unreadableFolders = mutableListOf<String>()
         val missingFolders = mutableListOf<String>()
         for (folderPath in folders) {
-            val root = File(folderPath)
+            var root = File(folderPath)
+            if (!root.exists() || root.listFiles() == null) {
+                // Android/data 等受限目錄：所有檔案存取也讀不到，
+                // 經 Shizuku 複製到 staging 後再掃描。
+                restrictedFolderStager.stageIfRestricted(folderPath)?.let { staged ->
+                    root = File(staged)
+                }
+            }
             if (!root.exists()) {
                 missingFolders.add(folderPath)
                 SafeLog.w(TAG, "Backup folder does not exist: $folderPath")
@@ -130,7 +140,7 @@ class BackupRepositoryImpl(
         ) {
             val detail = buildString {
                 if (unreadableFolders.isNotEmpty()) {
-                    append("無法讀取備份資料夾（請確認已授權「所有檔案存取」）：")
+                    append("無法讀取備份資料夾（Android/data 目錄需 Shizuku 啟動並授權本 App；其他目錄請確認「所有檔案存取」）：")
                     append(unreadableFolders.distinct().joinToString("、"))
                 }
                 if (missingFolders.isNotEmpty()) {

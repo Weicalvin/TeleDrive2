@@ -82,6 +82,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
     }
     packaging {
         jniLibs {
@@ -125,6 +126,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // HTTP client for segmented cloud translation providers (Gemini/OpenAI).
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Shizuku：以 shell 身分讀取 Android/data 受限目錄（所有檔案存取也讀不到）。
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
