@@ -1,5 +1,12 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.DocumentsContract
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.files.BackupFolderStore
 import com.drdisagree.teledrive.core.translate.LiveTranslateSettingsStore
 import com.drdisagree.teledrive.core.translate.SubtitleCacheStore
 import com.drdisagree.teledrive.presentation.preview.DecoderMode
@@ -28,6 +37,7 @@ import com.drdisagree.teledrive.presentation.preview.LiveTranslateSettingsDialog
  * subtitle-style form is the same dialog the player opens, so both entries
  * edit one store. No verticalScroll here: the settings section screen
  * already scrolls (nested scroll crashes with infinite height).
+ * 備份資料夾設定也放在這一頁（下載影片的存放位置）。
  */
 @Composable
 fun MimiSettingsScreen() {
@@ -103,6 +113,80 @@ fun MimiSettingsScreen() {
                 Text("清除全部字幕快取")
             }
         }
+
+        // 備份資料夾：下載的影片存到這裡，預設 Nekogram Telegram Video。
+        val backupFolderStore = remember { BackupFolderStore(context) }
+        var backupPath by remember { mutableStateOf(backupFolderStore.path) }
+        var backupStatus by remember { mutableStateOf(backupFolderStore.statusMessage()) }
+        val treePicker = rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocumentTree()
+        ) { uri ->
+            val picked = uri?.let { treeUriToPath(it) }
+            if (picked != null) {
+                backupPath = picked
+                backupFolderStore.path = picked
+                backupStatus = backupFolderStore.statusMessage()
+            } else if (uri != null) {
+                backupStatus = "狀態：無法把所選資料夾轉成路徑，請直接輸入路徑。"
+            }
+        }
+        Text(
+            text = "備份資料夾：下載的影片會存到這個資料夾。" +
+                    "預設為 Nekogram 的 Telegram Video 資料夾。" +
+                    "寫入其他 App 的資料夾需要「所有檔案存取」權限；" +
+                    "路徑不存在或無權限時，下載會改存 Downloads/TeleDrive。",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        OutlinedTextField(
+            value = backupPath,
+            onValueChange = { backupPath = it },
+            label = { Text("備份資料夾路徑") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = backupStatus,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(
+            onClick = {
+                backupFolderStore.path = backupPath
+                backupPath = backupFolderStore.path
+                backupStatus = backupFolderStore.statusMessage()
+            }
+        ) {
+            Text("儲存備份資料夾")
+        }
+        OutlinedButton(onClick = { treePicker.launch(null) }) {
+            Text("選擇資料夾")
+        }
+        OutlinedButton(
+            onClick = {
+                backupFolderStore.resetToDefault()
+                backupPath = backupFolderStore.path
+                backupStatus = backupFolderStore.statusMessage()
+            }
+        ) {
+            Text("恢復預設（Nekogram Telegram Video）")
+        }
+        if (!BackupFolderStore.hasAllFilesAccess()) {
+            OutlinedButton(
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                            )
+                        }
+                    }
+                }
+            ) {
+                Text("授權所有檔案存取（寫入備份資料夾需要）")
+            }
+        }
     }
 
     if (showDialog) {
@@ -124,3 +208,15 @@ fun MimiSettingsScreen() {
         )
     }
 }
+
+/** SAF 資料夾 Uri 轉實體路徑（primary 儲存空間），轉不出來回 null。 */
+private fun treeUriToPath(uri: Uri): String? = runCatching {
+    val docId = DocumentsContract.getTreeDocumentId(uri)
+    val parts = docId.split(":", limit = 2)
+    if (parts.size != 2) return@runCatching null
+    if (parts[0].equals("primary", ignoreCase = true)) {
+        "/storage/emulated/0/${parts[1]}"
+    } else {
+        "/storage/${parts[0]}/${parts[1]}"
+    }
+}.getOrNull()
