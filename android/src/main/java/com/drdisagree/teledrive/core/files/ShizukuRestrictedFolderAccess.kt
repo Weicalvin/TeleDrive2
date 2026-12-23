@@ -30,7 +30,7 @@ object ShizukuRestrictedFolderAccess {
     }
 
     suspend fun listSubfolders(path: String): List<String>? =
-        withService { it.listSubfolders(path) }
+        withService { it.listSubfolders(path)?.toList() }
 
     suspend fun stageCopy(sourcePath: String, destPath: String): String? =
         withService { it.stageCopy(sourcePath, destPath) }?.takeIf { it.isNotEmpty() }

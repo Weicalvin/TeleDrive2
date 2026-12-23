@@ -12,12 +12,12 @@ class ShizukuFileService : IShizukuFileService.Stub() {
     @Suppress("UNUSED_PARAMETER")
     constructor(context: Context) : this()
 
-    override fun listSubfolders(path: String): List<String> =
+    override fun listSubfolders(path: String): Array<String> =
         File(path).listFiles()
             ?.filter { it.isDirectory }
             ?.map { it.name }
             ?.sortedBy { it.lowercase() }
-            ?: emptyList()
+            ?.toTypedArray() ?: emptyArray()
 
     /** 遞迴複製到 staging；大小與修改時間相同者跳過，避免每次掃描重複複製大檔案。 */
     override fun stageCopy(sourcePath: String, destPath: String): String {
@@ -47,7 +47,4 @@ class ShizukuFileService : IShizukuFileService.Stub() {
         return dest.absolutePath
     }
 
-    override fun destroy() {
-        System.exit(0)
-    }
 }
