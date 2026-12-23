@@ -191,13 +191,3 @@ dependencies {
 }
 
 
-// TEMP DIAGNOSTIC: surface build failure causes as CI annotations.
-gradle.buildFinished {
-    failure?.let { f ->
-        var cause: Throwable? = f
-        while (cause != null) {
-            println("::error::DIAG ${cause.javaClass.name}: ${cause.message}")
-            cause = cause.cause
-        }
-    }
-}

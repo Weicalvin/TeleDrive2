@@ -7,7 +7,7 @@ import java.io.File
  * 以 Shizuku 的 shell 身分執行：shell 可讀取 /sdcard/Android/data，
  * 一般 App 即使有「所有檔案存取」也被系統擋下。
  */
-class ShizukuFileService : IShizukuFileService.Stub() {
+class ShizukuFileService() : IShizukuFileService.Stub() {
 
     @Suppress("UNUSED_PARAMETER")
     constructor(context: Context) : this()
