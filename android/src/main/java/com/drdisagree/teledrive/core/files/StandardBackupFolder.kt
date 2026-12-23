@@ -21,7 +21,7 @@ enum class StandardBackupFolder(
     MOVIES(
         Res.string.backup_folder_movies,
         Environment.DIRECTORY_MOVIES,
-        overridePath = NEKOGRAM_TELEGRAM_VIDEO_PATH
+        overridePath = "/storage/emulated/0/Android/data/tw.nekomimi.nekogram/files/Telegram/Telegram Video"
     ),
     DOWNLOADS(Res.string.backup_folder_downloads, Environment.DIRECTORY_DOWNLOADS),
     DOCUMENTS(Res.string.backup_folder_documents, Environment.DIRECTORY_DOCUMENTS);
