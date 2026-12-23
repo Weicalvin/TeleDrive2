@@ -36,15 +36,25 @@ object ShizukuRestrictedFolderAccess {
         sourcePath: String,
         destPath: String
     ): RestrictedFolderStager.StageResult {
-        return when (val result = withServiceResult { it.stageCopy(sourcePath, destPath) }) {
-            is ServiceResult.Success ->
-                // shell 回空字串代表來源不是資料夾（真的不存在），
-                // 與 Shizuku 未啟動／未授權分開。
-                if (result.value.isEmpty()) {
-                    RestrictedFolderStager.StageResult.SourceMissing
-                } else {
-                    RestrictedFolderStager.StageResult.Staged(result.value)
+        // AIDL 回傳是平台型別，服務程序異常時 Binder 可能回 null；
+        // 明確用 String? 承接，避免非空型別的 get-value 檢查閃退。
+        return when (val result = withServiceResult<String?> {
+            it.stageCopy(sourcePath, destPath)
+        }) {
+            is ServiceResult.Success -> {
+                val stagedPath = result.value
+                when {
+                    stagedPath == null -> RestrictedFolderStager.StageResult.Unavailable(
+                        "Shizuku 服務未回傳結果：請確認 Shizuku 正在執行，" +
+                            "並已授權本 App 後再按「立即掃描備份」"
+                    )
+                    // shell 回空字串代表來源不是資料夾（真的不存在），
+                    // 與 Shizuku 未啟動／未授權分開。
+                    stagedPath.isEmpty() ->
+                        RestrictedFolderStager.StageResult.SourceMissing
+                    else -> RestrictedFolderStager.StageResult.Staged(stagedPath)
                 }
+            }
             is ServiceResult.Unavailable ->
                 RestrictedFolderStager.StageResult.Unavailable(result.message)
         }
@@ -172,10 +182,16 @@ class AndroidRestrictedFolderStager(
         if (!ShizukuRestrictedFolderAccess.isRestrictedPath(path)) {
             return RestrictedFolderStager.StageResult.NotRestricted
         }
-        val dest = java.io.File(
-            storagePaths.filesDir,
-            "restricted-staging/${path.hashCode().toUInt().toString(16)}"
-        )
-        return ShizukuRestrictedFolderAccess.stageCopy(path, dest.absolutePath)
+        return runCatching {
+            val dest = java.io.File(
+                storagePaths.filesDir,
+                "restricted-staging/${path.hashCode().toUInt().toString(16)}"
+            )
+            ShizukuRestrictedFolderAccess.stageCopy(path, dest.absolutePath)
+        }.getOrElse {
+            RestrictedFolderStager.StageResult.Unavailable(
+                "Shizuku 備份讀取失敗：${it.message ?: it.javaClass.simpleName}"
+            )
+        }
     }
 }
