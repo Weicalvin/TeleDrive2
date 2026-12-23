@@ -32,32 +32,76 @@ object ShizukuRestrictedFolderAccess {
     suspend fun listSubfolders(path: String): List<String>? =
         withService { it.listSubfolders(path)?.toList() }
 
-    suspend fun stageCopy(sourcePath: String, destPath: String): String? =
-        withService { it.stageCopy(sourcePath, destPath) }?.takeIf { it.isNotEmpty() }
-
-    private suspend fun <T> withService(block: (IShizukuFileService) -> T): T? {
-        if (!ensurePermission()) return null
-        val service = bind() ?: return null
-        return runCatching { block(service) }.getOrNull()
+    suspend fun stageCopy(
+        sourcePath: String,
+        destPath: String
+    ): RestrictedFolderStager.StageResult {
+        return when (val result = withServiceResult { it.stageCopy(sourcePath, destPath) }) {
+            is ServiceResult.Success ->
+                // shell 回空字串代表來源不是資料夾（真的不存在），
+                // 與 Shizuku 未啟動／未授權分開。
+                if (result.value.isEmpty()) {
+                    RestrictedFolderStager.StageResult.SourceMissing
+                } else {
+                    RestrictedFolderStager.StageResult.Staged(result.value)
+                }
+            is ServiceResult.Unavailable ->
+                RestrictedFolderStager.StageResult.Unavailable(result.message)
+        }
     }
 
-    private suspend fun ensurePermission(): Boolean {
+    private sealed interface ServiceResult<out T> {
+        data class Success<T>(val value: T) : ServiceResult<T>
+        data class Unavailable(val message: String) : ServiceResult<Nothing>
+    }
+
+    private suspend fun <T> withService(block: (IShizukuFileService) -> T): T? =
+        (withServiceResult(block) as? ServiceResult.Success)?.value
+
+    private suspend fun <T> withServiceResult(
+        block: (IShizukuFileService) -> T
+    ): ServiceResult<T> {
+        when (ensurePermission()) {
+            PermissionState.NotRunning -> return ServiceResult.Unavailable(
+                "Shizuku 未啟動：Android/data 資料夾需先啟動 Shizuku，" +
+                    "並授權本 App 後再按「立即掃描備份」"
+            )
+            PermissionState.Denied -> return ServiceResult.Unavailable(
+                "Shizuku 未授權本 App：請在 Shizuku 授權彈窗允許後，" +
+                    "再按「立即掃描備份」"
+            )
+            PermissionState.Granted -> Unit
+        }
+        val service = bind() ?: return ServiceResult.Unavailable(
+            "Shizuku 服務連線失敗：請確認 Shizuku 正在執行後再掃描"
+        )
+        return runCatching { ServiceResult.Success(block(service)) }
+            .getOrElse {
+                ServiceResult.Unavailable(
+                    "Shizuku 讀取失敗：${it.message ?: it.javaClass.simpleName}"
+                )
+            }
+    }
+
+    private enum class PermissionState { Granted, NotRunning, Denied }
+
+    private suspend fun ensurePermission(): PermissionState {
         val running = runCatching {
             !Shizuku.isPreV11() && Shizuku.pingBinder()
         }.getOrDefault(false)
-        if (!running) return false
+        if (!running) return PermissionState.NotRunning
         if (runCatching { Shizuku.checkSelfPermission() }
                 .getOrDefault(PackageManager.PERMISSION_DENIED) ==
             PackageManager.PERMISSION_GRANTED
         ) {
-            return true
+            return PermissionState.Granted
         }
         if (runCatching { Shizuku.shouldShowRequestPermissionRationale() }
                 .getOrDefault(false)
         ) {
-            return false
+            return PermissionState.Denied
         }
-        return withTimeoutOrNull(PERMISSION_TIMEOUT_MS) {
+        val granted = withTimeoutOrNull(PERMISSION_TIMEOUT_MS) {
             suspendCancellableCoroutine { continuation ->
                 val listener = object : Shizuku.OnRequestPermissionResultListener {
                     override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
@@ -81,6 +125,7 @@ object ShizukuRestrictedFolderAccess {
                     }
             }
         } ?: false
+        return if (granted) PermissionState.Granted else PermissionState.Denied
     }
 
     private suspend fun bind(): IShizukuFileService? =
@@ -121,8 +166,12 @@ class AndroidRestrictedFolderStager(
     private val storagePaths: AppStoragePaths
 ) : RestrictedFolderStager {
 
-    override suspend fun stageIfRestricted(path: String): String? {
-        if (!ShizukuRestrictedFolderAccess.isRestrictedPath(path)) return null
+    override suspend fun stageIfRestricted(
+        path: String
+    ): RestrictedFolderStager.StageResult {
+        if (!ShizukuRestrictedFolderAccess.isRestrictedPath(path)) {
+            return RestrictedFolderStager.StageResult.NotRestricted
+        }
         val dest = java.io.File(
             storagePaths.filesDir,
             "restricted-staging/${path.hashCode().toUInt().toString(16)}"

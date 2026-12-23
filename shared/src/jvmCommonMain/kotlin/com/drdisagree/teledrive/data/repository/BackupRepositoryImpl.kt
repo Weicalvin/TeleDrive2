@@ -10,6 +10,7 @@ import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.NoOpRestrictedFolderStager
 import com.drdisagree.teledrive.core.files.RestrictedFolderStager
+import com.drdisagree.teledrive.core.files.isRestrictedBackupPath
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
 import com.drdisagree.teledrive.data.local.dao.BackupDao
@@ -101,13 +102,27 @@ class BackupRepositoryImpl(
         val candidates = mutableListOf<File>()
         val unreadableFolders = mutableListOf<String>()
         val missingFolders = mutableListOf<String>()
+        val restrictedFailures = mutableListOf<String>()
         for (folderPath in folders) {
             var root = File(folderPath)
-            if (!root.exists() || root.listFiles() == null) {
-                // Android/data 等受限目錄：所有檔案存取也讀不到，
-                // 經 Shizuku 複製到 staging 後再掃描。
-                restrictedFolderStager.stageIfRestricted(folderPath)?.let { staged ->
-                    root = File(staged)
+            if (isRestrictedBackupPath(folderPath)) {
+                // Android/data 等受限目錄：本機 exists()/isDirectory() 被系統
+                // 擋回 false，不能先判定不存在；一律先經 Shizuku staging，
+                // 由 shell 確認來源是否存在。標準與自訂資料夾皆同。
+                when (val staged = restrictedFolderStager.stageIfRestricted(folderPath)) {
+                    is RestrictedFolderStager.StageResult.Staged ->
+                        root = File(staged.path)
+                    RestrictedFolderStager.StageResult.SourceMissing -> {
+                        missingFolders.add(folderPath)
+                        SafeLog.w(TAG, "Backup folder does not exist (Shizuku): $folderPath")
+                        continue
+                    }
+                    is RestrictedFolderStager.StageResult.Unavailable -> {
+                        restrictedFailures.add("${staged.message}（$folderPath）")
+                        SafeLog.w(TAG, "Restricted backup folder unavailable: $folderPath")
+                        continue
+                    }
+                    RestrictedFolderStager.StageResult.NotRestricted -> Unit
                 }
             }
             if (!root.exists()) {
@@ -136,10 +151,15 @@ class BackupRepositoryImpl(
         }
 
         if (candidates.isEmpty() &&
-            (unreadableFolders.isNotEmpty() || missingFolders.isNotEmpty() || storageUnreadable())
+            (unreadableFolders.isNotEmpty() || missingFolders.isNotEmpty() ||
+                restrictedFailures.isNotEmpty() || storageUnreadable())
         ) {
             val detail = buildString {
+                if (restrictedFailures.isNotEmpty()) {
+                    append(restrictedFailures.distinct().joinToString("；"))
+                }
                 if (unreadableFolders.isNotEmpty()) {
+                    if (isNotEmpty()) append("；")
                     append("無法讀取備份資料夾（Android/data 目錄需 Shizuku 啟動並授權本 App；其他目錄請確認「所有檔案存取」）：")
                     append(unreadableFolders.distinct().joinToString("、"))
                 }
