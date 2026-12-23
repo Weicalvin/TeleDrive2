@@ -114,6 +114,10 @@ class SettingsViewModel(
 
     init {
         viewModelScope.launch {
+            // 觸發舊 Movies 備份資料夾遷移到 Nekogram 路徑，設定頁開關才會對上。
+            settingsRepository.preferences.first().storageChatId?.let { chatId ->
+                channelRepository.backupFolders(chatId)
+            }
             cacheRepository.refreshStats()
             when (val result = telegramAuthRepository.getCurrentUser()) {
                 is AppResult.Success -> user.value = result.value

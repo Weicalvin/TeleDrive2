@@ -69,6 +69,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalLauncherIconOptions
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.platform.LocalStandardFolders
+import com.drdisagree.teledrive.presentation.platform.LocalSystemScreens
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.backup_folder_remove_message
@@ -619,6 +620,33 @@ private fun BackupSection(
 
     val standardFolders = LocalStandardFolders.current
     val standardPaths = standardFolders.map { it.path }.toSet()
+    val systemScreens = LocalSystemScreens.current
+    val nekogramFolderSelected = standardFolders.any {
+        it.path.contains("/Android/data/tw.nekomimi.nekogram/") && it.path in backupFolders
+    }
+    if (nekogramFolderSelected) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.errorContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "影視資料夾在 Nekogram 的 Android/data 目錄內，" +
+                        "備份掃描需要「所有檔案存取」權限；未授權時掃不到檔案。" +
+                        "點下方按鈕前往授權。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+                TextButton(onClick = { systemScreens.openAllFilesAccess() }) {
+                    Text("授權所有檔案存取")
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
     val customFolders = backupFolders.filterNot { it in standardPaths }
     SettingsGroup {
         standardFolders.forEach { folder ->
