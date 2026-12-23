@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.permissions.PermissionChecker
 import com.drdisagree.teledrive.core.telegram.TelegramConnectionState
 import com.drdisagree.teledrive.domain.model.AppLanguage
 import com.drdisagree.teledrive.domain.model.AppTheme
@@ -72,6 +77,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalStandardFolders
 import com.drdisagree.teledrive.presentation.platform.LocalSystemScreens
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.resources.Res
+import org.koin.compose.koinInject
 import com.drdisagree.teledrive.resources.backup_folder_remove_message
 import com.drdisagree.teledrive.resources.backup_folder_subtitle
 import com.drdisagree.teledrive.resources.backup_interval_labels
@@ -624,7 +630,25 @@ private fun BackupSection(
     val nekogramFolderSelected = standardFolders.any {
         it.path.contains("/Android/data/tw.nekomimi.nekogram/") && it.path in backupFolders
     }
-    if (nekogramFolderSelected) {
+    // 授權狀態即時偵測：從系統授權頁返回（ON_RESUME）時重新檢查，
+    // 已授權就不再顯示警告，並自動觸發一次備份掃描。
+    val permissionChecker = koinInject<PermissionChecker>()
+    var allFilesGranted by remember { mutableStateOf(permissionChecker.hasAllFilesAccess()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, nekogramFolderSelected) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = permissionChecker.hasAllFilesAccess()
+                if (granted && !allFilesGranted && nekogramFolderSelected) {
+                    viewModel.scanBackupNow()
+                }
+                allFilesGranted = granted
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    if (nekogramFolderSelected && !allFilesGranted) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.errorContainer,
@@ -642,6 +666,26 @@ private fun BackupSection(
                 )
                 TextButton(onClick = { systemScreens.openAllFilesAccess() }) {
                     Text("授權所有檔案存取")
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+    if (nekogramFolderSelected && allFilesGranted) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "已授權「所有檔案存取」，影視資料夾（Nekogram Telegram Video）可正常掃描備份。",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(onClick = { viewModel.scanBackupNow() }) {
+                    Text("立即掃描備份")
                 }
             }
         }

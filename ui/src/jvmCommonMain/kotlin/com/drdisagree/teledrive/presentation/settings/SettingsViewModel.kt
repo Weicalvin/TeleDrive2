@@ -150,13 +150,18 @@ class SettingsViewModel(
         }
     }
 
+    /** 授權返回或使用者點「立即掃描備份」時呼叫；失敗原因直接顯示，不再靜默。 */
+    fun scanBackupNow() {
+        viewModelScope.launch { scanForNewBackupWork() }
+    }
+
     private suspend fun scanForNewBackupWork() {
         when (val result = backupRepository.startBackup(BackupTrigger.MANUAL)) {
             is AppResult.Success -> result.value?.let {
                 _messages.tryEmit(UiText.Resource(Res.string.message_backing_up_new_folder))
             }
 
-            is AppResult.Failure -> Unit
+            is AppResult.Failure -> _messages.tryEmit(result.error.toUiText())
         }
     }
 
@@ -190,7 +195,20 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     fun addBackupFolder(path: String) {
-        editBackupFolders { it + path }
+        viewModelScope.launch {
+            val chatId = settingsRepository.preferences.first().storageChatId ?: return@launch
+            // 已選取但被暫停（舊 Movies 遷移保留暫停狀態）時，開關看起來是開的
+            // 卻不會備份；重新開啟必須解除暫停並觸發掃描。
+            channelRepository.setBackupFolderPaused(chatId, path, paused = false)
+            val before = channelRepository.backupFolders(chatId)
+            if (path in before) {
+                backupRepository.syncActiveSessionWithSelection()
+                rescheduleWork()
+                scanForNewBackupWork()
+            } else {
+                editBackupFolders { it + path }
+            }
+        }
     }
 
     fun removeBackupFolder(path: String) {

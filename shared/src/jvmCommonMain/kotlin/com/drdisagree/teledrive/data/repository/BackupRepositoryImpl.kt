@@ -96,23 +96,53 @@ class BackupRepositoryImpl(
         val maxSizeBytes = prefs.backupMaxFileSizeMb.toLong() * 1024 * 1024
         val skipHidden = exclusions.any { it.type == ExclusionType.HIDDEN }
         val candidates = mutableListOf<File>()
-        var unreadable = 0
+        val unreadableFolders = mutableListOf<String>()
+        val missingFolders = mutableListOf<String>()
         for (folderPath in folders) {
             val root = File(folderPath)
-            if (!root.exists()) continue
-            if (root.listFiles() == null) {
-                unreadable++
+            if (!root.exists()) {
+                missingFolders.add(folderPath)
+                SafeLog.w(TAG, "Backup folder does not exist: $folderPath")
+                continue
+            }
+            if (!root.canRead() || root.listFiles() == null) {
+                unreadableFolders.add(folderPath)
                 SafeLog.w(TAG, "Backup folder cannot be read: $folderPath")
                 continue
             }
+            // 直接 File 遞迴掃描（MediaStore 掃不到其他 App 的 Android/data）；
+            // 子目錄讀不到時記錄下來，不要靜默跳過。
             root.walkTopDown()
-                .onEnter { dir -> dir == root || !skipHidden || !isHiddenName(dir) }
+                .onEnter { dir ->
+                    val enter = dir == root || !skipHidden || !isHiddenName(dir)
+                    if (enter && dir != root && dir.listFiles() == null) {
+                        unreadableFolders.add(dir.absolutePath)
+                        SafeLog.w(TAG, "Backup subfolder cannot be read: ${dir.absolutePath}")
+                    }
+                    enter
+                }
                 .filter { it.isFile && it.length() > 0 }
                 .forEach { candidates.add(it) }
         }
 
-        if (candidates.isEmpty() && (unreadable > 0 || storageUnreadable())) {
-            return AppResult.Failure(AppError.BackupFoldersUnreadable)
+        if (candidates.isEmpty() &&
+            (unreadableFolders.isNotEmpty() || missingFolders.isNotEmpty() || storageUnreadable())
+        ) {
+            val detail = buildString {
+                if (unreadableFolders.isNotEmpty()) {
+                    append("無法讀取備份資料夾（請確認已授權「所有檔案存取」）：")
+                    append(unreadableFolders.distinct().joinToString("、"))
+                }
+                if (missingFolders.isNotEmpty()) {
+                    if (isNotEmpty()) append("；")
+                    append("備份資料夾不存在：")
+                    append(missingFolders.distinct().joinToString("、"))
+                }
+            }
+            return AppResult.Failure(
+                if (detail.isEmpty()) AppError.BackupFoldersUnreadable
+                else AppError.UnsupportedOperation(detail)
+            )
         }
 
         var totalBytes = 0L
