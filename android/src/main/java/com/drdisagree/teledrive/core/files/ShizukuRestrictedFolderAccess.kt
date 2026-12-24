@@ -45,9 +45,14 @@ object ShizukuRestrictedFolderAccess {
                 val stagedPath = result.value
                 when {
                     stagedPath == null -> RestrictedFolderStager.StageResult.Unavailable(
-                        "Shizuku 服務未回傳結果：請確認 Shizuku 正在執行，" +
-                            "並已授權本 App 後再按「立即掃描備份」"
+                        "Shizuku 服務程序在複製階段結束、未回傳結果：" +
+                            "請確認 Shizuku 正在執行並已授權本 App 後再掃描"
                     )
+                    stagedPath.startsWith("ERROR:") ->
+                        RestrictedFolderStager.StageResult.Unavailable(
+                            "Shizuku 複製階段失敗：" +
+                                stagedPath.removePrefix("ERROR:")
+                        )
                     // shell 回空字串代表來源不是資料夾（真的不存在），
                     // 與 Shizuku 未啟動／未授權分開。
                     stagedPath.isEmpty() ->
@@ -82,15 +87,21 @@ object ShizukuRestrictedFolderAccess {
             )
             PermissionState.Granted -> Unit
         }
-        val service = bind() ?: return ServiceResult.Unavailable(
-            "Shizuku 服務連線失敗：請確認 Shizuku 正在執行後再掃描"
+        val bound = bind() ?: return ServiceResult.Unavailable(
+            "Shizuku 服務連線失敗（bind 階段）：請確認 Shizuku 正在執行後再掃描"
         )
-        return runCatching { ServiceResult.Success(block(service)) }
-            .getOrElse {
-                ServiceResult.Unavailable(
-                    "Shizuku 讀取失敗：${it.message ?: it.javaClass.simpleName}"
-                )
+        return try {
+            runCatching { ServiceResult.Success(block(bound.service)) }
+                .getOrElse {
+                    ServiceResult.Unavailable(
+                        "Shizuku 讀取失敗：${it.message ?: it.javaClass.simpleName}"
+                    )
+                }
+        } finally {
+            runCatching {
+                Shizuku.unbindUserService(bound.args, bound.connection, false)
             }
+        }
     }
 
     private enum class PermissionState { Granted, NotRunning, Denied }
@@ -138,7 +149,13 @@ object ShizukuRestrictedFolderAccess {
         return if (granted) PermissionState.Granted else PermissionState.Denied
     }
 
-    private suspend fun bind(): IShizukuFileService? =
+    private class BoundService(
+        val service: IShizukuFileService,
+        val args: Shizuku.UserServiceArgs,
+        val connection: ServiceConnection
+    )
+
+    private suspend fun bind(): BoundService? =
         withTimeoutOrNull(BIND_TIMEOUT_MS) {
             suspendCancellableCoroutine { continuation ->
                 val args = Shizuku.UserServiceArgs(
@@ -150,12 +167,20 @@ object ShizukuRestrictedFolderAccess {
                     .daemon(false)
                     .processNameSuffix("shizuku-files")
                     .debuggable(BuildConfig.DEBUG)
-                    .version(1)
-                val connection = object : ServiceConnection {
+                    // 版本提升讓 Shizuku 重建服務程序，避免沿用舊版程式碼。
+                    .version(2)
+                lateinit var connection: ServiceConnection
+                connection = object : ServiceConnection {
                     override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
                         if (continuation.isActive) {
                             continuation.resume(
-                                binder?.let { IShizukuFileService.Stub.asInterface(it) }
+                                binder?.let {
+                                    BoundService(
+                                        IShizukuFileService.Stub.asInterface(it),
+                                        args,
+                                        connection
+                                    )
+                                }
                             )
                         }
                     }
@@ -183,8 +208,12 @@ class AndroidRestrictedFolderStager(
             return RestrictedFolderStager.StageResult.NotRestricted
         }
         return runCatching {
+            // staging 必須放在 shell 寫得進去、App 讀得到的位置：
+            // App 外部 cache（Android/data/<本 App>/cache）。私有 filesDir
+            // 在 /data/user/0/...，shell 身分無法寫入，複製會失敗。
+            val base = storagePaths.externalCacheDir ?: storagePaths.filesDir
             val dest = java.io.File(
-                storagePaths.filesDir,
+                base,
                 "restricted-staging/${path.hashCode().toUInt().toString(16)}"
             )
             ShizukuRestrictedFolderAccess.stageCopy(path, dest.absolutePath)
