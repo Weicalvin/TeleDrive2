@@ -168,7 +168,7 @@ object ShizukuRestrictedFolderAccess {
                     .processNameSuffix("shizuku-files")
                     .debuggable(BuildConfig.DEBUG)
                     // 版本提升讓 Shizuku 重建服務程序，避免沿用舊版程式碼。
-                    .version(2)
+                    .version(3)
                 lateinit var connection: ServiceConnection
                 connection = object : ServiceConnection {
                     override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
@@ -209,14 +209,33 @@ class AndroidRestrictedFolderStager(
         }
         return runCatching {
             // staging 必須放在 shell 寫得進去、App 讀得到的位置：
-            // App 外部 cache（Android/data/<本 App>/cache）。私有 filesDir
-            // 在 /data/user/0/...，shell 身分無法寫入，複製會失敗。
-            val base = storagePaths.externalCacheDir ?: storagePaths.filesDir
+            // 共享 Download/TeleDrive-staging（MT管理器複製到共享資料夾
+            // 的相同方式）。私有 filesDir 與 Android/data/<本 App>/cache
+            // 都可能被 FUSE／scoped storage 擋下 shell 寫入。
+            // 增量保留：大小與修改時間相同的檔案不重複複製。
+            val root = storagePaths.externalStorageRoot
+                ?: storagePaths.externalCacheDir
+                ?: storagePaths.filesDir
             val dest = java.io.File(
-                base,
-                "restricted-staging/${path.hashCode().toUInt().toString(16)}"
+                root,
+                "Download/TeleDrive-staging/${path.hashCode().toUInt().toString(16)}"
             )
-            ShizukuRestrictedFolderAccess.stageCopy(path, dest.absolutePath)
+            when (val result =
+                ShizukuRestrictedFolderAccess.stageCopy(path, dest.absolutePath)) {
+                is RestrictedFolderStager.StageResult.Staged -> {
+                    // shell 說複製成功，還要確認 App 本身讀得到，
+                    // 否則掃描端只會看到「無法讀取」而不知原因。
+                    if (java.io.File(result.path).listFiles() == null) {
+                        RestrictedFolderStager.StageResult.Unavailable(
+                            "Shizuku 已複製到 ${result.path}，" +
+                                "但本 App 無法讀取該目錄，請確認「所有檔案存取」已授權"
+                        )
+                    } else {
+                        result
+                    }
+                }
+                else -> result
+            }
         }.getOrElse {
             RestrictedFolderStager.StageResult.Unavailable(
                 "Shizuku 備份讀取失敗：${it.message ?: it.javaClass.simpleName}"
