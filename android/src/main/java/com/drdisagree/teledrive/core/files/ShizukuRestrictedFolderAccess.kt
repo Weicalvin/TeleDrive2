@@ -45,12 +45,12 @@ object ShizukuRestrictedFolderAccess {
                 val stagedPath = result.value
                 when {
                     stagedPath == null -> RestrictedFolderStager.StageResult.Unavailable(
-                        "Shizuku 服務程序在複製階段結束、未回傳結果：" +
+                        "Shizuku 服務程序在移動階段結束、未回傳結果：" +
                             "請確認 Shizuku 正在執行並已授權本 App 後再掃描"
                     )
                     stagedPath.startsWith("ERROR:") ->
                         RestrictedFolderStager.StageResult.Unavailable(
-                            "Shizuku 複製階段失敗：" +
+                            "Shizuku 移動階段失敗：" +
                                 stagedPath.removePrefix("ERROR:")
                         )
                     // shell 回空字串代表來源不是資料夾（真的不存在），
@@ -168,7 +168,7 @@ object ShizukuRestrictedFolderAccess {
                     .processNameSuffix("shizuku-files")
                     .debuggable(BuildConfig.DEBUG)
                     // 版本提升讓 Shizuku 重建服務程序，避免沿用舊版程式碼。
-                    .version(3)
+                    .version(4)
                 lateinit var connection: ServiceConnection
                 connection = object : ServiceConnection {
                     override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
@@ -209,10 +209,10 @@ class AndroidRestrictedFolderStager(
         }
         return runCatching {
             // staging 必須放在 shell 寫得進去、App 讀得到的位置：
-            // 共享 Download/TeleDrive-staging（MT管理器複製到共享資料夾
-            // 的相同方式）。私有 filesDir 與 Android/data/<本 App>/cache
+            // 共享 Download/TeleDrive-staging（MT管理器剪下貼上到共享
+            // 資料夾的相同方式）。私有 filesDir 與 Android/data/<本 App>/cache
             // 都可能被 FUSE／scoped storage 擋下 shell 寫入。
-            // 增量保留：大小與修改時間相同的檔案不重複複製。
+            // 用移動不用複製：來源不留副本，staging 已有相同檔案只刪來源。
             val root = storagePaths.externalStorageRoot
                 ?: storagePaths.externalCacheDir
                 ?: storagePaths.filesDir
@@ -223,11 +223,11 @@ class AndroidRestrictedFolderStager(
             when (val result =
                 ShizukuRestrictedFolderAccess.stageCopy(path, dest.absolutePath)) {
                 is RestrictedFolderStager.StageResult.Staged -> {
-                    // shell 說複製成功，還要確認 App 本身讀得到，
+                    // shell 說移動成功，還要確認 App 本身讀得到，
                     // 否則掃描端只會看到「無法讀取」而不知原因。
                     if (java.io.File(result.path).listFiles() == null) {
                         RestrictedFolderStager.StageResult.Unavailable(
-                            "Shizuku 已複製到 ${result.path}，" +
+                            "Shizuku 已移動到 ${result.path}，" +
                                 "但本 App 無法讀取該目錄，請確認「所有檔案存取」已授權"
                         )
                     } else {
