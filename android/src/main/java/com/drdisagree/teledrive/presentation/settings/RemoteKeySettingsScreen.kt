@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import android.content.Context
 import android.view.KeyEvent
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -72,6 +74,36 @@ fun RemoteKeySettingsScreen() {
     }
 
     LaunchedEffect(learning) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("觸控板方向反轉", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Oculus Go 觸控板滑動方向相反時開啟（預設開）；" +
+                        "藍牙遙控器方向不受影響。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            var touchpadInvert by remember {
+                mutableStateOf(
+                    context.getSharedPreferences("input_settings", Context.MODE_PRIVATE)
+                        .getBoolean("touchpad_invert", true)
+                )
+            }
+            Switch(
+                checked = touchpadInvert,
+                onCheckedChange = { checked ->
+                    touchpadInvert = checked
+                    context.getSharedPreferences("input_settings", Context.MODE_PRIVATE)
+                        .edit().putBoolean("touchpad_invert", checked).apply()
+                }
+            )
+        }
+
         if (learning) {
             withFrameNanos { }
             runCatching { learnFocus.requestFocus() }

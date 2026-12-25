@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.presentation.network
 
 import android.content.Context
+import android.net.wifi.WifiManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,12 +48,20 @@ import java.io.InputStreamReader
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.NetworkInterface
+import java.net.Socket
 import java.net.URLEncoder
 import java.util.Properties
 import jcifs.context.SingletonContext
 import jcifs.smb.NtlmPasswordAuthenticator
 import jcifs.smb.SmbFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -152,6 +161,8 @@ fun NetworkScreen(onOpenMedia: (String, String, String) -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var dlnaDevices by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var foundServers by remember { mutableStateOf<List<NetworkServer>>(emptyList()) }
+    var scanStatus by remember { mutableStateOf<String?>(null) }
 
     fun loadBrowse(server: NetworkServer, path: String) {
         page = NetworkPage.Browse(server, path)
@@ -180,13 +191,30 @@ fun NetworkScreen(onOpenMedia: (String, String, String) -> Unit) {
     fun scanDlna() {
         loading = true
         error = null
+        scanStatus = "掃描中：正在探索 DLNA 裝置…"
         scope.launch {
-            runCatching { discoverDlna() }
+            val notes = mutableListOf<String>()
+            runCatching { discoverDlna(context) { scanStatus = it } }
                 .onSuccess {
                     dlnaDevices = it
-                    if (it.isEmpty()) error = "掃描不到 DLNA 裝置，請確認在同一區域網路"
+                    if (it.isEmpty()) notes.add("DLNA：沒有回應的裝置")
                 }
-                .onFailure { error = "掃描失敗：${it.message ?: it.javaClass.simpleName}" }
+                .onFailure { notes.add("DLNA 掃描失敗：${it.message ?: it.javaClass.simpleName}") }
+            scanStatus = "掃描中：正在掃描區域網路 SMB/FTP/WebDAV/SFTP…"
+            runCatching { scanLanPorts { scanStatus = it } }
+                .onSuccess {
+                    foundServers = it
+                    if (it.isEmpty()) notes.add("區域網路埠掃描：沒有找到開放的伺服器")
+                }
+                .onFailure { notes.add("區域網路掃描失敗：${it.message ?: it.javaClass.simpleName}") }
+            scanStatus = null
+            if (dlnaDevices.isEmpty() && foundServers.isEmpty()) {
+                error = "掃描不到任何裝置（" + notes.joinToString("；") +
+                    "）。請確認手機與伺服器在同一 Wi-Fi、路由器未開啟 AP 隔離，" +
+                    "或用「新建伺服器」手動輸入主機位址。"
+            } else if (notes.isNotEmpty()) {
+                error = notes.joinToString("；")
+            }
             loading = false
         }
     }
@@ -214,12 +242,26 @@ fun NetworkScreen(onOpenMedia: (String, String, String) -> Unit) {
             }
         }
         if (loading) {
-            CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+            Row(modifier = Modifier.padding(16.dp)) {
+                CircularProgressIndicator()
+                scanStatus?.let {
+                    Text(it, modifier = Modifier.padding(start = 12.dp))
+                }
+            }
         }
         error?.let { Text(it, modifier = Modifier.padding(horizontal = 16.dp)) }
 
         when (val p = page) {
             NetworkPage.Root -> {
+                if (!loading && store.servers().isEmpty() &&
+                    dlnaDevices.isEmpty() && foundServers.isEmpty() && error == null
+                ) {
+                    Text(
+                        "尚無伺服器。點右上角 + 新建，或選「掃描網路」" +
+                            "自動尋找區域網路的 DLNA/SMB/FTP/WebDAV 伺服器。",
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
                 androidx.compose.runtime.key(refresh) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(store.servers()) { server ->
@@ -243,6 +285,28 @@ fun NetworkScreen(onOpenMedia: (String, String, String) -> Unit) {
                                 },
                                 modifier = Modifier.clickable {
                                     loadBrowse(server, server.path.ifBlank { "/" })
+                                }
+                            )
+                        }
+                        items(foundServers) { server ->
+                            ListItem(
+                                headlineContent = { Text(server.name) },
+                                supportingContent = {
+                                    Text("掃描找到 · ${server.protocol} · ${server.host}:${server.port}")
+                                },
+                                leadingContent = {
+                                    Icon(Icons.Filled.Storage, contentDescription = null)
+                                },
+                                modifier = Modifier.clickable {
+                                    if (store.servers().none {
+                                            it.protocol == server.protocol &&
+                                                it.host == server.host &&
+                                                it.port == server.port
+                                        }
+                                    ) {
+                                        store.add(server); refresh++
+                                    }
+                                    loadBrowse(server, "/")
                                 }
                             )
                         }
@@ -573,55 +637,160 @@ private fun browseWebDav(server: NetworkServer, path: String): List<NetworkEntry
 
 // ---- DLNA / UPnP ----
 
-private suspend fun discoverDlna(): List<Pair<String, String>> =
+private suspend fun discoverDlna(
+    context: Context,
+    onProgress: (String) -> Unit = {}
+): List<Pair<String, String>> =
     withContext(Dispatchers.IO) {
-        val socket = DatagramSocket()
-        socket.soTimeout = 3000
-        val search = (
-            "M-SEARCH * HTTP/1.1\r\n" +
-                "HOST: 239.255.255.250:1900\r\n" +
-                "MAN: \"ssdp:discover\"\r\n" +
-                "MX: 2\r\n" +
-                "ST: urn:schemas-upnp-org:device:MediaServer:1\r\n\r\n"
-            ).toByteArray()
-        val address = InetAddress.getByName("239.255.255.250")
-        socket.send(DatagramPacket(search, search.size, address, 1900))
-        val locations = mutableSetOf<String>()
-        val buffer = ByteArray(4096)
-        while (true) {
-            try {
-                val packet = DatagramPacket(buffer, buffer.size)
-                socket.receive(packet)
-                val text = String(packet.data, 0, packet.length)
-                Regex("(?im)^LOCATION:\\s*(\\S+)").find(text)?.let {
-                    locations.add(it.groupValues[1])
-                }
-            } catch (e: Exception) {
-                break
-            }
+        val wifi = context.applicationContext
+            .getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        val lock = wifi?.createMulticastLock("teledrive-dlna")?.apply {
+            setReferenceCounted(false)
+            runCatching { acquire() }
         }
-        socket.close()
-        val client = OkHttpClient()
-        locations.mapNotNull { location ->
-            runCatching {
-                val xml = client.newCall(Request.Builder().url(location).build())
-                    .execute().use { it.body?.string() ?: "" }
-                val name = Regex("<friendlyName>([^<]+)</friendlyName>")
-                    .find(xml)?.groupValues?.get(1) ?: "DLNA 裝置"
-                val control = Regex(
-                    "<serviceType>urn:schemas-upnp-org:service:ContentDirectory:1</serviceType>" +
-                        ".*?<controlURL>([^<]+)</controlURL>",
-                    RegexOption.DOT_MATCHES_ALL
-                ).find(xml)?.groupValues?.get(1) ?: return@runCatching null
-                val controlUrl = if (control.startsWith("http")) control else {
-                    val uri = java.net.URI(location)
-                    "${uri.scheme}://${uri.host}:${uri.port}" +
-                        if (control.startsWith("/")) control else "/$control"
+        try {
+            val targets = listOf(
+                "urn:schemas-upnp-org:device:MediaServer:1",
+                "urn:schemas-upnp-org:device:MediaServer:2",
+                "urn:schemas-upnp-org:service:ContentDirectory:1",
+                "ssdp:all"
+            )
+            val address = InetAddress.getByName("239.255.255.250")
+            val locations = mutableSetOf<String>()
+            val socket = DatagramSocket()
+            try {
+                socket.soTimeout = 1200
+                // Three rounds: SSDP over Wi-Fi drops packets often, and a
+                // single M-SEARCH with one ST misses many servers.
+                repeat(3) { round ->
+                    onProgress("掃描中：DLNA 探索第 ${round + 1}/3 輪…")
+                    targets.forEach { st ->
+                        val search = (
+                            "M-SEARCH * HTTP/1.1\r\n" +
+                                "HOST: 239.255.255.250:1900\r\n" +
+                                "MAN: \"ssdp:discover\"\r\n" +
+                                "MX: 2\r\n" +
+                                "ST: $st\r\n\r\n"
+                            ).toByteArray()
+                        runCatching {
+                            socket.send(DatagramPacket(search, search.size, address, 1900))
+                        }
+                    }
+                    val deadline = System.currentTimeMillis() + 2500
+                    val buffer = ByteArray(8192)
+                    while (System.currentTimeMillis() < deadline) {
+                        try {
+                            val packet = DatagramPacket(buffer, buffer.size)
+                            socket.receive(packet)
+                            val text = String(packet.data, 0, packet.length)
+                            Regex("(?im)^LOCATION:\\s*(\\S+)").find(text)?.let {
+                                locations.add(it.groupValues[1].trim())
+                            }
+                        } catch (e: Exception) {
+                            // timeout slice: keep listening until deadline
+                        }
+                    }
                 }
-                name to controlUrl
-            }.getOrNull()
+            } finally {
+                socket.close()
+            }
+            if (locations.isEmpty()) return@withContext emptyList()
+            onProgress("掃描中：讀取 ${locations.size} 台 DLNA 裝置資訊…")
+            val client = OkHttpClient.Builder()
+                .connectTimeout(3, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(3, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+            locations.mapNotNull { location ->
+                runCatching {
+                    val xml = client.newCall(Request.Builder().url(location).build())
+                        .execute().use { it.body?.string() ?: "" }
+                    if (!xml.contains("ContentDirectory")) return@runCatching null
+                    val name = Regex("<friendlyName>([^<]+)</friendlyName>")
+                        .find(xml)?.groupValues?.get(1) ?: "DLNA 裝置"
+                    val control = Regex(
+                        "<serviceType>urn:schemas-upnp-org:service:ContentDirectory:\\d</serviceType>" +
+                            ".*?<controlURL>([^<]+)</controlURL>",
+                        RegexOption.DOT_MATCHES_ALL
+                    ).find(xml)?.groupValues?.get(1) ?: return@runCatching null
+                    val controlUrl = if (control.startsWith("http")) control else {
+                        val uri = java.net.URI(location)
+                        val portPart = if (uri.port > 0) ":${uri.port}" else ""
+                        "${uri.scheme}://${uri.host}$portPart" +
+                            if (control.startsWith("/")) control else "/$control"
+                    }
+                    name to controlUrl
+                }.getOrNull()
+            }.distinctBy { it.second }
+        } finally {
+            runCatching { if (lock?.isHeld == true) lock.release() }
         }
     }
+
+private fun localIpv4Prefix(): String? {
+    val interfaces = runCatching { NetworkInterface.getNetworkInterfaces() }
+        .getOrNull() ?: return null
+    for (iface in interfaces) {
+        if (!iface.isUp || iface.isLoopback) continue
+        for (addr in iface.inetAddresses) {
+            val host = addr.hostAddress ?: continue
+            if (addr.isLoopbackAddress || ':' in host) continue
+            val parts = host.split('.')
+            if (parts.size == 4) return parts.take(3).joinToString(".")
+        }
+    }
+    return null
+}
+
+private suspend fun scanLanPorts(
+    onProgress: (String) -> Unit = {}
+): List<NetworkServer> = withContext(Dispatchers.IO) {
+    val prefix = localIpv4Prefix()
+        ?: throw IllegalStateException("取不到本機 IP，請確認已連上 Wi-Fi")
+    val ports = listOf(
+        445 to "SMB/CIFS", 21 to "FTP", 80 to "WebDAV",
+        8080 to "WebDAV", 5005 to "WebDAV", 22 to "SFTP"
+    )
+    val semaphore = Semaphore(64)
+    val total = 254 * ports.size
+    var done = 0
+    val found = coroutineScope {
+        (1..254).flatMap { hostPart ->
+            val host = "$prefix.$hostPart"
+            ports.map { (port, protocol) ->
+                async {
+                    semaphore.withPermit {
+                        val open = runCatching {
+                            Socket().use { socket ->
+                                socket.connect(InetSocketAddress(host, port), 350)
+                                true
+                            }
+                        }.getOrDefault(false)
+                        synchronized(this@withContext) {
+                            done++
+                            if (done % 200 == 0 || done == total) {
+                                onProgress("掃描中：區域網路 $done/$total…")
+                            }
+                        }
+                        if (open) {
+                            NetworkServer(
+                                name = "$host（$protocol）",
+                                protocol = protocol,
+                                host = host,
+                                port = port,
+                                user = "",
+                                password = "",
+                                path = "/"
+                            )
+                        } else null
+                    }
+                }
+            }
+        }.awaitAll().filterNotNull()
+    }
+    // One entry per host+protocol; WebDAV on several ports keeps the first.
+    found.distinctBy { it.host to it.protocol }
+        .sortedWith(compareBy({ it.host }, { it.protocol }))
+}
 
 private suspend fun browseDlna(
     controlUrl: String,

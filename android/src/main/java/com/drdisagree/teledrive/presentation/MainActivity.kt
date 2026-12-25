@@ -7,7 +7,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.content.pm.PackageManager
+import android.content.Context
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -92,10 +95,34 @@ class MainActivity : FragmentActivity() {
 
     /**
      * Oculus Go controller touchpad swipes arrive as D-pad keys with the
-     * opposite direction (swipe up = DPAD_DOWN, swipe left = DPAD_RIGHT),
-     * which makes focus move backwards. Swap them back for the Go
-     * controller only; a Bluetooth remote keeps its normal direction.
+     * opposite direction (swipe right = DPAD_LEFT, swipe down = DPAD_UP),
+     * so focus/cursor moves backwards. The previous gate also required
+     * "no touchscreen feature", which the Go apparently reports as
+     * present, so the swap never triggered. Now: swap whenever the
+     * "觸控板方向反轉" setting is on (default) and the source is not a
+     * Bluetooth remote / keyboard / gamepad / mouse, on devices without
+     * a touchscreen or with a VR-controller-like device name.
      */
+    private fun touchpadInvertEnabled(): Boolean =
+        getSharedPreferences("input_settings", Context.MODE_PRIVATE)
+            .getBoolean("touchpad_invert", true)
+
+    private fun shouldInvertDirection(device: InputDevice?): Boolean {
+        if (!touchpadInvertEnabled()) return false
+        val name = device?.name?.lowercase().orEmpty()
+        val excluded = listOf(
+            "remote", "keyboard", "gamepad", "joystick", "mouse",
+            "遙控", "鍵盤", "手把", "滑鼠"
+        )
+        if (excluded.any { it in name }) return false
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
+            return true
+        }
+        if (device == null) return false
+        return listOf("oculus", "go", "gear", "vr", "touchpad", "controller")
+            .any { it in name }
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val swapped = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> KeyEvent.KEYCODE_DPAD_DOWN
@@ -104,7 +131,7 @@ class MainActivity : FragmentActivity() {
             KeyEvent.KEYCODE_DPAD_RIGHT -> KeyEvent.KEYCODE_DPAD_LEFT
             else -> null
         }
-        if (swapped != null && isGoTouchpad(event)) {
+        if (swapped != null && shouldInvertDirection(event.device)) {
             val copy = KeyEvent(
                 event.downTime, event.eventTime, event.action, swapped,
                 event.repeatCount, event.metaState, event.deviceId,
@@ -115,10 +142,33 @@ class MainActivity : FragmentActivity() {
         return super.dispatchKeyEvent(event)
     }
 
-    private fun isGoTouchpad(event: KeyEvent): Boolean {
-        if (packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) return false
-        val name = event.device?.name?.lowercase() ?: return true
-        return listOf("oculus", "go", "gear", "vr", "touchpad").any { it in name }
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+        val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+        if ((hatX != 0f || hatY != 0f) && shouldInvertDirection(event.device)) {
+            val props = arrayOfNulls<MotionEvent.PointerProperties>(event.pointerCount)
+            val coords = arrayOfNulls<MotionEvent.PointerCoords>(event.pointerCount)
+            for (i in 0 until event.pointerCount) {
+                props[i] = MotionEvent.PointerProperties().also {
+                    event.getPointerProperties(i, it)
+                }
+                coords[i] = MotionEvent.PointerCoords().also {
+                    event.getPointerCoords(i, it)
+                    it.setAxisValue(MotionEvent.AXIS_HAT_X, -hatX)
+                    it.setAxisValue(MotionEvent.AXIS_HAT_Y, -hatY)
+                }
+            }
+            val copy = MotionEvent.obtain(
+                event.downTime, event.eventTime, event.action, event.pointerCount,
+                props, coords, event.metaState, event.buttonState,
+                event.xPrecision, event.yPrecision, event.deviceId,
+                event.edgeFlags, event.source, event.flags
+            )
+            val handled = super.dispatchGenericMotionEvent(copy)
+            copy.recycle()
+            return handled
+        }
+        return super.dispatchGenericMotionEvent(event)
     }
 
     override fun onUserLeaveHint() {
