@@ -22,6 +22,7 @@ import coil3.compose.AsyncImage
 import com.drdisagree.teledrive.BuildConfig
 import com.drdisagree.teledrive.R
 import com.drdisagree.teledrive.core.files.DocumentTreePaths
+import com.drdisagree.teledrive.core.files.ShizukuRestrictedFolderAccess
 import com.drdisagree.teledrive.core.files.StandardBackupFolder
 import com.drdisagree.teledrive.core.permissions.manifestPermission
 import com.drdisagree.teledrive.core.permissions.openAllFilesAccess
@@ -66,6 +67,15 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     val folderLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }
+        }
         val path = uri?.let { DocumentTreePaths.treeToFilePath(context, it) }
         folderCallback.fire(
             when {
@@ -247,7 +257,16 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
                             val dir = File(path)
                             val javaFiles = runCatching { dir.listFiles() }.getOrNull()
                             if (javaFiles == null) {
-                                FolderListResult.Unreadable
+                                // Android/data：所有檔案存取與 SAF 都被系統擋，
+                                // 改經 Shizuku（shell 身分）列舉。
+                                val names = ShizukuRestrictedFolderAccess.listSubfolders(path)
+                                if (names == null) {
+                                    FolderListResult.Unreadable
+                                } else {
+                                    FolderListResult.Success(
+                                        names.map { LocalFolderItem(it, "$path/$it") }
+                                    )
+                                }
                             } else {
                                 val items = javaFiles.filter { it.isDirectory }
                                     .sortedBy { it.name.lowercase() }

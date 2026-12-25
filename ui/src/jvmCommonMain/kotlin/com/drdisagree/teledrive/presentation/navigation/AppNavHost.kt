@@ -14,6 +14,7 @@ import androidx.navigation.toRoute
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.album_not_in_folder
 import com.drdisagree.teledrive.presentation.channels.ChannelsScreen
+import com.drdisagree.teledrive.presentation.channels.JoinedChannelsScreen
 import com.drdisagree.teledrive.presentation.collection.CollectionScreen
 import com.drdisagree.teledrive.presentation.files.FilesScreen
 import com.drdisagree.teledrive.presentation.gallery.GalleryScreen
@@ -168,6 +169,9 @@ fun AppNavHost(
                         navController.navigateOnce(
                             Route.GalleryAlbum(album.folderId, album.name ?: unfiledAlbumName)
                         )
+                    },
+                    onOpenLocalMedia = { path, title, mimeType ->
+                        navController.navigateOnce(Route.LocalMedia(path, title, mimeType))
                     }
                 )
             }
@@ -225,6 +229,70 @@ fun AppNavHost(
         }
         composable<Route.Channels> {
             ChannelsScreen(onBack = { navController.popBackStackOnce() })
+        }
+        composable<Route.JoinedChannels> {
+            UnderBottomBar {
+                JoinedChannelsScreen(
+                    onOpenMedia = { document ->
+                        navController.navigateOnce(
+                            Route.ChannelMedia(
+                                chatId = document.chatId,
+                                messageId = document.messageId,
+                                remoteFileId = document.remoteFileId,
+                                title = document.fileName,
+                                mimeType = document.mimeType
+                            )
+                        )
+                    }
+                )
+            }
+        }
+        composable<Route.ChannelMedia> { entry ->
+            val route = entry.toRoute<Route.ChannelMedia>()
+            LocalPlatformScreens.current.ChannelMedia(
+                chatId = route.chatId,
+                messageId = route.messageId,
+                remoteFileId = route.remoteFileId,
+                title = route.title,
+                mimeType = route.mimeType,
+                onBack = { navController.popBackStackOnce() }
+            )
+        }
+        composable<Route.LocalMedia> { entry ->
+            val route = entry.toRoute<Route.LocalMedia>()
+            LocalPlatformScreens.current.LocalMedia(
+                path = route.path,
+                title = route.title,
+                mimeType = route.mimeType,
+                onBack = { navController.popBackStackOnce() }
+            )
+        }
+        composable<Route.Network> {
+            UnderBottomBar {
+                LocalPlatformScreens.current.Network(
+                    onOpenMedia = { url, title, mimeType ->
+                        navController.navigateOnce(Route.NetworkMedia(url, title, mimeType))
+                    }
+                )
+            }
+        }
+        composable<Route.Playlist> {
+            UnderBottomBar {
+                LocalPlatformScreens.current.Playlist(
+                    onOpenMedia = { url, title, mimeType ->
+                        navController.navigateOnce(Route.NetworkMedia(url, title, mimeType))
+                    }
+                )
+            }
+        }
+        composable<Route.NetworkMedia> { entry ->
+            val route = entry.toRoute<Route.NetworkMedia>()
+            LocalPlatformScreens.current.NetworkMedia(
+                url = route.url,
+                title = route.title,
+                mimeType = route.mimeType,
+                onBack = { navController.popBackStackOnce() }
+            )
         }
         composable<Route.Trash> {
             TrashScreen(onBack = { navController.popBackStackOnce() })

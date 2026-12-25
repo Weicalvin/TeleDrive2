@@ -13,28 +13,43 @@ import java.io.File
 import java.io.OutputStream
 
 /**
- * Downloads/TeleDrive survives uninstall and gets indexed; MediaStore owns the entry from Android
- * 10, older releases write directly.
+ * 下載目的地：優先寫入使用者設定的備份資料夾（預設 Nekogram 的
+ * Telegram Video），不可用時 fallback 到 Downloads/TeleDrive
+ * （Android 10+ 經 MediaStore，舊版直接寫入）。
  */
 class MediaStoreDownloadWriter(
     private val context: Context
 ) : DownloadWriter {
 
-    /**
-     * [folderPath] mirrors the drive folder, so downloading a folder recreates its tree; null when
-     * the copy could not be written.
-     */
+    private val backupFolder = BackupFolderStore(context)
+
+    /** 備份資料夾可用時回傳目標目錄（含 folderPath 子目錄），否則 null。 */
+    private fun backupDirectory(folderPath: String?): File? {
+        val root = backupFolder.usableDirectory() ?: run {
+            SafeLog.w(TAG, "備份資料夾不可用，改存 Downloads/TeleDrive：${backupFolder.path}")
+            return null
+        }
+        val dir = folderPath?.takeIf { it.isNotBlank() }?.let { File(root, it) } ?: root
+        if (!dir.exists() && !dir.mkdirs()) return null
+        return dir.takeIf { it.isDirectory && it.canWrite() }
+    }
+
     override fun write(
         fileName: String,
         mimeType: String,
         folderPath: String?,
         body: (OutputStream) -> Unit
-    ): String? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    ): String? {
+        backupDirectory(folderPath)?.let { dir ->
+            writeToDirectory(dir, fileName, body)?.let { return it }
+            SafeLog.w(TAG, "備份資料夾寫入失敗，改存 Downloads/TeleDrive")
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             writeThroughMediaStore(fileName, mimeType, folderPath, body)
         } else {
             writeDirectly(fileName, folderPath, body)
         }
+    }
 
     override fun openPartial(
         fileName: String,
@@ -42,6 +57,9 @@ class MediaStoreDownloadWriter(
         folderPath: String?,
         token: String?
     ): PartialDownload? = runCatching {
+        backupDirectory(folderPath)?.let { dir ->
+            FilePartialDownload.open(dir, fileName, token)?.let { return@runCatching it }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStorePartialDownload.open(
                 context.contentResolver,
@@ -56,7 +74,9 @@ class MediaStoreDownloadWriter(
     }.onFailure { SafeLog.w(TAG, "Could not open a partial download", it) }.getOrNull()
 
     override fun freeBytes(folderPath: String?): Long? = runCatching {
-        StatFs(Environment.getExternalStorageDirectory().path).availableBytes
+        val path = backupDirectory(folderPath)?.path
+            ?: Environment.getExternalStorageDirectory().path
+        StatFs(path).availableBytes
     }.getOrNull()
 
     override fun findCopy(
@@ -65,6 +85,10 @@ class MediaStoreDownloadWriter(
         sizeBytes: Long,
         contentHash: String
     ): String? = runCatching {
+        backupDirectory(folderPath)?.let { dir ->
+            FileCopyFinder.find(dir, fileName, sizeBytes, contentHash)
+                ?.let { return@runCatching it }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             findThroughMediaStore(fileName, folderPath, sizeBytes, contentHash)
         } else {
@@ -165,7 +189,14 @@ class MediaStoreDownloadWriter(
     ): String? {
         val directory = directoryFor(folderPath)
         if (!directory.exists() && !directory.mkdirs()) return null
+        return writeToDirectory(directory, fileName, body)
+    }
 
+    private fun writeToDirectory(
+        directory: File,
+        fileName: String,
+        body: (OutputStream) -> Unit
+    ): String? {
         val existingNames = directory.list()?.toSet().orEmpty()
         val target = File(directory, FileNameUtils.uniqueName(fileName) { it in existingNames })
         return runCatching {

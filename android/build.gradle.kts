@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.drdisagree.teledrive"
-        minSdk = 26
+        minSdk = 25
         targetSdk = 37
         versionCode = libs.versions.appVersionCode.get().toInt()
         versionName = libs.versions.appVersion.get()
@@ -82,6 +82,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
     }
     packaging {
         jniLibs {
@@ -123,6 +124,14 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    // HTTP client for segmented cloud translation providers (Gemini/OpenAI).
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Network resources: SMB/CIFS and SFTP browsing + streaming.
+    implementation("eu.agno3.jcifs:jcifs-ng:2.1.10")
+    implementation("com.github.mwiede:jsch:0.2.21")
+    // Shizuku：以 shell 身分讀取 Android/data 受限目錄（所有檔案存取也讀不到）。
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -150,9 +159,12 @@ dependencies {
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.datasource)
-    if (providers.gradleProperty("withFfmpegDecoder").isPresent) {
-        implementation(libs.androidx.media3.decoder.ffmpeg)
-    }
+    // NextLib bundles FFmpeg software decoders (HEVC/H.264/VP9 video, AC3/EAC3/
+    // DTS/TrueHD audio) and dav1d AV1 for media3. The official media3 FFmpeg
+    // extension is audio-only, is not published to Maven, and the CI-built
+    // natives targeted API 26, so they could not load on Oculus Go (API 25).
+    // Hardware MediaCodec stays first via EXTENSION_RENDERER_MODE_ON.
+    implementation(libs.nextlib.media3ext)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.video)
@@ -180,3 +192,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
+

@@ -1,127 +1,149 @@
 <resources>
     <!-- App-wide -->
     <string name="app_name">TeleDrive</string>
-    <string name="app_backed_up">已备份</string>
-    <string name="app_drive_recreated">你的云端硬盘在 Telegram 中已被删除，因此创建了一个新的空硬盘</string>
-    <string name="app_no_results">无结果</string>
-    <string name="app_not_backed_up">未备份</string>
-    <string name="app_nothing_matches_search">没有符合你搜索条件的内容。</string>
-    <string name="app_search_drive">搜索云端硬盘</string>
-    <string name="app_search_files">搜索文件</string>
-    <string name="app_search_name_filter_type">按名称搜索，或按类型和备份状态筛选。</string>
+    <string name="app_backed_up">已備份</string>
+    <string name="app_drive_recreated">你的雲端硬碟在 Telegram 中已被刪除，因此建立了一個新的空硬碟</string>
+    <string name="app_no_results">無結果</string>
+    <string name="app_not_backed_up">未備份</string>
+    <string name="app_nothing_matches_search">沒有符合你搜尋條件的內容。</string>
+    <string name="app_search_drive">搜尋雲端硬碟</string>
+    <string name="app_search_files">搜尋檔案</string>
+    <string name="app_search_name_filter_type">按名稱搜尋，或按型別和備份狀態篩選。</string>
     <plurals name="file_count">
-        <item quantity="other">%1$d 个文件</item>
+        <item quantity="other">%1$d 個檔案</item>
     </plurals>
     <plurals name="folder_count">
-        <item quantity="other">%1$d 个文件夹</item>
+        <item quantity="other">%1$d 個資料夾</item>
     </plurals>
     <plurals name="backup_age_minutes">
-        <item quantity="other">%1$d 分钟前</item>
+        <item quantity="other">%1$d 分鐘前</item>
     </plurals>
     <plurals name="backup_age_hours">
-        <item quantity="other">%1$d 小时前</item>
+        <item quantity="other">%1$d 小時前</item>
     </plurals>
     <plurals name="backup_age_days">
         <item quantity="other">%1$d 天前</item>
     </plurals>
     <plurals name="item_count">
-        <item quantity="other">%1$d 项</item>
+        <item quantity="other">%1$d 項</item>
     </plurals>
     <plurals name="rebuild_indexed_files">
-        <item quantity="other">已索引 %1$d 个文件</item>
+        <item quantity="other">已索引 %1$d 個檔案</item>
     </plurals>
     <plurals name="rebuild_locked_files">
-        <item quantity="other">跳过 %1$d 个加密文件。恢复密钥备份后即可为其建立索引。</item>
+        <item quantity="other">跳過 %1$d 個加密檔案。恢復金鑰備份後即可為其建立索引。</item>
     </plurals>
     <plurals name="home_encrypted_message">
-        <item quantity="other">此存储空间中有 %1$d 个加密文件。恢复加密密钥后即可查看。</item>
+        <item quantity="other">此儲存空間中有 %1$d 個加密檔案。恢復加密金鑰後即可檢視。</item>
     </plurals>
     <plurals name="channels_encrypted_files">
-        <item quantity="other">%1$d 个加密文件</item>
+        <item quantity="other">%1$d 個加密檔案</item>
     </plurals>
-    <string name="home_encrypted_title">发现加密文件</string>
-    <string name="home_encrypted_open_settings">打开设置</string>
-    <string name="home_encrypted_later">稍后</string>
+    <string name="home_encrypted_title">發現加密檔案</string>
+    <string name="home_encrypted_open_settings">開啟設定</string>
+    <string name="home_encrypted_later">稍後</string>
     <plurals name="home_saving_changes_left">
-        <item quantity="other">还剩 %1$d 个文件</item>
+        <item quantity="other">還剩 %1$d 個檔案</item>
     </plurals>
     <plurals name="home_back_up_pending">
-        <item quantity="other">备份 %1$d 个文件</item>
+        <item quantity="other">備份 %1$d 個檔案</item>
     </plurals>
     <plurals name="home_queued_files">
-        <item quantity="other">%1$d 个文件已排队</item>
+        <item quantity="other">%1$d 個檔案已排隊</item>
     </plurals>
     <plurals name="transfers_more_queued">
-        <item quantity="other">还有 %1$d 项未显示</item>
+        <item quantity="other">還有 %1$d 項未顯示</item>
     </plurals>
 
     <!-- Bottom navigation -->
-    <string name="nav_files">文件</string>
-    <string name="nav_gallery">图库</string>
-    <string name="nav_home">首页</string>
-    <string name="nav_settings">设置</string>
+    <string name="nav_files">檔案</string>
+    <string name="nav_gallery">圖庫</string>
+    <string name="nav_home">首頁</string>
+    <string name="nav_settings">設定</string>
+    <string name="nav_channels">頻道</string>
+    <string name="nav_network">網路</string>
+    <string name="nav_playlist">播放清單</string>
+    <string name="joined_channels_title">已加入的頻道</string>
+    <string name="joined_channels_empty">尚未加入任何頻道或群組</string>
+    <string name="joined_channels_empty_desc">你在 Telegram 加入的頻道與超級群組會顯示在這裡。</string>
+    <string name="joined_channels_load_failed">無法載入頻道，請檢查連線後重試。</string>
+    <string name="joined_channels_channel">頻道</string>
+    <string name="joined_channels_supergroup">群組</string>
+    <string name="joined_channels_members">%1$d 位成員</string>
+    <string name="channel_category_all">全部檔案</string>
+    <string name="channel_category_video">影片</string>
+    <string name="channel_category_audio">音訊</string>
+    <string name="channel_category_image">圖片</string>
+    <string name="channel_category_document">檔案</string>
+    <string name="channel_files_empty">此分類尚無檔案</string>
+    <string name="channel_files_load_more">載入更多</string>
+    <string name="channel_media_unsupported">此檔案型別尚無法在此播放。</string>
+    <string name="joined_channels_search_channels">搜尋頻道</string>
+    <string name="channel_files_search">搜尋此頻道的檔案</string>
+    <string name="channel_sort_date">日期</string>
+    <string name="channel_sort_duration">長度</string>
 
     <!-- Shared labels and dialogs -->
-    <string name="common_loading">正在加载</string>
+    <string name="common_loading">正在載入</string>
     <string name="common_actions">更多操作</string>
-    <string name="common_add">添加</string>
-    <string name="common_add_favorites">添加到收藏</string>
+    <string name="common_add">新增</string>
+    <string name="common_add_favorites">新增到收藏</string>
     <string name="common_back">返回</string>
-    <string name="common_backup_failed">备份失败</string>
-    <string name="common_backup_not_backed_up">未备份</string>
-    <string name="common_backup_queued">已排队</string>
-    <string name="common_backup_uploading">正在上传</string>
+    <string name="common_backup_failed">備份失敗</string>
+    <string name="common_backup_not_backed_up">未備份</string>
+    <string name="common_backup_queued">已排隊</string>
+    <string name="common_backup_uploading">正在上傳</string>
     <string name="common_cancel">取消</string>
-    <string name="common_category_archives">压缩包</string>
-    <string name="common_category_audio">音频</string>
-    <string name="common_category_documents">文档</string>
+    <string name="common_category_archives">壓縮包</string>
+    <string name="common_category_audio">音訊</string>
+    <string name="common_category_documents">文件</string>
     <string name="common_category_other">其他</string>
     <string name="common_category_photos">照片</string>
-    <string name="common_category_videos">视频</string>
+    <string name="common_category_videos">影片</string>
     <string name="common_clear">清除</string>
-    <string name="common_clear_selection">取消选择</string>
+    <string name="common_clear_selection">取消選擇</string>
     <string name="common_collapse">收起</string>
-    <string name="common_confirm_trash_count_title">将 %1$d 项移入回收站？</string>
+    <string name="common_confirm_trash_count_title">將 %1$d 項移入回收站？</string>
     <string name="common_content_description_favorite">收藏</string>
-    <string name="common_make_available_offline">设为离线可用</string>
+    <string name="common_make_available_offline">設為離線可用</string>
     <string name="common_organize">整理</string>
-    <string name="common_storage_actions">存储</string>
-    <string name="common_remove_from_offline">取消离线可用</string>
-    <string name="common_content_description_available_offline">离线可用</string>
-    <string name="common_content_description_selected">已选中</string>
-    <string name="common_create">创建</string>
-    <string name="common_delete_forever">永久删除</string>
-    <string name="common_deselect_all">取消全选</string>
+    <string name="common_storage_actions">儲存</string>
+    <string name="common_remove_from_offline">取消離線可用</string>
+    <string name="common_content_description_available_offline">離線可用</string>
+    <string name="common_content_description_selected">已選中</string>
+    <string name="common_create">建立</string>
+    <string name="common_delete_forever">永久刪除</string>
+    <string name="common_deselect_all">取消全選</string>
     <string name="common_dismiss">忽略</string>
-    <string name="common_download">下载</string>
-    <string name="common_drive_root">云端硬盘根目录</string>
+    <string name="common_download">下載</string>
+    <string name="common_drive_root">雲端硬碟根目錄</string>
     <string name="common_empty">空</string>
-    <string name="common_expand">展开</string>
+    <string name="common_expand">展開</string>
     <string name="common_file_size_and_date">%1$s \u00b7 %2$s</string>
-    <string name="common_folder_name">文件夹名称</string>
-    <string name="common_free_space">释放空间</string>
-    <string name="common_grant_permissions">授予权限</string>
+    <string name="common_folder_name">資料夾名稱</string>
+    <string name="common_free_space">釋放空間</string>
+    <string name="common_grant_permissions">授予權限</string>
     <string name="common_move_trash">移入回收站</string>
-    <string name="common_name">名称</string>
-    <string name="common_no_subfolders">这里没有子文件夹</string>
-    <string name="common_one_level">上一级</string>
-    <string name="common_pause">暂停</string>
-    <string name="common_refresh">刷新</string>
-    <string name="common_rename">重命名</string>
-    <string name="common_rename_file">重命名文件</string>
-    <string name="common_restore">恢复</string>
-    <string name="common_restore_trash_emptied">在回收站被清空之前，你都可以将它们恢复。</string>
-    <string name="common_resume">继续</string>
-    <string name="common_retry">重试</string>
-    <string name="common_save">保存</string>
-    <string name="common_select_all">全选</string>
-    <string name="common_open">打开</string>
-    <string name="common_select">选择</string>
-    <string name="common_selection_count">已选中 %1$d 项</string>
+    <string name="common_name">名稱</string>
+    <string name="common_no_subfolders">這裡沒有子資料夾</string>
+    <string name="common_one_level">上一級</string>
+    <string name="common_pause">暫停</string>
+    <string name="common_refresh">重新整理</string>
+    <string name="common_rename">重新命名</string>
+    <string name="common_rename_file">重新命名檔案</string>
+    <string name="common_restore">恢復</string>
+    <string name="common_restore_trash_emptied">在回收站被清空之前，你都可以將它們恢復。</string>
+    <string name="common_resume">繼續</string>
+    <string name="common_retry">重試</string>
+    <string name="common_save">儲存</string>
+    <string name="common_select_all">全選</string>
+    <string name="common_open">開啟</string>
+    <string name="common_select">選擇</string>
+    <string name="common_selection_count">已選中 %1$d 項</string>
     <string name="common_share">分享</string>
-    <string name="common_storage_channels">存储频道</string>
-    <string name="common_try_again">再试一次</string>
-    <string name="common_upload">上传</string>
+    <string name="common_storage_channels">儲存頻道</string>
+    <string name="common_try_again">再試一次</string>
+    <string name="common_upload">上傳</string>
 
     <!-- Dates -->
     <string name="date_days_ago">%1$d 天前</string>
@@ -129,857 +151,867 @@
     <string name="date_yesterday">昨天</string>
 
     <!-- App lock -->
-    <string name="lock_no_screen_lock">此设备不支持屏幕锁定，正在解锁。</string>
-    <string name="lock_prompt_title">解锁 TeleDrive</string>
-    <string name="lock_screen_title">TeleDrive 已锁定</string>
-    <string name="lock_too_many_attempts">尝试次数过多，请稍后再试。</string>
-    <string name="lock_unlock">解锁</string>
-    <string name="session_broken_action">重新登录</string>
-    <string name="session_broken_message">此设备已无法读取保存的 Telegram 会话。通常在把备份恢复到其他设备或更改了屏幕锁之后会出现这种情况。你的文件在频道中是安全的，重新登录即可访问。</string>
-    <string name="session_broken_title">会话无法读取</string>
-    <string name="session_revoked_message">Telegram 已结束此会话，例如在其他 Telegram 应用的“设备”中结束。你的文件仍安全保存在频道中。重新登录即可访问。</string>
+    <string name="lock_no_screen_lock">此裝置不支援螢幕鎖定，正在解鎖。</string>
+    <string name="lock_prompt_title">解鎖 TeleDrive</string>
+    <string name="lock_screen_title">TeleDrive 已鎖定</string>
+    <string name="lock_too_many_attempts">嘗試次數過多，請稍後再試。</string>
+    <string name="lock_unlock">解鎖</string>
+    <string name="session_broken_action">重新登入</string>
+    <string name="session_broken_message">此裝置已無法讀取儲存的 Telegram 會話。通常在把備份恢復到其他裝置或更改了螢幕鎖之後會出現這種情況。你的檔案在頻道中是安全的，重新登入即可訪問。</string>
+    <string name="session_broken_title">會話無法讀取</string>
+    <string name="session_revoked_message">Telegram 已結束此會話，例如在其他 Telegram 應用的“裝置”中結束。你的檔案仍安全儲存在頻道中。重新登入即可訪問。</string>
     <string name="session_revoked_title">已退出 Telegram</string>
 
     <!-- Onboarding flow -->
-    <string name="onboarding_action_continue">继续</string>
-    <string name="onboarding_continue">继续</string>
-    <string name="onboarding_continue_without">暂不设置</string>
-    <string name="onboarding_files_live_own_private">你的文件存放在你自己的 Telegram 私密频道中。你的账号、你的存储空间，由你掌控。</string>
-    <string name="onboarding_get_started">开始使用</string>
+    <string name="onboarding_action_continue">繼續</string>
+    <string name="onboarding_continue">繼續</string>
+    <string name="onboarding_continue_without">暫不設定</string>
+    <string name="onboarding_files_live_own_private">你的檔案存放在你自己的 Telegram 私密頻道中。你的賬號、你的儲存空間，由你掌控。</string>
+    <string name="onboarding_get_started">開始使用</string>
     <string name="onboarding_got">知道了</string>
-    <string name="onboarding_opening">正在打开</string>
-    <string name="onboarding_sign">登录</string>
+    <string name="onboarding_opening">正在開啟</string>
+    <string name="onboarding_sign">登入</string>
     <string name="onboarding_step">onboarding-step</string>
     <string name="onboarding_step_counter">第 %1$d 步，共 %2$d 步</string>
-    <string name="onboarding_verify">验证</string>
+    <string name="onboarding_verify">驗證</string>
 
     <!-- Onboarding: API credentials -->
-    <string name="onboarding_api_access">API 权限</string>
+    <string name="onboarding_api_access">API 權限</string>
     <string name="onboarding_api_hash">API hash</string>
-    <string name="onboarding_api_hash_short">API hash 看起来太短</string>
+    <string name="onboarding_api_hash_short">API hash 看起來太短</string>
     <string name="onboarding_api_id">API ID</string>
-    <string name="onboarding_api_id_number">API ID 必须是数字</string>
-    <string name="onboarding_choose_api_dev_tools">选择 &quot;API development tools&quot; 并创建一个应用，名称随意。</string>
-    <string name="onboarding_copy_api_keys">把 api_id 和 api_hash 复制到 TeleDrive。</string>
-    <string name="onboarding_get_api_keys">获取你的 API 密钥</string>
+    <string name="onboarding_api_id_number">API ID 必須是數字</string>
+    <string name="onboarding_choose_api_dev_tools">選擇 &quot;API development tools&quot; 並建立一個應用，名稱隨意。</string>
+    <string name="onboarding_copy_api_keys">把 api_id 和 api_hash 複製到 TeleDrive。</string>
+    <string name="onboarding_get_api_keys">獲取你的 API 金鑰</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
-    <string name="onboarding_one_time_setup_keys">一次性设置。你的密钥留在本机，并已加密。</string>
-    <string name="onboarding_open_dev_page">打开 Telegram 开发者页面并登录</string>
-    <string name="onboarding_set_up_proxy">设置代理</string>
-    <string name="onboarding_telegram_blocked">此网络无法访问 Telegram？</string>
-    <string name="onboarding_where_i_get_these">从哪里获取这些？</string>
+    <string name="onboarding_one_time_setup_keys">一次性設定。你的金鑰留在本機，並已加密。</string>
+    <string name="onboarding_open_dev_page">開啟 Telegram 開發者頁面並登入</string>
+    <string name="onboarding_set_up_proxy">設定代理</string>
+    <string name="onboarding_telegram_blocked">此網路無法訪問 Telegram？</string>
+    <string name="onboarding_where_i_get_these">從哪裡獲取這些？</string>
 
     <!-- Onboarding: phone and code -->
-    <string name="onboarding_choose_country">选择国家/地区</string>
-    <string name="onboarding_code">验证码</string>
-    <string name="onboarding_code_sent">验证码已发送。</string>
-    <string name="onboarding_code_via_call">你将接到拨往 %1$s 的电话，语音播报验证码。</string>
-    <string name="onboarding_code_via_email">验证码已发送至 %1$s。</string>
-    <string name="onboarding_code_via_flash_call">Telegram 正在呼叫 %1$s 并将挂断，验证码就是来电号码。</string>
-    <string name="onboarding_code_via_fragment">你的验证码正在 Fragment 上等待 %1$s，打开 fragment.com 即可查看。</string>
-    <string name="onboarding_code_via_missed_call">Telegram 正在呼叫 %1$s 并将挂断，验证码是来电号码的最后几位。</string>
-    <string name="onboarding_code_via_sms">验证码已通过短信发送至 %1$s。</string>
-    <string name="onboarding_code_via_sms_phrase">Telegram 已通过短信向 %1$s 发送一个短语，请输入该短语。</string>
-    <string name="onboarding_code_via_sms_word">Telegram 已通过短信向 %1$s 发送一个词，请输入该词。</string>
-    <string name="onboarding_code_via_telegram">Telegram 已向你的其他设备发送验证码。</string>
-    <string name="onboarding_country">国家/地区</string>
-    <string name="onboarding_email_code_title">输入邮箱验证码</string>
-    <string name="onboarding_email_continue">发送验证码</string>
-    <string name="onboarding_email_description">此账号使用邮箱地址登录，输入邮箱即可接收验证码。</string>
-    <string name="onboarding_email_label">邮箱地址</string>
-    <string name="onboarding_email_title">登录邮箱</string>
-    <string name="onboarding_enter_code">输入验证码</string>
-    <string name="onboarding_enter_password">输入你的 Telegram 密码。</string>
-    <string name="onboarding_enter_phone">输入你的手机号</string>
-    <string name="onboarding_include_country_code_like">需包含国家/地区代码，例如 +1 或 +49</string>
-    <string name="onboarding_no_account">该号码没有 Telegram 账号，请先在官方 Telegram 应用中注册。</string>
-    <string name="onboarding_no_country_match">没有匹配的国家/地区。</string>
-    <string name="onboarding_number">你的号码</string>
-    <string name="onboarding_password">密码</string>
-    <string name="onboarding_phone_number">手机号</string>
-    <string name="onboarding_phone_number_telegram_account">你的 Telegram 账号手机号，需包含国家/地区代码。</string>
-    <string name="onboarding_resend_code">重新发送验证码</string>
-    <string name="onboarding_search_country">搜索国家/地区</string>
-    <string name="onboarding_send_code">发送验证码</string>
-    <string name="onboarding_two_step_verification">两步验证</string>
+    <string name="onboarding_choose_country">選擇國家/地區</string>
+    <string name="onboarding_code">驗證碼</string>
+    <string name="onboarding_code_sent">驗證碼已傳送。</string>
+    <string name="onboarding_code_via_call">你將接到撥往 %1$s 的電話，語音播報驗證碼。</string>
+    <string name="onboarding_code_via_email">驗證碼已傳送至 %1$s。</string>
+    <string name="onboarding_code_via_flash_call">Telegram 正在呼叫 %1$s 並將結束通話，驗證碼就是來電號碼。</string>
+    <string name="onboarding_code_via_fragment">你的驗證碼正在 Fragment 上等待 %1$s，開啟 fragment.com 即可檢視。</string>
+    <string name="onboarding_code_via_missed_call">Telegram 正在呼叫 %1$s 並將結束通話，驗證碼是來電號碼的最後幾位。</string>
+    <string name="onboarding_code_via_sms">驗證碼已透過簡訊傳送至 %1$s。</string>
+    <string name="onboarding_code_via_sms_phrase">Telegram 已透過簡訊向 %1$s 傳送一個短語，請輸入該短語。</string>
+    <string name="onboarding_code_via_sms_word">Telegram 已透過簡訊向 %1$s 傳送一個詞，請輸入該詞。</string>
+    <string name="onboarding_code_via_telegram">Telegram 已向你的其他裝置傳送驗證碼。</string>
+    <string name="onboarding_country">國家/地區</string>
+    <string name="onboarding_email_code_title">輸入郵箱驗證碼</string>
+    <string name="onboarding_email_continue">傳送驗證碼</string>
+    <string name="onboarding_email_description">此賬號使用郵箱地址登入，輸入郵箱即可接收驗證碼。</string>
+    <string name="onboarding_email_label">郵箱地址</string>
+    <string name="onboarding_email_title">登入郵箱</string>
+    <string name="onboarding_enter_code">輸入驗證碼</string>
+    <string name="onboarding_enter_password">輸入你的 Telegram 密碼。</string>
+    <string name="onboarding_enter_phone">輸入你的手機號</string>
+    <string name="onboarding_include_country_code_like">需包含國家/地區程式碼，例如 +1 或 +49</string>
+    <string name="onboarding_no_account">該號碼沒有 Telegram 賬號，請先在官方 Telegram 應用中註冊。</string>
+    <string name="onboarding_no_country_match">沒有匹配的國家/地區。</string>
+    <string name="onboarding_number">你的號碼</string>
+    <string name="onboarding_password">密碼</string>
+    <string name="onboarding_phone_number">手機號</string>
+    <string name="onboarding_phone_number_telegram_account">你的 Telegram 賬號手機號，需包含國家/地區程式碼。</string>
+    <string name="onboarding_resend_code">重新傳送驗證碼</string>
+    <string name="onboarding_search_country">搜尋國家/地區</string>
+    <string name="onboarding_send_code">傳送驗證碼</string>
+    <string name="onboarding_two_step_verification">兩步驗證</string>
 
     <!-- Onboarding: QR sign-in -->
-    <string name="onboarding_qr_code_description">登录二维码</string>
-    <string name="onboarding_qr_confirm_instead">改为在本机确认</string>
-    <string name="onboarding_qr_description">在已登录 Telegram 的设备上打开 Telegram，然后扫描此二维码。</string>
-    <string name="onboarding_qr_open_failed">无法在此设备上打开 Telegram。</string>
-    <string name="onboarding_qr_open_telegram">在 Telegram 中确认</string>
-    <string name="onboarding_qr_same_device_description">本机已安装 Telegram，确认登录即可完成。</string>
-    <string name="onboarding_qr_scan_instead">改为从其他设备扫描</string>
-    <string name="onboarding_qr_sign_in">通过二维码登录</string>
-    <string name="onboarding_qr_step_1">在其他设备上打开 Telegram</string>
-    <string name="onboarding_qr_step_2">进入“设置”，然后选择“设备”</string>
-    <string name="onboarding_qr_step_3">点击“连接桌面设备”并扫描此二维码</string>
-    <string name="onboarding_qr_title">扫码登录</string>
-    <string name="onboarding_qr_use_phone">改用手机号</string>
-    <string name="onboarding_qr_waiting">等待扫码</string>
+    <string name="onboarding_qr_code_description">登入二維碼</string>
+    <string name="onboarding_qr_confirm_instead">改為在本機確認</string>
+    <string name="onboarding_qr_description">在已登入 Telegram 的裝置上開啟 Telegram，然後掃描此二維碼。</string>
+    <string name="onboarding_qr_open_failed">無法在此裝置上開啟 Telegram。</string>
+    <string name="onboarding_qr_open_telegram">在 Telegram 中確認</string>
+    <string name="onboarding_qr_same_device_description">本機已安裝 Telegram，確認登入即可完成。</string>
+    <string name="onboarding_qr_scan_instead">改為從其他裝置掃描</string>
+    <string name="onboarding_qr_sign_in">透過二維碼登入</string>
+    <string name="onboarding_qr_step_1">在其他裝置上開啟 Telegram</string>
+    <string name="onboarding_qr_step_2">進入“設定”，然後選擇“裝置”</string>
+    <string name="onboarding_qr_step_3">點選“連線桌面裝置”並掃描此二維碼</string>
+    <string name="onboarding_qr_title">掃碼登入</string>
+    <string name="onboarding_qr_use_phone">改用手機號</string>
+    <string name="onboarding_qr_waiting">等待掃碼</string>
 
     <!-- Onboarding: permissions -->
-    <string name="onboarding_allow_all_files">允许访问所有文件</string>
-    <string name="onboarding_allow_media">允许访问媒体文件</string>
-    <string name="onboarding_files_access_covers_documents">所有文件访问权限涵盖文档、下载和 SD 卡文件夹，没有它这些文件夹就无法备份。</string>
-    <string name="onboarding_storage_access">存储访问权限</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive 需要你的媒体和文件权限才能备份它们，还需要通知权限以显示传输进度。</string>
+    <string name="onboarding_allow_all_files">允許訪問所有檔案</string>
+    <string name="onboarding_allow_media">允許訪問媒體檔案</string>
+    <string name="onboarding_files_access_covers_documents">所有檔案訪問權限涵蓋文件、下載和 SD 卡資料夾，沒有它這些資料夾就無法備份。</string>
+    <string name="onboarding_storage_access">儲存訪問權限</string>
+    <string name="onboarding_teledrive_needs_media_files">TeleDrive 需要你的媒體和檔案權限才能備份它們，還需要通知權限以顯示傳輸進度。</string>
 
     <!-- Onboarding: drive setup -->
-    <string name="onboarding_channel_files_in_channel">此频道中有 %1$d 个文件</string>
-    <string name="onboarding_choose_drive">选择一个云端硬盘</string>
-    <string name="onboarding_drive_created_desc">已在你的账号上创建一个私密频道。你备份的所有内容都存放在那里，且只有你能读取。</string>
-    <string name="onboarding_drive_ready">你的云端硬盘已就绪</string>
-    <string name="onboarding_looking_for_drives">正在查找你的云端硬盘</string>
-    <string name="onboarding_no_drive_yet">无法创建云端硬盘</string>
-    <string name="onboarding_pick_drive_desc">你的账号中已有 TeleDrive 频道，请选择要在此设备上打开的那个；你可以在设置中切换或添加更多。</string>
-    <string name="onboarding_single_drive_desc">文件将备份到你账号上的这个私密频道，之后可以在设置中添加更多云端硬盘。</string>
+    <string name="onboarding_channel_files_in_channel">此頻道中有 %1$d 個檔案</string>
+    <string name="onboarding_choose_drive">選擇一個雲端硬碟</string>
+    <string name="onboarding_drive_created_desc">已在你的賬號上建立一個私密頻道。你備份的所有內容都存放在那裡，且只有你能讀取。</string>
+    <string name="onboarding_drive_ready">你的雲端硬碟已就緒</string>
+    <string name="onboarding_looking_for_drives">正在查詢你的雲端硬碟</string>
+    <string name="onboarding_no_drive_yet">無法建立雲端硬碟</string>
+    <string name="onboarding_pick_drive_desc">你的賬號中已有 TeleDrive 頻道，請選擇要在此裝置上開啟的那個；你可以在設定中切換或新增更多。</string>
+    <string name="onboarding_single_drive_desc">檔案將備份到你賬號上的這個私密頻道，之後可以在設定中新增更多雲端硬碟。</string>
 
     <!-- Onboarding: backup setup -->
-    <string name="onboarding_choose_what_back_change">选择要备份的内容，你可以随时在设置中更改。</string>
-    <string name="onboarding_section_behavior">行为</string>
-    <string name="onboarding_section_folders">文件夹</string>
-    <string name="onboarding_toggle_auto_backup">自动备份</string>
-    <string name="onboarding_toggle_camera">相机（DCIM）</string>
-    <string name="onboarding_toggle_movies">影视</string>
-    <string name="onboarding_toggle_pictures">图片</string>
-    <string name="onboarding_toggle_wifi_only">仅限 Wi-Fi</string>
+    <string name="onboarding_choose_what_back_change">選擇要備份的內容，你可以隨時在設定中更改。</string>
+    <string name="onboarding_section_behavior">行為</string>
+    <string name="onboarding_section_folders">資料夾</string>
+    <string name="onboarding_toggle_auto_backup">自動備份</string>
+    <string name="onboarding_toggle_camera">相機（DCIM）</string>
+    <string name="onboarding_toggle_movies">影視</string>
+    <string name="onboarding_toggle_pictures">圖片</string>
+    <string name="onboarding_toggle_wifi_only">僅限 Wi-Fi</string>
 
     <!-- Home -->
-    <string name="home_active_transfers">%1$d 个进行中的传输</string>
-    <string name="home_backing_up">正在备份…</string>
-    <string name="home_backup_waiting_charger">等待充电</string>
+    <string name="home_active_transfers">%1$d 個進行中的傳輸</string>
+    <string name="home_backing_up">正在備份…</string>
+    <string name="home_backup_waiting_charger">等待充電</string>
     <string name="home_backup_waiting_wifi">等待 Wi-Fi</string>
-    <string name="home_backing_up_new_files">正在备份新文件</string>
-    <string name="home_backup_all_in_telegram">所有文件都已存入 Telegram</string>
-    <string name="home_backup_at">上次备份 %1$s</string>
-    <string name="home_backup_auto_off">自动备份已关闭</string>
-    <string name="home_backup_just_now">刚刚备份</string>
-    <string name="home_backup_never">尚未备份</string>
-    <string name="home_backup_nothing_to_back_up">没有可备份的内容</string>
-    <string name="home_backup_paused">备份已暂停</string>
-    <string name="home_cancel_backup_action">取消备份</string>
-    <string name="home_cancel_backup_title">取消备份？</string>
-    <string name="home_choose_folders">选择文件夹</string>
-    <string name="home_deleted_files_kept_removal">已删除的文件会保留到被清除为止</string>
-    <string name="home_failed_count">%1$d 个失败</string>
-    <string name="home_lock_app">锁定应用</string>
-    <string name="home_not_backed_up_count">%1$d 个未备份</string>
-    <string name="home_nothing_new_to_back_up">没有新内容需要备份</string>
-    <string name="home_open_drives">切换云端硬盘</string>
-    <string name="home_queued_uploads_discarded_files">排队中的上传将被丢弃。已上传的文件仍留在 Telegram，你可以稍后重新开始备份。</string>
-    <string name="home_saving_changes">正在将更改保存到 Telegram</string>
-    <string name="home_saving_folder_changes">文件夹更改待保存</string>
-    <string name="home_scan_now">立即扫描</string>
-    <string name="home_scanning">正在扫描…</string>
+    <string name="home_backing_up_new_files">正在備份新檔案</string>
+    <string name="home_backup_all_in_telegram">所有檔案都已存入 Telegram</string>
+    <string name="home_backup_at">上次備份 %1$s</string>
+    <string name="home_backup_auto_off">自動備份已關閉</string>
+    <string name="home_backup_just_now">剛剛備份</string>
+    <string name="home_backup_never">尚未備份</string>
+    <string name="home_backup_nothing_to_back_up">沒有可備份的內容</string>
+    <string name="home_backup_paused">備份已暫停</string>
+    <string name="home_cancel_backup_action">取消備份</string>
+    <string name="home_cancel_backup_title">取消備份？</string>
+    <string name="home_choose_folders">選擇資料夾</string>
+    <string name="home_deleted_files_kept_removal">已刪除的檔案會保留到被清除為止</string>
+    <string name="home_failed_count">%1$d 個失敗</string>
+    <string name="home_lock_app">鎖定應用</string>
+    <string name="home_not_backed_up_count">%1$d 個未備份</string>
+    <string name="home_nothing_new_to_back_up">沒有新內容需要備份</string>
+    <string name="home_open_drives">切換雲端硬碟</string>
+    <string name="home_queued_uploads_discarded_files">排隊中的上傳將被丟棄。已上傳的檔案仍留在 Telegram，你可以稍後重新開始備份。</string>
+    <string name="home_saving_changes">正在將更改儲存到 Telegram</string>
+    <string name="home_saving_folder_changes">資料夾更改待儲存</string>
+    <string name="home_scan_now">立即掃描</string>
+    <string name="home_scanning">正在掃描…</string>
     <string name="home_sync_now">立即同步</string>
     <string name="home_section_favorites">收藏</string>
     <string name="home_section_recent">最近</string>
-    <string name="home_section_storage">存储</string>
-    <string name="home_session_progress">%1$d / %2$d 个文件</string>
-    <string name="home_status_connected">已连接</string>
-    <string name="home_status_connecting">正在连接…</string>
-    <string name="home_status_offline">离线</string>
+    <string name="home_section_storage">儲存</string>
+    <string name="home_session_progress">%1$d / %2$d 個檔案</string>
+    <string name="home_status_connected">已連線</string>
+    <string name="home_status_connecting">正在連線…</string>
+    <string name="home_status_offline">離線</string>
     <string name="home_status_rebuilding">正在重建索引…</string>
     <string name="home_status_syncing">正在同步…</string>
-    <string name="home_switched_drive">已切换到 %1$s</string>
-    <string name="home_transfer_history">传输记录</string>
-    <string name="home_transfer_history_subtitle">上传与下载</string>
-    <string name="home_waiting_count">%1$d 个等待中</string>
+    <string name="home_switched_drive">已切換到 %1$s</string>
+    <string name="home_transfer_history">傳輸記錄</string>
+    <string name="home_transfer_history_subtitle">上傳與下載</string>
+    <string name="home_waiting_count">%1$d 個等待中</string>
 
     <!-- Search -->
-    <string name="search_section_files">文件</string>
-    <string name="search_open_folder">打开所在文件夹</string>
-    <string name="search_section_folders">文件夹</string>
+    <string name="search_section_files">檔案</string>
+    <string name="search_open_folder">開啟所在資料夾</string>
+    <string name="search_section_folders">資料夾</string>
 
     <!-- Files -->
-    <string name="files">文件</string>
-    <string name="files_add_files">上传文件</string>
-    <string name="files_add_folder">上传文件夹</string>
-    <string name="files_archive">归档</string>
-    <string name="files_back_import_appear">你备份或导入的文件会显示在这里。</string>
-    <string name="files_copy">复制到…</string>
-    <string name="files_copy_here">复制到此处</string>
-    <string name="files_copy_to">复制到</string>
-    <string name="files_delete_local">删除本地文件</string>
-    <string name="files_delete_local_copies">删除本地副本？</string>
-    <string name="files_drop_folders_unsupported">无法上传文件夹</string>
-    <string name="files_drop_to_upload">拖放文件以上传</string>
-    <string name="files_hide">隐藏</string>
-    <string name="files_import_copied">已复制 %1$d 个 Telegram 中已有的文件</string>
-    <string name="files_import_duplicates">%1$d 个已存在于你的云端硬盘</string>
-    <string name="files_import_failed">无法导入所选文件</string>
+    <string name="files">檔案</string>
+    <string name="files_add_files">上傳檔案</string>
+    <string name="files_add_folder">上傳資料夾</string>
+    <string name="files_archive">歸檔</string>
+    <string name="files_back_import_appear">你備份或匯入的檔案會顯示在這裡。</string>
+    <string name="files_copy">複製到…</string>
+    <string name="files_copy_here">複製到此處</string>
+    <string name="files_copy_to">複製到</string>
+    <string name="files_delete_local">刪除本地檔案</string>
+    <string name="files_delete_local_copies">刪除本地副本？</string>
+    <string name="files_drop_folders_unsupported">無法上傳資料夾</string>
+    <string name="files_drop_to_upload">拖放檔案以上傳</string>
+    <string name="files_hide">隱藏</string>
+    <string name="files_import_copied">已複製 %1$d 個 Telegram 中已有的檔案</string>
+    <string name="files_import_duplicates">%1$d 個已存在於你的雲端硬碟</string>
+    <string name="files_import_failed">無法匯入所選檔案</string>
     <string name="files_folder_exists_title">“%1$s”已存在</string>
-    <string name="files_folders_exist_title">这些文件夹已存在</string>
-    <string name="files_folder_exists_message">合并会把新文件加入现有文件夹。保留两者会另外上传一个名为“%1$s”的文件夹。</string>
-    <string name="files_folders_exist_message">合并会把新文件加入现有文件夹。保留两者会另外上传名称带编号的文件夹。</string>
-    <string name="files_folder_merge">合并</string>
-    <string name="files_folder_keep_both">保留两者</string>
-    <string name="files_files_exist_title">这些文件已存在</string>
-    <string name="files_file_exists_message">替换会把现有文件移到回收站。保留两者会上传名称带编号的新文件。</string>
-    <string name="files_files_exist_message">替换会把现有文件移到回收站。保留两者会上传名称带编号的新文件。</string>
-    <string name="files_file_replace">替换</string>
-    <string name="files_file_keep_both">保留两者</string>
-    <string name="files_import_preparing">正在准备上传文件…</string>
-    <string name="files_import_restored">已从回收站恢复 %1$d 个</string>
-    <string name="files_import_uploading">正在上传 %1$d 个</string>
-    <string name="files_import_uploading_copied">正在上传 %1$d 个，已复制 %2$d 个 Telegram 中已有的文件</string>
-    <string name="files_import_uploading_duplicates">正在上传 %1$d 个，%2$d 个已存在于你的云端硬盘</string>
-    <string name="files_import_uploading_failed">正在上传 %1$d 个，%2$d 个失败</string>
-    <string name="files_import_uploading_restored">正在上传 %1$d 个，已恢复 %2$d 个</string>
-    <string name="files_move">移动</string>
-    <string name="files_move_here">移动到此</string>
-    <string name="files_move_to">移动到</string>
-    <string name="files_new_folder">新建文件夹</string>
-    <string name="files_nothing_here_yet">这里还没有内容</string>
-    <string name="files_only_files_verified_telegram">只有已确认备份到 Telegram 的文件才会从本设备移除。</string>
-    <string name="files_rename_file">重命名文件</string>
-    <string name="files_rename_folder">重命名文件夹</string>
-    <string name="files_root_name">文件</string>
-    <string name="files_search">搜索</string>
-    <string name="files_share_destination_confirm">保存到此处</string>
-    <string name="files_share_destination_title">将分享的文件保存到</string>
-    <string name="files_share_needs_local">请先下载这些文件再分享</string>
-    <string name="files_show_in_file_manager">在文件管理器中显示</string>
+    <string name="files_folders_exist_title">這些資料夾已存在</string>
+    <string name="files_folder_exists_message">合併會把新檔案加入現有資料夾。保留兩者會另外上傳一個名為“%1$s”的資料夾。</string>
+    <string name="files_folders_exist_message">合併會把新檔案加入現有資料夾。保留兩者會另外上傳名稱帶編號的資料夾。</string>
+    <string name="files_folder_merge">合併</string>
+    <string name="files_folder_keep_both">保留兩者</string>
+    <string name="files_files_exist_title">這些檔案已存在</string>
+    <string name="files_file_exists_message">替換會把現有檔案移到回收站。保留兩者會上傳名稱帶編號的新檔案。</string>
+    <string name="files_files_exist_message">替換會把現有檔案移到回收站。保留兩者會上傳名稱帶編號的新檔案。</string>
+    <string name="files_file_replace">替換</string>
+    <string name="files_file_keep_both">保留兩者</string>
+    <string name="files_import_preparing">正在準備上傳檔案…</string>
+    <string name="files_import_restored">已從回收站恢復 %1$d 個</string>
+    <string name="files_import_uploading">正在上傳 %1$d 個</string>
+    <string name="files_import_uploading_copied">正在上傳 %1$d 個，已複製 %2$d 個 Telegram 中已有的檔案</string>
+    <string name="files_import_uploading_duplicates">正在上傳 %1$d 個，%2$d 個已存在於你的雲端硬碟</string>
+    <string name="files_import_uploading_failed">正在上傳 %1$d 個，%2$d 個失敗</string>
+    <string name="files_import_uploading_restored">正在上傳 %1$d 個，已恢復 %2$d 個</string>
+    <string name="files_move">移動</string>
+    <string name="files_move_here">移動到此</string>
+    <string name="files_move_to">移動到</string>
+    <string name="files_new_folder">新建資料夾</string>
+    <string name="files_nothing_here_yet">這裡還沒有內容</string>
+    <string name="files_only_files_verified_telegram">只有已確認備份到 Telegram 的檔案才會從本裝置移除。</string>
+    <string name="files_rename_file">重新命名檔案</string>
+    <string name="files_rename_folder">重新命名資料夾</string>
+    <string name="files_root_name">檔案</string>
+    <string name="files_search">搜尋</string>
+    <string name="files_share_destination_confirm">儲存到此處</string>
+    <string name="files_share_destination_title">將分享的檔案儲存到</string>
+    <string name="files_share_needs_local">請先下載這些檔案再分享</string>
+    <string name="files_show_in_file_manager">在檔案管理器中顯示</string>
     <string name="files_sort">排序</string>
     <string name="files_sort_ascending">升序</string>
-    <string name="files_sort_backup_status">备份状态</string>
-    <string name="files_sort_date_added">添加日期</string>
+    <string name="files_sort_backup_status">備份狀態</string>
+    <string name="files_sort_date_added">新增日期</string>
     <string name="files_sort_date_modified">修改日期</string>
-    <string name="files_sort_date_taken">拍摄日期</string>
+    <string name="files_sort_date_taken">拍攝日期</string>
     <string name="files_sort_descending">降序</string>
-    <string name="files_sort_name">名称</string>
+    <string name="files_sort_name">名稱</string>
     <string name="files_sort_size">大小</string>
-    <string name="files_sort_type">类型</string>
-    <string name="files_unhide">取消隐藏</string>
-    <string name="files_copied_all">已复制 %1$d 个</string>
-    <string name="files_copied_partial">已复制 %1$d 个，共 %2$d 个</string>
-    <string name="files_cut_count">已剪切 %1$d 项，打开文件夹后按 Ctrl+V 即可移动到该处</string>
-    <string name="files_moving_to_trash">正在将 %1$d 项移入回收站…</string>
-    <string name="files_queued_for_download">%1$d 个已排队下载</string>
-    <string name="files_queued_for_upload">%1$d 个已排队上传</string>
-    <string name="files_queued_partial">%1$d 个已排队，%2$d 个失败</string>
-    <string name="files_removed_local_copies">已移除 %1$d 个本地副本</string>
-    <string name="files_kept_offline_copies">已保留 %1$d 个离线可用的文件</string>
-    <string name="files_sync_result">%1$d 个新增，%2$d 个更新</string>
-    <string name="upload_damaged_title">上传已损坏</string>
-    <string name="upload_damaged_message_one">“%1$s”未正确上传，已删除损坏的副本。此设备上的文件已保留。请在“传输”中重试。</string>
-    <string name="upload_damaged_message_many">这些文件未正确上传，已删除损坏的副本。此设备上的文件已保留。请在“传输”中重试。</string>
+    <string name="files_sort_type">型別</string>
+    <string name="files_unhide">取消隱藏</string>
+    <string name="files_copied_all">已複製 %1$d 個</string>
+    <string name="files_copied_partial">已複製 %1$d 個，共 %2$d 個</string>
+    <string name="files_cut_count">已剪下 %1$d 項，開啟資料夾後按 Ctrl+V 即可移動到該處</string>
+    <string name="files_moving_to_trash">正在將 %1$d 項移入回收站…</string>
+    <string name="files_queued_for_download">%1$d 個已排隊下載</string>
+    <string name="files_queued_for_upload">%1$d 個已排隊上傳</string>
+    <string name="files_queued_partial">%1$d 個已排隊，%2$d 個失敗</string>
+    <string name="files_removed_local_copies">已移除 %1$d 個本地副本</string>
+    <string name="files_kept_offline_copies">已保留 %1$d 個離線可用的檔案</string>
+    <string name="files_sync_result">%1$d 個新增，%2$d 個更新</string>
+    <string name="upload_damaged_title">上傳已損壞</string>
+    <string name="upload_damaged_message_one">“%1$s”未正確上傳，已刪除損壞的副本。此裝置上的檔案已保留。請在“傳輸”中重試。</string>
+    <string name="upload_damaged_message_many">這些檔案未正確上傳，已刪除損壞的副本。此裝置上的檔案已保留。請在“傳輸”中重試。</string>
 
     <!-- File and folder info -->
-    <string name="info_added">添加时间</string>
-    <string name="info_backup">备份</string>
-    <string name="info_backup_done">已备份到 Telegram</string>
-    <string name="info_backup_failed">失败</string>
-    <string name="info_backup_none">未备份</string>
-    <string name="info_backup_queued">已排队</string>
-    <string name="info_backup_uploading">正在上传</string>
-    <string name="info_contents">内容</string>
-    <string name="info_created">创建时间</string>
-    <string name="info_details">信息</string>
-    <string name="info_duration">时长</string>
+    <string name="info_added">新增時間</string>
+    <string name="info_backup">備份</string>
+    <string name="info_backup_done">已備份到 Telegram</string>
+    <string name="info_backup_failed">失敗</string>
+    <string name="info_backup_none">未備份</string>
+    <string name="info_backup_queued">已排隊</string>
+    <string name="info_backup_uploading">正在上傳</string>
+    <string name="info_contents">內容</string>
+    <string name="info_created">建立時間</string>
+    <string name="info_details">資訊</string>
+    <string name="info_duration">時長</string>
     <string name="info_encrypted">已加密</string>
-    <string name="info_extension">扩展名</string>
+    <string name="info_extension">副檔名</string>
     <string name="info_favorite">收藏</string>
     <string name="info_local_copy">本地副本</string>
-    <string name="info_modified">修改时间</string>
+    <string name="info_modified">修改時間</string>
     <string name="info_no">否</string>
-    <string name="info_path">路径</string>
-    <string name="info_resolution">分辨率</string>
+    <string name="info_path">路徑</string>
+    <string name="info_resolution">解析度</string>
     <string name="info_sha256">SHA-256</string>
     <string name="info_size">大小</string>
-    <string name="info_type">类型</string>
+    <string name="info_type">型別</string>
     <string name="info_yes">是</string>
 
     <!-- Notes -->
-    <string name="note_body_hint">文本、链接或两者兼有</string>
+    <string name="note_body_hint">文字、連結或兩者兼有</string>
     <string name="note_bold">加粗</string>
-    <string name="note_bullet">项目符号列表</string>
-    <string name="note_code">代码</string>
-    <string name="note_edit">编辑笔记</string>
-    <string name="note_edit_action">编辑文本</string>
-    <string name="note_heading">标题</string>
-    <string name="note_italic">斜体</string>
-    <string name="note_link">链接</string>
-    <string name="note_link_text">文本</string>
+    <string name="note_bullet">專案符號列表</string>
+    <string name="note_code">程式碼</string>
+    <string name="note_edit">編輯筆記</string>
+    <string name="note_edit_action">編輯文字</string>
+    <string name="note_heading">標題</string>
+    <string name="note_italic">斜體</string>
+    <string name="note_link">連結</string>
+    <string name="note_link_text">文字</string>
     <string name="note_link_url">https://</string>
-    <string name="note_new">新建笔记</string>
-    <string name="note_not_editable">只有文本文件可以在此编辑</string>
+    <string name="note_new">新建筆記</string>
+    <string name="note_not_editable">只有文字檔案可以在此編輯</string>
     <string name="note_quote">引用</string>
-    <string name="note_save">保存</string>
-    <string name="note_saved">笔记已保存</string>
-    <string name="note_strikethrough">删除线</string>
-    <string name="note_title_hint">标题（可选）</string>
+    <string name="note_save">儲存</string>
+    <string name="note_saved">筆記已儲存</string>
+    <string name="note_strikethrough">刪除線</string>
+    <string name="note_title_hint">標題（可選）</string>
 
     <!-- Gallery -->
-    <string name="album_not_in_folder">不在文件夹中</string>
-    <string name="gallery_albums_appear_organise_media">当你把媒体文件整理到文件夹中时，相册就会出现。</string>
-    <string name="gallery_no_albums">没有相册</string>
-    <string name="gallery_no_media">没有媒体文件</string>
-    <string name="gallery_photos_videos_appear_here">导入或备份后，照片和视频会显示在这里。</string>
-    <string name="gallery_tab_albums">相册</string>
+    <string name="album_not_in_folder">不在資料夾中</string>
+    <string name="gallery_albums_appear_organise_media">當你把媒體檔案整理到資料夾中時，圖庫就會出現。</string>
+    <string name="gallery_no_albums">沒有圖庫</string>
+    <string name="gallery_no_media">沒有媒體檔案</string>
+    <string name="gallery_photos_videos_appear_here">匯入或備份後，照片和影片會顯示在這裡。</string>
+    <string name="gallery_tab_albums">相簿</string>
     <string name="gallery_tab_all">全部</string>
     <string name="gallery_tab_photos">照片</string>
-    <string name="gallery_tab_videos">视频</string>
-    <string name="gallery_title">图库</string>
+    <string name="gallery_tab_videos">影片</string>
+    <string name="gallery_title">圖庫</string>
+    <string name="gallery_tab_local">本地</string>
+    <string name="local_videos_empty">找不到本地影片。Download/TeleDrive-staging 與 Download/TeleDrive 裡的影片會顯示在這裡。</string>
+    <string name="local_videos_permission">需要儲存權限才能掃描本地影片。</string>
+    <string name="local_videos_grant">授予權限</string>
+    <string name="local_videos_unsupported">本地影片僅在 Android 上可用。</string>
+    <string name="local_videos_failed">無法掃描本地影片：%1$s</string>
 
     <!-- Preview -->
-    <string name="preview_add_favorites">添加到收藏</string>
-    <string name="preview_added_favorites">已添加到收藏</string>
-    <string name="preview_archive">归档</string>
-    <string name="preview_archive_failed">无法打开压缩包</string>
-    <string name="preview_archive_format_title">%1$s 压缩包</string>
-    <string name="preview_archive_packed_summary">%1$s，由 %2$s 压缩而来</string>
-    <string name="preview_archive_packed_summary_saved">%1$s，由 %2$s 压缩而来，减小 %3$d%</string>
-    <string name="preview_archived">已归档</string>
-    <string name="preview_back_10_seconds">后退 10 秒</string>
-    <string name="preview_chevron">箭头</string>
-    <string name="preview_confirm_trash_file_message">“%1$s”将被移入回收站，你可以稍后恢复。</string>
-    <string name="preview_download_view">下载后查看</string>
-    <string name="preview_extraction_supported_yet_download">暂不支持解压，请下载压缩包后再打开。</string>
-    <string name="preview_fetch_failed">无法获取文件</string>
-    <string name="preview_file_info">文件信息</string>
-    <string name="preview_forward_10_seconds">前进 10 秒</string>
-    <string name="preview_hidden">已隐藏</string>
-    <string name="preview_image_undecodable">此处无法显示该图片格式，请下载后用其他应用打开。</string>
+    <string name="preview_add_favorites">新增到收藏</string>
+    <string name="preview_added_favorites">已新增到收藏</string>
+    <string name="preview_archive">歸檔</string>
+    <string name="preview_archive_failed">無法開啟壓縮包</string>
+    <string name="preview_archive_format_title">%1$s 壓縮包</string>
+    <string name="preview_archive_packed_summary">%1$s，由 %2$s 壓縮而來</string>
+    <string name="preview_archive_packed_summary_saved">%1$s，由 %2$s 壓縮而來，減小 %3$d%</string>
+    <string name="preview_archived">已歸檔</string>
+    <string name="preview_back_10_seconds">後退 10 秒</string>
+    <string name="preview_chevron">箭頭</string>
+    <string name="preview_confirm_trash_file_message">“%1$s”將被移入回收站，你可以稍後恢復。</string>
+    <string name="preview_download_view">下載後檢視</string>
+    <string name="preview_extraction_supported_yet_download">暫不支援解壓，請下載壓縮包後再開啟。</string>
+    <string name="preview_fetch_failed">無法獲取檔案</string>
+    <string name="preview_file_info">檔案資訊</string>
+    <string name="preview_forward_10_seconds">前進 10 秒</string>
+    <string name="preview_hidden">已隱藏</string>
+    <string name="preview_image_undecodable">此處無法顯示該圖片格式，請下載後用其他應用開啟。</string>
     <string name="preview_local_copy_removed">本地副本已移除</string>
     <string name="preview_move_to_trash">移入回收站？</string>
-    <string name="preview_next">下一个文件</string>
-    <string name="preview_no_copy_available">没有可用的本地或远程副本</string>
-    <string name="preview_no_preview">无预览</string>
-    <string name="preview_no_preview_for_type">此文件类型无预览</string>
-    <string name="preview_nothing_to_remove">没有可移除的内容</string>
-    <string name="preview_only_zip">仅支持浏览 ZIP 压缩包。</string>
-    <string name="preview_open_link">打开链接</string>
-    <string name="preview_page_number">第 %1$d 页</string>
-    <string name="preview_pdf_open_failed">无法打开 PDF</string>
+    <string name="preview_next">下一個檔案</string>
+    <string name="preview_no_copy_available">沒有可用的本地或遠端副本</string>
+    <string name="preview_no_preview">無預覽</string>
+    <string name="preview_no_preview_for_type">此檔案型別無預覽</string>
+    <string name="preview_nothing_to_remove">沒有可移除的內容</string>
+    <string name="preview_only_zip">僅支援瀏覽 ZIP 壓縮包。</string>
+    <string name="preview_open_link">開啟連結</string>
+    <string name="preview_page_number">第 %1$d 頁</string>
+    <string name="preview_pdf_open_failed">無法開啟 PDF</string>
     <string name="preview_playback_speed">播放速度</string>
-    <string name="preview_preparing">正在准备 %1$s</string>
-    <string name="preview_previous">上一个文件</string>
+    <string name="preview_preparing">正在準備 %1$s</string>
+    <string name="preview_previous">上一個檔案</string>
     <string name="preview_progress_bytes">%1$s / %2$s</string>
-    <string name="preview_read_failed">无法读取文件</string>
-    <string name="preview_document_failed">无法读取此文档</string>
-    <string name="preview_document_empty">此文档没有可显示的内容</string>
-    <string name="preview_document_truncated">仅显示此文档的开头部分</string>
-    <string name="preview_slide">幻灯片 %1$d</string>
-    <string name="preview_remove_favorites">从收藏中移除</string>
-    <string name="preview_removed_favorites">已从收藏中移除</string>
-    <string name="preview_requires_download">此文件大小为 %1$s，且尚未下载到本设备。</string>
+    <string name="preview_read_failed">無法讀取檔案</string>
+    <string name="preview_document_failed">無法讀取此文件</string>
+    <string name="preview_document_empty">此文件沒有可顯示的內容</string>
+    <string name="preview_document_truncated">僅顯示此文件的開頭部分</string>
+    <string name="preview_slide">幻燈片 %1$d</string>
+    <string name="preview_remove_favorites">從收藏中移除</string>
+    <string name="preview_removed_favorites">已從收藏中移除</string>
+    <string name="preview_requires_download">此檔案大小為 %1$s，且尚未下載到本裝置。</string>
     <string name="preview_share_chooser_title">分享</string>
     <string name="preview_share_copy">分享副本</string>
-    <string name="preview_truncated_download_view">\n预览已截断，下载后查看完整文件。</string>
-    <string name="preview_unarchive">取消归档</string>
-    <string name="preview_unarchived">已取消归档</string>
-    <string name="preview_unhidden">已取消隐藏</string>
-    <string name="preview_play_in_another_app">在其他应用中播放</string>
-    <string name="preview_no_player_app">此设备上没有可播放此文件的应用</string>
-    <string name="preview_stream_failed">无法开始串流</string>
+    <string name="preview_truncated_download_view">\n預覽已截斷，下載後檢視完整檔案。</string>
+    <string name="preview_unarchive">取消歸檔</string>
+    <string name="preview_unarchived">已取消歸檔</string>
+    <string name="preview_unhidden">已取消隱藏</string>
+    <string name="preview_play_in_another_app">在其他應用中播放</string>
+    <string name="preview_no_player_app">此裝置上沒有可播放此檔案的應用</string>
+    <string name="preview_stream_failed">無法開始串流</string>
 
     <!-- Player -->
-    <string name="player_audio_track">音轨</string>
+    <string name="player_audio_track">音軌</string>
     <string name="player_subtitles">字幕</string>
-    <string name="player_subtitles_off">关闭</string>
-    <string name="player_track">轨道</string>
-    <string name="player_lock_controls">锁定控制栏</string>
-    <string name="player_unlock_controls">解锁控制栏</string>
+    <string name="player_subtitles_off">關閉</string>
+    <string name="player_track">軌道</string>
+    <string name="player_lock_controls">鎖定控制欄</string>
+    <string name="player_unlock_controls">解鎖控制欄</string>
     <string name="player_brightness">亮度</string>
-    <string name="player_toggle_controls">显示或隐藏控件</string>
+    <string name="player_toggle_controls">顯示或隱藏控制元件</string>
     <string name="player_volume">音量</string>
-    <string name="player_track_unsupported">此设备不支持</string>
-    <string name="player_codec_unsupported">此设备无法解码该视频，请下载后用其他应用播放。</string>
+    <string name="player_track_unsupported">此裝置不支援</string>
+    <string name="player_codec_unsupported">此裝置無法解碼該影片，請下載後用其他應用播放。</string>
     <string name="player_exit_full_screen">退出全屏</string>
-    <string name="player_fewer_controls">收起控制栏</string>
+    <string name="player_fewer_controls">收起控制欄</string>
     <string name="player_full_screen">全屏</string>
-    <string name="player_hide_subtitles">隐藏字幕</string>
-    <string name="player_more_controls">展开控制栏</string>
-    <string name="player_mute">静音</string>
-    <string name="player_picture_in_picture">画中画</string>
-    <string name="player_pause">暂停</string>
+    <string name="player_hide_subtitles">隱藏字幕</string>
+    <string name="player_more_controls">展開控制欄</string>
+    <string name="player_mute">靜音</string>
+    <string name="player_picture_in_picture">畫中畫</string>
+    <string name="player_pause">暫停</string>
     <string name="player_play">播放</string>
-    <string name="player_playback_failed">播放失败</string>
-    <string name="player_repeat_off">不循环</string>
-    <string name="player_repeat_one">单曲循环</string>
+    <string name="player_playback_failed">播放失敗</string>
+    <string name="player_repeat_off">不迴圈</string>
+    <string name="player_repeat_one">單曲迴圈</string>
     <string name="player_replay">重新播放</string>
-    <string name="player_scaling">画面缩放</string>
-    <string name="player_skip_back">后退 10 秒</string>
-    <string name="player_skip_forward">前进 10 秒</string>
-    <string name="player_show_subtitles">显示字幕</string>
-    <string name="player_unmute">取消静音</string>
+    <string name="player_scaling">畫面縮放</string>
+    <string name="player_skip_back">後退 10 秒</string>
+    <string name="player_skip_forward">前進 10 秒</string>
+    <string name="player_show_subtitles">顯示字幕</string>
+    <string name="player_unmute">取消靜音</string>
 
     <!-- Collections -->
-    <string name="collection_archived_empty">已归档的文件不会干扰浏览，同时保留其备份。</string>
-    <string name="collection_archived_subtitle">在主浏览器中隐藏</string>
-    <string name="collection_archived_title">已归档</string>
-    <string name="collection_empty_title">%1$s 中没有内容</string>
-    <string name="collection_favorites_empty">为文件加星标即可保留在这里。</string>
-    <string name="collection_favorites_subtitle">你加星标的文件</string>
+    <string name="collection_archived_empty">已歸檔的檔案不會干擾瀏覽，同時保留其備份。</string>
+    <string name="collection_archived_subtitle">在主瀏覽器中隱藏</string>
+    <string name="collection_archived_title">已歸檔</string>
+    <string name="collection_empty_title">%1$s 中沒有內容</string>
+    <string name="collection_favorites_empty">為檔案加星標即可保留在這裡。</string>
+    <string name="collection_favorites_subtitle">你加星標的檔案</string>
     <string name="collection_favorites_title">收藏</string>
-    <string name="collection_hidden_empty">隐藏的文件不会出现在文件浏览和图库中。</string>
-    <string name="collection_hidden_subtitle">只在此处可见</string>
-    <string name="collection_hidden_title">已隐藏</string>
-    <string name="collection_offline_title">离线文件</string>
-    <string name="collection_offline_subtitle">无需联网即可打开</string>
-    <string name="collection_offline_empty">将文件或文件夹设为离线可用后，无需联网即可打开。</string>
-    <string name="collection_offline_on_device">本设备上 %1$s</string>
-    <string name="collection_offline_downloading">正在下载</string>
-    <string name="collection_offline_not_downloaded">尚未下载</string>
-    <string name="collection_offline_download_missing">下载缺失的文件</string>
-    <string name="collection_remove_from">从 %1$s 中移除</string>
+    <string name="collection_hidden_empty">隱藏的檔案不會出現在檔案瀏覽和圖庫中。</string>
+    <string name="collection_hidden_subtitle">只在此處可見</string>
+    <string name="collection_hidden_title">已隱藏</string>
+    <string name="collection_offline_title">離線檔案</string>
+    <string name="collection_offline_subtitle">無需聯網即可開啟</string>
+    <string name="collection_offline_empty">將檔案或資料夾設為離線可用後，無需聯網即可開啟。</string>
+    <string name="collection_offline_on_device">本裝置上 %1$s</string>
+    <string name="collection_offline_downloading">正在下載</string>
+    <string name="collection_offline_not_downloaded">尚未下載</string>
+    <string name="collection_offline_download_missing">下載缺失的檔案</string>
+    <string name="collection_remove_from">從 %1$s 中移除</string>
 
     <!-- Trash -->
     <string name="trash">回收站</string>
-    <string name="trash_auto_clear_after_days">项目将在 %1$d 天后永久删除。</string>
-    <string name="trash_delete_permanently">永久删除？</string>
-    <string name="trash_delete_selected_message">%1$d 项（包括所选文件夹内的全部内容）将从本设备和 Telegram 中永久删除。</string>
+    <string name="trash_auto_clear_after_days">專案將在 %1$d 天后永久刪除。</string>
+    <string name="trash_delete_permanently">永久刪除？</string>
+    <string name="trash_delete_selected_message">%1$d 項（包括所選資料夾內的全部內容）將從本裝置和 Telegram 中永久刪除。</string>
     <string name="trash_empty">回收站是空的</string>
     <string name="trash_empty_trash_action">清空回收站</string>
     <string name="trash_empty_trash_title">清空回收站？</string>
-    <string name="trash_items_permanently_deleted_device">所有项目都将从本设备和 Telegram 中永久删除，此操作无法撤销。</string>
-    <string name="trash_kept_until_removed">已删除的项目会一直保留在这里，直到你将其移除。</string>
-    <string name="trash_restores_with_folder">随文件夹一起恢复</string>
-    <string name="trash_trashed_at">于 %1$s 移入回收站</string>
-    <string name="trash_delete_partial">有 %1$d / %2$d 项无法删除</string>
-    <string name="trash_deleted_permanently">已永久删除 %1$d 项</string>
+    <string name="trash_items_permanently_deleted_device">所有專案都將從本裝置和 Telegram 中永久刪除，此操作無法撤銷。</string>
+    <string name="trash_kept_until_removed">已刪除的專案會一直保留在這裡，直到你將其移除。</string>
+    <string name="trash_restores_with_folder">隨資料夾一起恢復</string>
+    <string name="trash_trashed_at">於 %1$s 移入回收站</string>
+    <string name="trash_delete_partial">有 %1$d / %2$d 項無法刪除</string>
+    <string name="trash_deleted_permanently">已永久刪除 %1$d 項</string>
     <string name="trash_emptying">正在清空回收站…</string>
-    <string name="trash_restored">已恢复 %1$d 项</string>
-    <string name="trash_restored_partial">已恢复 %1$d 项，%2$d 项失败</string>
-    <plurals name="trash_deleting_items"><item quantity="other">正在删除 %1$d 项…</item></plurals>
-    <plurals name="trash_restoring_items"><item quantity="other">正在恢复 %1$d 项…</item></plurals>
+    <string name="trash_restored">已恢復 %1$d 項</string>
+    <string name="trash_restored_partial">已恢復 %1$d 項，%2$d 項失敗</string>
+    <plurals name="trash_deleting_items"><item quantity="other">正在刪除 %1$d 項…</item></plurals>
+    <plurals name="trash_restoring_items"><item quantity="other">正在恢復 %1$d 項…</item></plurals>
 
     <!-- Transfers -->
-    <string name="transfer_stage_joining">正在合并分片</string>
+    <string name="transfer_stage_joining">正在合併分片</string>
     <string name="transfer_stage_sealing">正在加密分片</string>
-    <string name="transfer_stage_verifying">正在校验文件</string>
-    <string name="transfer_type_backup">备份</string>
-    <string name="transfer_type_download">下载</string>
-    <string name="transfer_type_restore">恢复</string>
-    <string name="transfer_type_upload">上传</string>
-    <string name="transfers">传输</string>
+    <string name="transfer_stage_verifying">正在校驗檔案</string>
+    <string name="transfer_type_backup">備份</string>
+    <string name="transfer_type_download">下載</string>
+    <string name="transfer_type_restore">恢復</string>
+    <string name="transfer_type_upload">上傳</string>
+    <string name="transfers">傳輸</string>
     <string name="transfers_cancel">全部取消</string>
-    <string name="transfers_cancel_transfers">取消所有传输？</string>
+    <string name="transfers_cancel_transfers">取消所有傳輸？</string>
     <string name="transfers_clear_finished">清除已完成</string>
-    <string name="transfers_clear_finished_transfers">清除已完成的传输？</string>
-    <string name="transfers_completed_canceled_entries_removed">已完成和已取消的记录会从列表中移除，你的文件不受影响。</string>
-    <string name="transfers_failed">失败</string>
-    <string name="transfers_failed_downloads">失败的下载</string>
-    <string name="transfers_failed_transfers">失败的传输</string>
-    <string name="transfers_failed_uploads">失败的上传</string>
-    <string name="transfers_no_transfers">没有传输任务</string>
-    <string name="transfers_pause">全部暂停</string>
-    <string name="transfers_queued_running_paused_failed">排队中、进行中、已暂停和失败的传输都将被取消，已上传的文件仍留在 Telegram。</string>
-    <string name="transfers_resume">全部继续</string>
-    <string name="transfers_section_active">进行中</string>
+    <string name="transfers_clear_finished_transfers">清除已完成的傳輸？</string>
+    <string name="transfers_completed_canceled_entries_removed">已完成和已取消的記錄會從列表中移除，你的檔案不受影響。</string>
+    <string name="transfers_failed">失敗</string>
+    <string name="transfers_failed_downloads">失敗的下載</string>
+    <string name="transfers_failed_transfers">失敗的傳輸</string>
+    <string name="transfers_failed_uploads">失敗的上傳</string>
+    <string name="transfers_no_transfers">沒有傳輸任務</string>
+    <string name="transfers_pause">全部暫停</string>
+    <string name="transfers_queued_running_paused_failed">排隊中、進行中、已暫停和失敗的傳輸都將被取消，已上傳的檔案仍留在 Telegram。</string>
+    <string name="transfers_resume">全部繼續</string>
+    <string name="transfers_section_active">進行中</string>
     <string name="transfers_section_finished">已完成</string>
-    <string name="transfers_section_paused">已暂停</string>
-    <string name="transfers_uploads_downloads_appear_here">上传和下载会显示在这里。</string>
+    <string name="transfers_section_paused">已暫停</string>
+    <string name="transfers_uploads_downloads_appear_here">上傳和下載會顯示在這裡。</string>
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">创建一个频道，TeleDrive 就会把你的文件存放在那个私密频道中。</string>
-    <string name="channels_creates_private_channel_account">在你的账号上创建一个私密频道，名称用于区分不同的云端硬盘。</string>
-    <string name="channels_creating_drive">正在创建云端硬盘</string>
-    <string name="channels_delete_confirm_hint">输入 %1$s 以确认</string>
-    <string name="channels_delete_message">该频道及其中全部 %1$d 个文件（%2$s）将从 Telegram 中永久删除，此操作无法撤销。</string>
-    <string name="channels_delete_telegram">从 Telegram 删除</string>
-    <string name="channels_delete_title">删除 %1$s？</string>
-    <string name="channels_deleting">正在删除频道</string>
-    <string name="channels_drive_actions">云端硬盘操作</string>
-    <string name="channels_drive_name">云端硬盘名称</string>
-    <string name="channels_look_drives">查找云端硬盘</string>
-    <string name="channels_looking_for_drives">正在查找云端硬盘</string>
-    <string name="channels_new_drive">新建云端硬盘</string>
-    <string name="channels_no_drives_yet">还没有云端硬盘</string>
-    <string name="channels_open_drive">打开云端硬盘</string>
-    <string name="channels_opening_drive">正在打开云端硬盘</string>
-    <string name="channels_removed_missing">已移除 %1$d 个频道不存在的云端硬盘</string>
-    <string name="channels_rename_drive">重命名云端硬盘</string>
-    <string name="channels_renames_channel_telegram_well">同时会在 Telegram 中重命名该频道。</string>
-    <string name="channels_renaming">正在重命名</string>
-    <string name="channels_change_picture">更换图片</string>
-    <string name="channels_choose_from_device">从设备中选择</string>
-    <string name="channels_remove_picture">移除图片</string>
-    <string name="channels_updating_picture">正在更新图片…</string>
+    <string name="channels_create_one_teledrive_store">建立一個頻道，TeleDrive 就會把你的檔案存放在那個私密頻道中。</string>
+    <string name="channels_creates_private_channel_account">在你的賬號上建立一個私密頻道，名稱用於區分不同的雲端硬碟。</string>
+    <string name="channels_creating_drive">正在建立雲端硬碟</string>
+    <string name="channels_delete_confirm_hint">輸入 %1$s 以確認</string>
+    <string name="channels_delete_message">該頻道及其中全部 %1$d 個檔案（%2$s）將從 Telegram 中永久刪除，此操作無法撤銷。</string>
+    <string name="channels_delete_telegram">從 Telegram 刪除</string>
+    <string name="channels_delete_title">刪除 %1$s？</string>
+    <string name="channels_deleting">正在刪除頻道</string>
+    <string name="channels_drive_actions">雲端硬碟操作</string>
+    <string name="channels_drive_name">雲端硬碟名稱</string>
+    <string name="channels_look_drives">查詢雲端硬碟</string>
+    <string name="channels_looking_for_drives">正在查詢雲端硬碟</string>
+    <string name="channels_new_drive">新建雲端硬碟</string>
+    <string name="channels_no_drives_yet">還沒有云端硬碟</string>
+    <string name="channels_open_drive">開啟雲端硬碟</string>
+    <string name="channels_opening_drive">正在開啟雲端硬碟</string>
+    <string name="channels_removed_missing">已移除 %1$d 個頻道不存在的雲端硬碟</string>
+    <string name="channels_rename_drive">重新命名雲端硬碟</string>
+    <string name="channels_renames_channel_telegram_well">同時會在 Telegram 中重新命名該頻道。</string>
+    <string name="channels_renaming">正在重新命名</string>
+    <string name="channels_change_picture">更換圖片</string>
+    <string name="channels_choose_from_device">從裝置中選擇</string>
+    <string name="channels_remove_picture">移除圖片</string>
+    <string name="channels_updating_picture">正在更新圖片…</string>
 
     <!-- Settings home -->
-    <string name="settings">设置</string>
-    <string name="settings_section_about_subtitle">版本、链接与更新</string>
-    <string name="settings_section_about_title">关于</string>
-    <string name="settings_section_account_subtitle">Telegram 会话、同步、退出登录</string>
-    <string name="settings_section_account_title">账号</string>
-    <string name="settings_section_advanced_subtitle">传输、重试、代理、日志</string>
-    <string name="settings_section_advanced_title">高级</string>
-    <string name="settings_section_appearance_subtitle">主题、网格、布局</string>
-    <string name="settings_section_appearance_title">外观</string>
-    <string name="settings_section_backup_subtitle">文件夹、计划、网络</string>
-    <string name="settings_section_backup_title">备份</string>
-    <string name="settings_section_notifications_subtitle">进度与失败提醒</string>
+    <string name="settings">設定</string>
+    <string name="settings_section_about_subtitle">版本、連結與更新</string>
+    <string name="settings_section_about_title">關於</string>
+    <string name="settings_section_account_subtitle">Telegram 會話、同步、退出登入</string>
+    <string name="settings_section_account_title">賬號</string>
+    <string name="settings_section_advanced_subtitle">傳輸、重試、代理、日誌</string>
+    <string name="settings_section_advanced_title">高階</string>
+    <string name="settings_section_appearance_subtitle">主題、網格、佈局</string>
+    <string name="settings_section_appearance_title">外觀</string>
+    <string name="settings_section_backup_subtitle">資料夾、計劃、網路</string>
+    <string name="settings_section_backup_title">備份</string>
+    <string name="settings_section_notifications_subtitle">進度與失敗提醒</string>
     <string name="settings_section_notifications_title">通知</string>
-    <string name="settings_section_permissions_subtitle">媒体访问、通知</string>
-    <string name="settings_section_permissions_title">权限</string>
-    <string name="settings_section_playback_subtitle">串流、后台播放</string>
+    <string name="settings_section_permissions_subtitle">媒體訪問、通知</string>
+    <string name="settings_section_permissions_title">權限</string>
+    <string name="settings_section_playback_subtitle">串流、後臺播放</string>
     <string name="settings_section_playback_title">播放</string>
-    <string name="settings_section_security_subtitle">应用锁、加密</string>
+    <string name="settings_section_remote_subtitle">單擊、雙擊、長按自定義動作</string>
+    <string name="settings_section_mimi_subtitle">供應商、API Key、模型與字幕樣式</string>
+    <string name="settings_section_mimi_title">MIMI 即時翻譯</string>
+    <string name="settings_section_remote_title">藍芽遙控器</string>
+    <string name="settings_section_security_subtitle">應用鎖、加密</string>
     <string name="settings_section_security_title">安全</string>
-    <string name="settings_section_storage_subtitle">缓存、回收站自动清理</string>
-    <string name="settings_section_storage_title">存储</string>
+    <string name="settings_section_storage_subtitle">快取、回收站自動清理</string>
+    <string name="settings_section_storage_title">儲存</string>
 
     <!-- Settings: account -->
-    <string name="settings_files_stay_telegram_channel">你的文件仍留在 Telegram 频道中。此设备会清除索引、缩略图和缓存，并在你重新登录时重建。</string>
-    <string name="settings_log">退出登录</string>
-    <string name="settings_log_telegram">退出 Telegram 登录？</string>
-    <string name="settings_reading_channel">正在读取你的存储频道</string>
-    <string name="settings_rebuild_index_telegram">从 Telegram 重建索引</string>
-    <string name="settings_removes_session_stored_api">移除会话和已保存的 API 凭据</string>
-    <string name="settings_restores_file_list">从你的存储频道恢复文件列表</string>
-    <string name="settings_shown_channels_private_owned">显示的频道都是私密频道，由你创建，且名为 TeleDrive。</string>
-    <string name="settings_state_connected">已连接</string>
-    <string name="settings_state_connecting">正在连接</string>
+    <string name="settings_files_stay_telegram_channel">你的檔案仍留在 Telegram 頻道中。此裝置會清除索引、縮圖和快取，並在你重新登入時重建。</string>
+    <string name="settings_log">退出登入</string>
+    <string name="settings_log_telegram">退出 Telegram 登入？</string>
+    <string name="settings_reading_channel">正在讀取你的儲存頻道</string>
+    <string name="settings_rebuild_index_telegram">從 Telegram 重建索引</string>
+    <string name="settings_removes_session_stored_api">移除會話和已儲存的 API 憑據</string>
+    <string name="settings_restores_file_list">從你的儲存頻道恢復檔案列表</string>
+    <string name="settings_shown_channels_private_owned">顯示的頻道都是私密頻道，由你建立，且名為 TeleDrive。</string>
+    <string name="settings_state_connected">已連線</string>
+    <string name="settings_state_connecting">正在連線</string>
     <string name="settings_state_syncing">正在同步</string>
-    <string name="settings_state_waiting_network">等待网络</string>
-    <string name="settings_switch_drives_create_another">切换云端硬盘、创建新的或删除</string>
-    <string name="settings_telegram_account">Telegram 账号</string>
+    <string name="settings_state_waiting_network">等待網路</string>
+    <string name="settings_switch_drives_create_another">切換雲端硬碟、建立新的或刪除</string>
+    <string name="settings_telegram_account">Telegram 賬號</string>
 
     <!-- Settings: backup -->
-    <string name="settings_add">添加</string>
-    <string name="settings_add_another_folder">添加其他文件夹</string>
-    <string name="settings_automatic_backup">自动备份</string>
-    <string name="settings_back_new_media_instantly">立即备份新的媒体文件</string>
-    <string name="settings_back_new_files_instantly">立即备份新文件</string>
-    <string name="settings_backup_folders_title">备份文件夹</string>
-    <string name="settings_group_style">风格</string>
-    <string name="settings_group_layout">布局</string>
-    <string name="settings_group_content">内容</string>
-    <string name="settings_group_files">文件</string>
-    <string name="settings_group_space">空间</string>
-    <string name="settings_group_privacy">隐私</string>
+    <string name="settings_add">新增</string>
+    <string name="settings_add_another_folder">新增其他資料夾</string>
+    <string name="settings_automatic_backup">自動備份</string>
+    <string name="settings_back_new_media_instantly">立即備份新的媒體檔案</string>
+    <string name="settings_back_new_files_instantly">立即備份新檔案</string>
+    <string name="settings_backup_folders_title">備份資料夾</string>
+    <string name="settings_group_style">風格</string>
+    <string name="settings_group_layout">佈局</string>
+    <string name="settings_group_content">內容</string>
+    <string name="settings_group_files">檔案</string>
+    <string name="settings_group_space">空間</string>
+    <string name="settings_group_privacy">隱私</string>
     <string name="settings_group_encryption">加密</string>
-    <string name="settings_group_schedule">计划</string>
-    <string name="settings_group_rules">规则</string>
-    <string name="settings_group_network">网络</string>
-    <string name="settings_group_transfers">传输</string>
-    <string name="settings_group_debugging">调试</string>
-    <string name="settings_backup_interval">备份间隔</string>
-    <string name="settings_folder_unreadable">无法直接读取该文件夹</string>
-    <string name="settings_no_folders_selected">未选择任何文件夹，因此文件夹备份不会执行。从“文件”手动上传不受影响。</string>
-    <string name="settings_only_charging">仅在充电时</string>
-    <string name="settings_remove_backup_folder">移除备份文件夹？</string>
-    <string name="settings_skip_files_larger_than">跳过大于以下大小的文件</string>
-    <string name="settings_uploads_photos_videos_soon">照片和视频一出现就上传</string>
-    <string name="settings_uploads_new_files_soon">新文件或改动的文件出现后立即上传</string>
-    <string name="settings_wi_fi_only">仅在 Wi-Fi 下备份</string>
-    <string name="settings_wi_fi_only_summary">自动备份会等待不计量网络</string>
-    <string name="settings_start_with_computer">开机时启动</string>
-    <string name="settings_start_with_computer_summary">在托盘中启动，备份持续运行</string>
+    <string name="settings_group_schedule">計劃</string>
+    <string name="settings_group_rules">規則</string>
+    <string name="settings_group_network">網路</string>
+    <string name="settings_group_transfers">傳輸</string>
+    <string name="settings_group_debugging">除錯</string>
+    <string name="settings_backup_interval">備份間隔</string>
+    <string name="settings_folder_unreadable">無法直接讀取該資料夾</string>
+    <string name="settings_no_folders_selected">未選擇任何資料夾，因此資料夾備份不會執行。從“檔案”手動上傳不受影響。</string>
+    <string name="settings_only_charging">僅在充電時</string>
+    <string name="settings_remove_backup_folder">移除備份資料夾？</string>
+    <string name="settings_skip_files_larger_than">跳過大於以下大小的檔案</string>
+    <string name="settings_uploads_photos_videos_soon">照片和影片一出現就上傳</string>
+    <string name="settings_uploads_new_files_soon">新檔案或改動的檔案出現後立即上傳</string>
+    <string name="settings_wi_fi_only">僅在 Wi-Fi 下備份</string>
+    <string name="settings_wi_fi_only_summary">自動備份會等待不計量網路</string>
+    <string name="settings_start_with_computer">開機時啟動</string>
+    <string name="settings_start_with_computer_summary">在托盤中啟動，備份持續執行</string>
 
     <!-- Settings: storage -->
-    <string name="settings_auto_clear_trash">自动清理回收站</string>
-    <string name="settings_cache_current_size">当前 %1$s</string>
-    <string name="settings_cache_limit">缓存上限</string>
-    <string name="settings_cached_previews_thumbnails_temporary">缓存的预览、缩略图和临时文件将被移除，你的文件和备份不受影响。</string>
-    <string name="settings_clear_cache_action">清除缓存</string>
-    <string name="settings_clear_cache_title">清除缓存？</string>
-    <string name="settings_download_location">下载位置</string>
+    <string name="settings_auto_clear_trash">自動清理回收站</string>
+    <string name="settings_cache_current_size">當前 %1$s</string>
+    <string name="settings_cache_limit">快取上限</string>
+    <string name="settings_cached_previews_thumbnails_temporary">快取的預覽、縮圖和臨時檔案將被移除，你的檔案和備份不受影響。</string>
+    <string name="settings_clear_cache_action">清除快取</string>
+    <string name="settings_clear_cache_title">清除快取？</string>
+    <string name="settings_download_location">下載位置</string>
     <string name="settings_download_location_default">Downloads/TeleDrive</string>
-    <string name="settings_download_location_reset">重置下载位置</string>
-    <string name="settings_free_up_subtitle">本机存储了 %1$s 已备份的文件</string>
-    <string name="settings_free_up_none">没有已备份的文件占用本机空间</string>
-    <string name="settings_clear_thumbnails_action">清除缩略图</string>
-    <string name="settings_clear_thumbnails_title">清除缩略图？</string>
-    <string name="settings_free_up_space_started">正在后台释放空间</string>
-    <string name="settings_free_up_space_title">释放 %1$s？</string>
-    <string name="settings_keep_folder_structure">保留文件夹结构</string>
-    <string name="settings_keep_folder_structure_summary">下载时重建 TeleDrive 中的文件夹。关闭后，文件直接保存到 TeleDrive 文件夹。</string>
-    <string name="settings_delete_after_upload">备份后删除本地副本</string>
-    <string name="settings_delete_after_upload_summary">文件存入频道且哈希仍匹配后，将从本设备移除。离线可用的文件不会被移除。</string>
-    <string name="settings_gallery_previews_regenerated_browse">浏览时会重新生成图库预览，你的文件不受影响。</string>
-    <string name="settings_local_copies_files_already">已备份到 Telegram 的文件的本地副本将从本设备删除。它们仍保留在你的 Telegram 频道中，可以重新下载。</string>
+    <string name="settings_download_location_reset">重置下載位置</string>
+    <string name="settings_free_up_subtitle">本機儲存了 %1$s 已備份的檔案</string>
+    <string name="settings_free_up_none">沒有已備份的檔案佔用本機空間</string>
+    <string name="settings_clear_thumbnails_action">清除縮圖</string>
+    <string name="settings_clear_thumbnails_title">清除縮圖？</string>
+    <string name="settings_free_up_space_started">正在後臺釋放空間</string>
+    <string name="settings_free_up_space_title">釋放 %1$s？</string>
+    <string name="settings_keep_folder_structure">保留資料夾結構</string>
+    <string name="settings_keep_folder_structure_summary">下載時重建 TeleDrive 中的資料夾。關閉後，檔案直接儲存到 TeleDrive 資料夾。</string>
+    <string name="settings_delete_after_upload">備份後刪除本地副本</string>
+    <string name="settings_delete_after_upload_summary">檔案存入頻道且雜湊仍匹配後，將從本裝置移除。離線可用的檔案不會被移除。</string>
+    <string name="settings_gallery_previews_regenerated_browse">瀏覽時會重新生成圖庫預覽，你的檔案不受影響。</string>
+    <string name="settings_local_copies_files_already">已備份到 Telegram 的檔案的本地副本將從本裝置刪除。它們仍保留在你的 Telegram 頻道中，可以重新下載。</string>
 
     <!-- Settings: security -->
-    <string name="settings_app_lock">应用锁</string>
-    <string name="settings_auto_lock">自动锁定时间</string>
-    <string name="settings_back_encryption_key">备份加密密钥</string>
-    <string name="settings_block_screenshots">禁止截屏</string>
-    <string name="settings_block_screenshots_app_lock">开启应用锁时始终启用</string>
-    <string name="settings_change_passphrase">更改恢复口令</string>
-    <string name="settings_confirm_removing_lock">关闭应用锁前请先验证身份</string>
-    <string name="settings_encrypt_thumbnails">加密缩略图</string>
-    <string name="settings_encrypt_uploads">加密上传</string>
-    <string name="settings_encryption_stays_off">在设置口令前，加密保持关闭</string>
-    <string name="settings_enter_passphrase_used_backing">请输入你在备份密钥时使用的口令。</string>
-    <string name="settings_files_sealed_leaving_device">文件在离开本设备前已封装，需要设置恢复口令。</string>
-    <string name="settings_forgot_show_hint">忘记了？显示提示</string>
-    <string name="settings_hides_app_screenshots_screen">在截屏、录屏和最近应用预览中隐藏本应用内容</string>
-    <string name="settings_hint_optional">提示（可选）</string>
-    <string name="settings_key_backup_stored">密钥备份已存储在你的 Telegram 频道中</string>
-    <string name="settings_no_key_backup_found">在你的存储频道中未找到密钥备份。</string>
-    <string name="settings_no_recovery_passphrase">未设置恢复口令</string>
+    <string name="settings_app_lock">應用鎖</string>
+    <string name="settings_auto_lock">自動鎖定時間</string>
+    <string name="settings_back_encryption_key">備份加密金鑰</string>
+    <string name="settings_block_screenshots">禁止截圖</string>
+    <string name="settings_block_screenshots_app_lock">開啟應用鎖時始終啟用</string>
+    <string name="settings_change_passphrase">更改恢復口令</string>
+    <string name="settings_confirm_removing_lock">關閉應用鎖前請先驗證身份</string>
+    <string name="settings_encrypt_thumbnails">加密縮圖</string>
+    <string name="settings_encrypt_uploads">加密上傳</string>
+    <string name="settings_encryption_stays_off">在設定口令前，加密保持關閉</string>
+    <string name="settings_enter_passphrase_used_backing">請輸入你在備份金鑰時使用的口令。</string>
+    <string name="settings_files_sealed_leaving_device">檔案在離開本裝置前已封裝，需要設定恢復口令。</string>
+    <string name="settings_forgot_show_hint">忘記了？顯示提示</string>
+    <string name="settings_hides_app_screenshots_screen">在截圖、錄屏和最近應用預覽中隱藏本應用內容</string>
+    <string name="settings_hint_optional">提示（可選）</string>
+    <string name="settings_key_backup_stored">金鑰備份已儲存在你的 Telegram 頻道中</string>
+    <string name="settings_no_key_backup_found">在你的儲存頻道中未找到金鑰備份。</string>
+    <string name="settings_no_recovery_passphrase">未設定恢復口令</string>
     <string name="settings_passphrase">口令</string>
-    <string name="settings_passphrase_min_length">至少 %1$d 个字符</string>
-    <string name="settings_passphrases_do_not_match">两次输入的口令不一致</string>
-    <string name="settings_protects_cached_previews_device">使用仅存于本机的密钥保护缓存预览，无需口令，但图库会变慢。</string>
-    <string name="settings_reading_hint">正在读取提示…</string>
-    <string name="settings_repeat_passphrase">重复输入口令</string>
-    <string name="settings_require_fingerprint_screen_lock">需要指纹或屏幕锁</string>
-    <string name="settings_required_before_encrypt">加密上传前必须先设置</string>
-    <string name="settings_required_encryption_key_wrapped">加密所必需。你的密钥会用此口令封装后存入你的 Telegram 频道，以便在新设备上恢复文件。Telegram 永远不会看到该口令。</string>
-    <string name="settings_restore_encryption_key">恢复加密密钥</string>
-    <string name="settings_save_backup">保存备份</string>
-    <string name="settings_set">设置</string>
-    <string name="settings_set_passphrase">设置恢复口令</string>
-    <string name="settings_stored_unencrypted_never_put">以未加密方式存储，切勿在此处填写口令。</string>
-    <string name="settings_turn_off_app_lock">关闭应用锁</string>
-    <string name="settings_unlock_files_encrypted_earlier">解锁本设备或其他设备上使用旧口令加密的文件</string>
-    <string name="settings_uploads_stay_unencrypted_set">在你设置口令前，上传内容保持未加密。本设备上已加密的文件仍可覆盖。</string>
-    <string name="settings_nothing_to_remove">没有可移除的内容</string>
+    <string name="settings_passphrase_min_length">至少 %1$d 個字元</string>
+    <string name="settings_passphrases_do_not_match">兩次輸入的口令不一致</string>
+    <string name="settings_protects_cached_previews_device">使用僅存於本機的金鑰保護快取預覽，無需口令，但圖庫會變慢。</string>
+    <string name="settings_reading_hint">正在讀取提示…</string>
+    <string name="settings_repeat_passphrase">重複輸入口令</string>
+    <string name="settings_require_fingerprint_screen_lock">需要指紋或螢幕鎖</string>
+    <string name="settings_required_before_encrypt">加密上傳前必須先設定</string>
+    <string name="settings_required_encryption_key_wrapped">加密所必需。你的金鑰會用此口令封裝後存入你的 Telegram 頻道，以便在新裝置上恢復檔案。Telegram 永遠不會看到該口令。</string>
+    <string name="settings_restore_encryption_key">恢復加密金鑰</string>
+    <string name="settings_save_backup">儲存備份</string>
+    <string name="settings_set">設定</string>
+    <string name="settings_set_passphrase">設定恢復口令</string>
+    <string name="settings_stored_unencrypted_never_put">以未加密方式儲存，切勿在此處填寫口令。</string>
+    <string name="settings_turn_off_app_lock">關閉應用鎖</string>
+    <string name="settings_unlock_files_encrypted_earlier">解鎖本裝置或其他裝置上使用舊口令加密的檔案</string>
+    <string name="settings_uploads_stay_unencrypted_set">在你設定口令前，上傳內容保持未加密。本裝置上已加密的檔案仍可覆蓋。</string>
+    <string name="settings_nothing_to_remove">沒有可移除的內容</string>
 
     <!-- Settings: appearance -->
-    <string name="settings_archived_shortcut">已归档快捷入口</string>
-    <string name="settings_compact_layout">紧凑布局</string>
-    <string name="settings_tighter_list_rows_without">更紧凑的列表行，不显示大小和日期</string>
-    <string name="settings_liquid_glass">液态玻璃</string>
-    <string name="settings_liquid_glass_summary">导航栏和顶部栏使用玻璃效果。</string>
-    <string name="settings_liquid_glass_battery_saver">省电模式下关闭</string>
-    <string name="settings_liquid_glass_battery_saver_summary">开启省电模式时使用纯色栏。</string>
-    <string name="settings_gallery_grid_columns">图库网格列数</string>
-    <string name="settings_gallery_grid_view">图库使用网格视图</string>
-    <string name="settings_grid_columns">文件网格列数</string>
-    <string name="settings_grid_view">文件使用网格视图</string>
-    <string name="settings_hidden_shortcut">已隐藏快捷入口</string>
-    <string name="settings_recent_files">最近文件</string>
-    <string name="settings_recent_files_subtitle">在首页显示最近添加的文件</string>
-    <string name="settings_shows_archived_collection_home">在首页显示“已归档”集合</string>
-    <string name="settings_shows_hidden_collection_home">在首页显示“已隐藏”集合</string>
-    <string name="settings_theme">主题</string>
-    <string name="settings_language">语言</string>
-    <string name="settings_app_icon">应用图标</string>
-    <string name="settings_theme_color">主题颜色</string>
-    <string name="settings_color_style">配色风格</string>
-    <string name="settings_color_style_system">跟随系统颜色</string>
-    <string name="settings_pure_black">纯黑</string>
-    <string name="settings_pure_black_summary">深色模式下使用纯黑背景。</string>
-    <string name="settings_app_icon_note_android">部分启动器会在图标更改时移除主屏幕快捷方式。</string>
-    <string name="settings_app_icon_note_desktop">在 TeleDrive 运行时更改窗口和任务栏图标。</string>
-    <string name="language_system">跟随系统</string>
+    <string name="settings_archived_shortcut">已歸檔快捷入口</string>
+    <string name="settings_compact_layout">緊湊佈局</string>
+    <string name="settings_tighter_list_rows_without">更緊湊的列表行，不顯示大小和日期</string>
+    <string name="settings_liquid_glass">液態玻璃</string>
+    <string name="settings_liquid_glass_summary">導航欄和頂部欄使用玻璃效果。</string>
+    <string name="settings_liquid_glass_battery_saver">省電模式下關閉</string>
+    <string name="settings_liquid_glass_battery_saver_summary">開啟省電模式時使用純色欄。</string>
+    <string name="settings_gallery_grid_columns">圖庫網格列數</string>
+    <string name="settings_gallery_grid_view">圖庫使用網格檢視</string>
+    <string name="settings_grid_columns">檔案網格列數</string>
+    <string name="settings_grid_view">檔案使用網格檢視</string>
+    <string name="settings_hidden_shortcut">已隱藏快捷入口</string>
+    <string name="settings_recent_files">最近檔案</string>
+    <string name="settings_recent_files_subtitle">在首頁顯示最近新增的檔案</string>
+    <string name="settings_shows_archived_collection_home">在首頁顯示“已歸檔”集合</string>
+    <string name="settings_shows_hidden_collection_home">在首頁顯示“已隱藏”集合</string>
+    <string name="settings_theme">主題</string>
+    <string name="settings_language">語言</string>
+    <string name="settings_app_icon">應用圖示</string>
+    <string name="settings_theme_color">主題顏色</string>
+    <string name="settings_color_style">配色風格</string>
+    <string name="settings_color_style_system">跟隨系統顏色</string>
+    <string name="settings_pure_black">純黑</string>
+    <string name="settings_pure_black_summary">深色模式下使用純黑背景。</string>
+    <string name="settings_app_icon_note_android">部分啟動器會在圖示更改時移除主螢幕快捷方式。</string>
+    <string name="settings_app_icon_note_desktop">在 TeleDrive 執行時更改視窗和工作列圖示。</string>
+    <string name="language_system">跟隨系統</string>
     <string name="language_english">English</string>
     <string name="language_russian">Русский</string>
     <string name="language_portuguese_br">Português (Brasil)</string>
-    <string name="language_chinese">简体中文</string>
+    <string name="language_chinese">簡體中文</string>
     <string name="language_spanish">Español</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_italian">Italiano</string>
     <string name="theme_dark">深色</string>
-    <string name="theme_light">浅色</string>
-    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_system">跟隨系統</string>
 
     <!-- Settings: playback -->
-    <string name="settings_background_playback">后台播放</string>
-    <string name="settings_play_videos_load_instead">边加载边播放视频，而不是先下载</string>
-    <string name="settings_stream_downloading">先串流再下载</string>
+    <string name="settings_background_playback">後臺播放</string>
+    <string name="settings_play_videos_load_instead">邊載入邊播放影片，而不是先下載</string>
+    <string name="settings_stream_downloading">先串流再下載</string>
 
     <!-- Settings: notifications -->
-    <string name="settings_backup_results">备份结果</string>
-    <string name="settings_failures">失败提醒</string>
+    <string name="settings_backup_results">備份結果</string>
+    <string name="settings_failures">失敗提醒</string>
 
     <!-- Settings: advanced -->
-    <string name="settings_debug_logging">调试日志</string>
-    <string name="settings_link_previews">链接预览</string>
-    <string name="settings_link_previews_subtitle">Telegram 会获取已保存链接的标题和图片</string>
-    <string name="settings_parallel_transfers">并行传输</string>
+    <string name="settings_debug_logging">除錯日誌</string>
+    <string name="settings_link_previews">連結預覽</string>
+    <string name="settings_link_previews_subtitle">Telegram 會獲取已儲存連結的標題和圖片</string>
+    <string name="settings_parallel_transfers">並行傳輸</string>
     <string name="settings_proxy">代理</string>
-    <string name="settings_proxy_subtitle">在 Telegram 被封锁的网络中使用</string>
-    <string name="settings_retry_attempts">重试次数</string>
-    <string name="settings_transfers_wi_fi_only">仅在 Wi-Fi 下传输</string>
-    <string name="settings_transfers_wi_fi_only_summary">适用于你手动发起的上传和下载</string>
+    <string name="settings_proxy_subtitle">在 Telegram 被封鎖的網路中使用</string>
+    <string name="settings_retry_attempts">重試次數</string>
+    <string name="settings_transfers_wi_fi_only">僅在 Wi-Fi 下傳輸</string>
+    <string name="settings_transfers_wi_fi_only_summary">適用於你手動發起的上傳和下載</string>
 
     <!-- Exclusions -->
-    <string name="exclusions_change_file">更换文件</string>
-    <string name="exclusions_change_folder">更换文件夹</string>
-    <string name="exclusions_choose_file">选择文件</string>
-    <string name="exclusions_choose_folder">选择文件夹</string>
-    <string name="exclusions_dot_names">以点开头的名称</string>
-    <string name="exclusions_size_in_bytes">大小（字节）</string>
-    <string name="exclusions_type_extension">扩展名</string>
-    <string name="exclusions_type_file">文件</string>
-    <string name="exclusions_type_folder">文件夹</string>
-    <string name="exclusions_type_hidden">隐藏文件</string>
+    <string name="exclusions_change_file">更換檔案</string>
+    <string name="exclusions_change_folder">更換資料夾</string>
+    <string name="exclusions_choose_file">選擇檔案</string>
+    <string name="exclusions_choose_folder">選擇資料夾</string>
+    <string name="exclusions_dot_names">以點開頭的名稱</string>
+    <string name="exclusions_size_in_bytes">大小（位元組）</string>
+    <string name="exclusions_type_extension">副檔名</string>
+    <string name="exclusions_type_file">檔案</string>
+    <string name="exclusions_type_folder">資料夾</string>
+    <string name="exclusions_type_hidden">隱藏檔案</string>
     <string name="exclusions_type_max_size">最大大小</string>
-    <string name="exclusions_type_mime">类型</string>
+    <string name="exclusions_type_mime">型別</string>
     <string name="exclusions_type_pattern">匹配模式</string>
-    <string name="settings_add_exclusion">添加排除项</string>
-    <string name="settings_choose_folder_device">选择本设备上的任意文件夹</string>
-    <string name="settings_excluded_files_folders_skipped">自动备份会跳过被排除的文件和文件夹。</string>
-    <string name="settings_exclusion_remove_message">“%1$s”将重新纳入备份。</string>
-    <string name="settings_exclusions">排除项</string>
-    <string name="settings_files_folders_skipped_backup">备份时跳过的文件和文件夹</string>
-    <string name="settings_item_lives_app_cloud">该项目位于应用或云服务商中，没有设备路径，请改用“匹配模式”规则。</string>
-    <string name="settings_no_exclusions">没有排除项</string>
+    <string name="settings_add_exclusion">新增排除項</string>
+    <string name="settings_choose_folder_device">選擇本裝置上的任意資料夾</string>
+    <string name="settings_excluded_files_folders_skipped">自動備份會跳過被排除的檔案和資料夾。</string>
+    <string name="settings_exclusion_remove_message">“%1$s”將重新納入備份。</string>
+    <string name="settings_exclusions">排除項</string>
+    <string name="settings_files_folders_skipped_backup">備份時跳過的檔案和資料夾</string>
+    <string name="settings_item_lives_app_cloud">該專案位於應用或雲服務商中，沒有裝置路徑，請改用“匹配模式”規則。</string>
+    <string name="settings_no_exclusions">沒有排除項</string>
     <string name="settings_remove">移除</string>
-    <string name="settings_remove_exclusion">移除排除项？</string>
-    <string name="settings_skips_every_file_folder">跳过名称以点开头的所有文件和文件夹，例如 .thumbnails 或 .trashed 文件。</string>
+    <string name="settings_remove_exclusion">移除排除項？</string>
+    <string name="settings_skips_every_file_folder">跳過名稱以點開頭的所有檔案和資料夾，例如 .thumbnails 或 .trashed 檔案。</string>
 
     <!-- Proxy -->
-    <string name="proxy_add">添加代理</string>
-    <string name="proxy_add_one_first">请先保存一个代理再开启</string>
-    <string name="proxy_delete_action">删除</string>
-    <string name="proxy_delete_message">%1$s 将从列表中移除。</string>
-    <string name="proxy_delete_title">删除此代理？</string>
-    <string name="proxy_edit">编辑</string>
+    <string name="proxy_add">新增代理</string>
+    <string name="proxy_add_one_first">請先儲存一個代理再開啟</string>
+    <string name="proxy_delete_action">刪除</string>
+    <string name="proxy_delete_message">%1$s 將從列表中移除。</string>
+    <string name="proxy_delete_title">刪除此代理？</string>
+    <string name="proxy_edit">編輯</string>
     <string name="proxy_endpoint">%1$s \u00b7 %2$s:%3$d</string>
-    <string name="proxy_host">服务器</string>
-    <string name="proxy_import">导入</string>
-    <string name="proxy_link">代理链接</string>
-    <string name="proxy_link_imported">已保存 %1$s</string>
-    <string name="proxy_link_not_recognised">该链接不是代理链接</string>
-    <string name="proxy_name_optional">名称（可选）</string>
-    <string name="proxy_none_saved">未保存任何代理</string>
-    <string name="proxy_none_saved_summary">添加一个，或粘贴他人分享给你的链接</string>
-    <string name="proxy_password_optional">密码（可选）</string>
-    <string name="proxy_paste_link">粘贴链接</string>
-    <string name="proxy_paste_link_summary">代理通常以 tg:// 或 t.me 链接的形式分享，粘贴到这里即可自动填写。</string>
-    <string name="proxy_port">端口</string>
-    <string name="proxy_reachable">Telegram 已响应</string>
-    <string name="proxy_route_needs_one">请先保存一个服务器再开启</string>
-    <string name="proxy_route_off_summary">直接连接 Telegram</string>
-    <string name="proxy_route_on_summary">通过所选服务器连接 Telegram</string>
-    <string name="proxy_route_through">通过代理连接</string>
-    <string name="proxy_saved">已保存的服务器</string>
-    <string name="proxy_secret">密钥</string>
-    <string name="proxy_test">测试</string>
-    <string name="proxy_server_reachable">服务器可连通，登录后即可完整测试</string>
-    <string name="proxy_testing">正在测试</string>
+    <string name="proxy_host">伺服器</string>
+    <string name="proxy_import">匯入</string>
+    <string name="proxy_link">代理連結</string>
+    <string name="proxy_link_imported">已儲存 %1$s</string>
+    <string name="proxy_link_not_recognised">該連結不是代理連結</string>
+    <string name="proxy_name_optional">名稱（可選）</string>
+    <string name="proxy_none_saved">未儲存任何代理</string>
+    <string name="proxy_none_saved_summary">新增一個，或貼上他人分享給你的連結</string>
+    <string name="proxy_password_optional">密碼（可選）</string>
+    <string name="proxy_paste_link">貼上連結</string>
+    <string name="proxy_paste_link_summary">代理通常以 tg:// 或 t.me 連結的形式分享，貼上到這裡即可自動填寫。</string>
+    <string name="proxy_port">埠</string>
+    <string name="proxy_reachable">Telegram 已響應</string>
+    <string name="proxy_route_needs_one">請先儲存一個伺服器再開啟</string>
+    <string name="proxy_route_off_summary">直接連線 Telegram</string>
+    <string name="proxy_route_on_summary">透過所選伺服器連線 Telegram</string>
+    <string name="proxy_route_through">透過代理連線</string>
+    <string name="proxy_saved">已儲存的伺服器</string>
+    <string name="proxy_secret">金鑰</string>
+    <string name="proxy_test">測試</string>
+    <string name="proxy_server_reachable">伺服器可連通，登入後即可完整測試</string>
+    <string name="proxy_testing">正在測試</string>
     <string name="proxy_title">代理</string>
     <string name="proxy_type_http">HTTP</string>
     <string name="proxy_type_mtproto">MTProto</string>
     <string name="proxy_type_socks5">SOCKS5</string>
-    <string name="proxy_unreachable">通过此服务器没有响应</string>
-    <string name="proxy_username_optional">用户名（可选）</string>
+    <string name="proxy_unreachable">透過此伺服器沒有響應</string>
+    <string name="proxy_username_optional">使用者名稱（可選）</string>
 
     <!-- Backup folders -->
-    <string name="backup">备份</string>
-    <string name="backup_folder_camera">相机（DCIM）</string>
-    <string name="backup_folder_documents">文档</string>
-    <string name="backup_folder_downloads">下载</string>
-    <string name="backup_folder_movies">影视</string>
-    <string name="backup_folder_pictures">图片</string>
-    <string name="backup_folder_remove_message">%1$s 将不再备份，已上传的文件仍留在 Telegram。</string>
-    <string name="backup_folder_subtitle">%1$s \u00b7 点击移除</string>
-    <string name="backup_interval_with_sweep">%1$s \u00b7 补漏扫描</string>
-    <string name="backup_paused">备份已暂停</string>
+    <string name="backup">備份</string>
+    <string name="backup_folder_camera">相機（DCIM）</string>
+    <string name="backup_folder_documents">文件</string>
+    <string name="backup_folder_downloads">下載</string>
+    <string name="backup_folder_movies">影視</string>
+    <string name="backup_folder_pictures">圖片</string>
+    <string name="backup_folder_remove_message">%1$s 將不再備份，已上傳的檔案仍留在 Telegram。</string>
+    <string name="backup_folder_subtitle">%1$s \u00b7 點選移除</string>
+    <string name="backup_interval_with_sweep">%1$s \u00b7 補漏掃描</string>
+    <string name="backup_paused">備份已暫停</string>
 
     <!-- Permissions -->
-    <string name="permission_all_files_rationale">备份文档、下载和 SD 卡文件夹所需</string>
-    <string name="permission_all_files_title">所有文件访问权限</string>
-    <string name="permission_battery_rationale">关闭 TeleDrive 后仍可继续上传和同步</string>
-    <string name="permission_battery_title">不限制电池使用</string>
-    <string name="permission_missing_message">未经授权，TeleDrive 无法读取你的%1$s。</string>
-    <string name="permission_not_allowed">未授权 \u00b7 %1$s</string>
-    <string name="permission_notifications_rationale">显示传输和备份进度</string>
+    <string name="permission_all_files_rationale">備份文件、下載和 SD 卡資料夾所需</string>
+    <string name="permission_all_files_title">所有檔案訪問權限</string>
+    <string name="permission_battery_rationale">關閉 TeleDrive 後仍可繼續上傳和同步</string>
+    <string name="permission_battery_title">不限制電池使用</string>
+    <string name="permission_missing_message">未經授權，TeleDrive 無法讀取你的%1$s。</string>
+    <string name="permission_not_allowed">未授權 \u00b7 %1$s</string>
+    <string name="permission_notifications_rationale">顯示傳輸和備份進度</string>
     <string name="permission_notifications_title">通知</string>
-    <string name="permission_photos_rationale">备份照片所需</string>
+    <string name="permission_photos_rationale">備份照片所需</string>
     <string name="permission_photos_title">照片</string>
     <string name="permission_separator"> 和 </string>
-    <string name="permission_videos_rationale">备份视频所需</string>
-    <string name="permission_videos_title">视频</string>
-    <string name="permissions_allowed">已授权</string>
-    <string name="permissions_not_allowed">未授权</string>
-    <string name="permissions_not_allowed_optional">未授权（可选）</string>
+    <string name="permission_videos_rationale">備份影片所需</string>
+    <string name="permission_videos_title">影片</string>
+    <string name="permissions_allowed">已授權</string>
+    <string name="permissions_not_allowed">未授權</string>
+    <string name="permissions_not_allowed_optional">未授權（可選）</string>
 
     <!-- Folder Picker -->
-    <string name="picker_folder_create_failed">创建文件夹失败</string>
-    <string name="picker_folder_unreadable">无法读取文件夹内容</string>
-    <string name="picker_folder_unreadable_hint">请在设置中授予所有文件访问权限，或使用下方的系统 SAF 选择器。</string>
-    <string name="picker_internal_storage">内部存储</string>
-    <string name="picker_select_this_folder">选择此文件夹</string>
-    <string name="picker_title_select_folder">选择文件夹</string>
-    <string name="picker_use_saf">使用系统 SAF 选择器</string>
+    <string name="picker_folder_create_failed">建立資料夾失敗</string>
+    <string name="picker_folder_unreadable">無法讀取資料夾內容</string>
+    <string name="picker_folder_unreadable_hint">Android/data 資料夾即使授予所有檔案訪問權限或使用 SAF 也無法讀取，請啟動 Shizuku 並授權本應用後再進入。</string>
+    <string name="picker_internal_storage">內部儲存</string>
+    <string name="picker_select_this_folder">選擇此資料夾</string>
+    <string name="picker_title_select_folder">選擇資料夾</string>
+    <string name="picker_use_saf">使用系統 SAF 選擇器</string>
 
     <!-- About -->
-    <string name="about_auto_check">自动检查</string>
-    <string name="about_auto_check_summary">每天检查一次新版本</string>
-    <string name="about_check_updates">检查更新</string>
-    <string name="about_check_updates_summary">将当前版本与最新版本对比</string>
-    <string name="about_checking">正在检查…</string>
-    <string name="about_donate">请我喝杯咖啡</string>
-    <string name="about_donate_summary">支持这款应用背后的开发工作</string>
+    <string name="about_auto_check">自動檢查</string>
+    <string name="about_auto_check_summary">每天檢查一次新版本</string>
+    <string name="about_check_updates">檢查更新</string>
+    <string name="about_check_updates_summary">將當前版本與最新版本對比</string>
+    <string name="about_checking">正在檢查…</string>
+    <string name="about_donate">請我喝杯咖啡</string>
+    <string name="about_donate_summary">支援這款應用背後的開發工作</string>
     <string name="about_no_update">你使用的已是最新版本</string>
-    <string name="about_section_project">项目</string>
+    <string name="about_section_project">專案</string>
     <string name="about_section_updates">更新</string>
-    <string name="about_source_code">源代码</string>
-    <string name="about_source_code_summary">在 GitHub 上浏览项目</string>
-    <string name="about_tagline">属于你自己的云盘，存放在 Telegram 私密频道中。</string>
-    <string name="about_telegram">Telegram 频道</string>
-    <string name="about_telegram_summary">发布公告与讨论</string>
-    <string name="about_update_download">下载</string>
-    <string name="about_update_from">已安装 %1$s，可更新到 %2$s</string>
-    <string name="about_update_later">稍后</string>
-    <string name="about_update_ready">版本 %1$s 可供下载</string>
+    <string name="about_source_code">原始碼</string>
+    <string name="about_source_code_summary">在 GitHub 上瀏覽專案</string>
+    <string name="about_tagline">屬於你自己的雲盤，存放在 Telegram 私密頻道中。</string>
+    <string name="about_telegram">Telegram 頻道</string>
+    <string name="about_telegram_summary">釋出公告與討論</string>
+    <string name="about_update_download">下載</string>
+    <string name="about_update_from">已安裝 %1$s，可更新到 %2$s</string>
+    <string name="about_update_later">稍後</string>
+    <string name="about_update_ready">版本 %1$s 可供下載</string>
     <string name="about_update_title">更新到 %1$s</string>
     <string name="about_version">版本 %1$s</string>
 
     <!-- Snackbar messages -->
-    <string name="message_backing_up_new_folder">正在备份新文件夹</string>
-    <string name="message_cache_cleared">缓存已清除</string>
-    <string name="message_created_drive">已创建 %1$s</string>
-    <string name="message_download_queued">下载已排队</string>
-    <string name="message_key_backup_saved">密钥备份已保存到 Telegram</string>
-    <string name="message_key_restored">加密密钥已恢复，正在重建索引</string>
-    <string name="message_moved_count">已移动 %1$d 项</string>
+    <string name="message_backing_up_new_folder">正在備份新資料夾</string>
+    <string name="message_cache_cleared">快取已清除</string>
+    <string name="message_created_drive">已建立 %1$s</string>
+    <string name="message_download_queued">下載已排隊</string>
+    <string name="message_key_backup_saved">金鑰備份已儲存到 Telegram</string>
+    <string name="message_key_restored">加密金鑰已恢復，正在重建索引</string>
+    <string name="message_moved_count">已移動 %1$d 項</string>
     <string name="message_moved_to_trash">已移入回收站</string>
-    <string name="message_folder_deleted">此文件夹已被删除</string>
-    <string name="message_folder_merged">此文件夹已与另一个同名文件夹合并</string>
-    <string name="message_file_deleted">此文件已被删除</string>
-    <string name="message_moved_to_trash_count">已移入回收站 %1$d 项</string>
-    <string name="message_nothing_to_download">没有可下载的内容</string>
-    <string name="message_rebuild_done">重建完成：新增 %1$d 个，更新 %2$d 个，移除 %3$d 个</string>
-    <string name="message_renamed">已重命名</string>
-    <string name="message_thumbnails_cleared">缩略图已清除</string>
+    <string name="message_folder_deleted">此資料夾已被刪除</string>
+    <string name="message_folder_merged">此資料夾已與另一個同名資料夾合併</string>
+    <string name="message_file_deleted">此檔案已被刪除</string>
+    <string name="message_moved_to_trash_count">已移入回收站 %1$d 項</string>
+    <string name="message_nothing_to_download">沒有可下載的內容</string>
+    <string name="message_rebuild_done">重建完成：新增 %1$d 個，更新 %2$d 個，移除 %3$d 個</string>
+    <string name="message_renamed">已重新命名</string>
+    <string name="message_thumbnails_cleared">縮圖已清除</string>
     <string name="message_trash_emptied">回收站已清空</string>
-    <string name="message_upload_queued">上传已排队</string>
-    <string name="message_wrong_passphrase">口令错误</string>
+    <string name="message_upload_queued">上傳已排隊</string>
+    <string name="message_wrong_passphrase">口令錯誤</string>
 
     <!-- Error messages -->
-    <string name="error_authentication_failed">身份验证失败</string>
-    <string name="error_backup_running">已有备份正在进行</string>
-    <string name="error_channel_limit">你的 Telegram 账号已达到频道和群组数量上限。请先在 Telegram 中退出或删除一些，然后重试。</string>
-    <string name="error_encryption_failed">加密失败</string>
-    <string name="error_file_too_large">文件大小为 %1$s，上限为 %2$s</string>
-    <string name="error_folder_exists">已存在同名文件夹</string>
-    <string name="error_folder_into_itself">文件夹不能移动到自身内部</string>
-    <string name="error_incorrect_code">验证码错误</string>
-    <string name="error_incorrect_password">密码错误</string>
-    <string name="error_insufficient_storage">空间不足。需要 %1$s，可用 %2$s</string>
-    <string name="error_invalid_api">API ID 或 API hash 无效</string>
-    <string name="error_invalid_phone">手机号无效</string>
-    <string name="error_key_unreadable">此设备无法读取其加密密钥，请先使用密钥备份的口令恢复密钥。</string>
-    <string name="error_last_drive">这是你唯一的云端硬盘，请先创建另一个再删除它。</string>
-    <string name="error_no_internet">无网络连接</string>
-    <string name="error_no_local_copy">文件没有本地副本</string>
-    <string name="error_no_remote_copy">文件没有远程副本</string>
+    <string name="error_authentication_failed">身份驗證失敗</string>
+    <string name="error_backup_running">已有備份正在進行</string>
+    <string name="error_channel_limit">你的 Telegram 賬號已達到頻道和群組數量上限。請先在 Telegram 中退出或刪除一些，然後重試。</string>
+    <string name="error_encryption_failed">加密失敗</string>
+    <string name="error_file_too_large">檔案大小為 %1$s，上限為 %2$s</string>
+    <string name="error_folder_exists">已存在同名資料夾</string>
+    <string name="error_folder_into_itself">資料夾不能移動到自身內部</string>
+    <string name="error_incorrect_code">驗證碼錯誤</string>
+    <string name="error_incorrect_password">密碼錯誤</string>
+    <string name="error_insufficient_storage">空間不足。需要 %1$s，可用 %2$s</string>
+    <string name="error_invalid_api">API ID 或 API hash 無效</string>
+    <string name="error_invalid_phone">手機號無效</string>
+    <string name="error_key_unreadable">此裝置無法讀取其加密金鑰，請先使用金鑰備份的口令恢復金鑰。</string>
+    <string name="error_last_drive">這是你唯一的雲端硬碟，請先建立另一個再刪除它。</string>
+    <string name="error_no_internet">無網路連線</string>
+    <string name="error_no_local_copy">檔案沒有本地副本</string>
+    <string name="error_no_remote_copy">檔案沒有遠端副本</string>
     <string name="error_not_found">未找到</string>
-    <string name="error_not_supported">不支持</string>
-    <string name="error_backup_folders_unreadable">无法读取所选的备份文件夹，请在设置中授予所有文件访问权限。</string>
-    <string name="error_permission_denied">权限被拒绝</string>
-    <string name="error_rate_limited">Telegram 已限流，请 %1$d 秒后重试</string>
-    <string name="error_sign_in_required">请先登录 Telegram 以继续</string>
-    <string name="error_telegram">Telegram 错误：%1$s</string>
-    <string name="error_timed_out">操作超时</string>
-    <string name="error_transfer_incomplete">传输未完成</string>
-    <string name="error_unknown">出了点问题</string>
-    <string name="error_image_unreadable">无法读取该图片</string>
+    <string name="error_not_supported">不支援</string>
+    <string name="error_backup_folders_unreadable">無法讀取所選的備份資料夾，請在設定中授予所有檔案訪問權限。</string>
+    <string name="error_permission_denied">權限被拒絕</string>
+    <string name="error_rate_limited">Telegram 已限流，請 %1$d 秒後重試</string>
+    <string name="error_sign_in_required">請先登入 Telegram 以繼續</string>
+    <string name="error_telegram">Telegram 錯誤：%1$s</string>
+    <string name="error_timed_out">操作超時</string>
+    <string name="error_transfer_incomplete">傳輸未完成</string>
+    <string name="error_unknown">出了點問題</string>
+    <string name="error_image_unreadable">無法讀取該圖片</string>
 
     <!-- Settings choice labels -->
     <string-array name="backup_interval_labels">
-        <item>每小时</item>
-        <item>每 2 小时</item>
-        <item>每 4 小时</item>
-        <item>每 6 小时</item>
-        <item>每 12 小时</item>
+        <item>每小時</item>
+        <item>每 2 小時</item>
+        <item>每 4 小時</item>
+        <item>每 6 小時</item>
+        <item>每 12 小時</item>
         <item>每天</item>
         <item>每 2 天</item>
     </string-array>
     <string-array name="backup_size_limit_labels">
-        <item>无限制</item>
+        <item>無限制</item>
         <item>100 MB</item>
         <item>500 MB</item>
         <item>1 GB</item>
@@ -988,71 +1020,71 @@
     </string-array>
     <string-array name="lock_timeout_labels">
         <item>立即</item>
-        <item>1 分钟后</item>
-        <item>5 分钟后</item>
-        <item>10 分钟后</item>
-        <item>15 分钟后</item>
-        <item>30 分钟后</item>
+        <item>1 分鐘後</item>
+        <item>5 分鐘後</item>
+        <item>10 分鐘後</item>
+        <item>15 分鐘後</item>
+        <item>30 分鐘後</item>
     </string-array>
     <string-array name="trash_clear_labels">
-        <item>从不</item>
+        <item>從不</item>
         <item>1 天后</item>
-        <item>1 周后</item>
-        <item>1 个月后</item>
-        <item>3 个月后</item>
-        <item>1 年后</item>
+        <item>1 周後</item>
+        <item>1 個月後</item>
+        <item>3 個月後</item>
+        <item>1 年後</item>
     </string-array>
     <string-array name="theme_labels">
-        <item>浅色</item>
+        <item>淺色</item>
         <item>深色</item>
-        <item>跟随系统</item>
+        <item>跟隨系統</item>
     </string-array>
     <string-array name="language_labels">
-        <item>跟随系统</item>
+        <item>跟隨系統</item>
         <item>English</item>
         <item>Русский</item>
         <item>Português (Brasil)</item>
-        <item>简体中文</item>
+        <item>簡體中文</item>
         <item>Español</item>
         <item>Bahasa Indonesia</item>
         <item>Italiano</item>
     </string-array>
     <string-array name="launcher_icon_labels">
-        <item>经典</item>
-        <item>浅色</item>
+        <item>經典</item>
+        <item>淺色</item>
         <item>午夜</item>
         <item>磨砂玻璃</item>
         <item>黏土</item>
         <item>霓虹</item>
-        <item>蓝图</item>
-        <item>纸艺</item>
-        <item>像素</item>
+        <item>藍圖</item>
+        <item>紙藝</item>
+        <item>畫素</item>
         <item>日落</item>
-        <item>极光</item>
+        <item>極光</item>
         <item>金色</item>
         <item>Monet</item>
     </string-array>
     <string-array name="theme_color_labels">
-        <item>系统</item>
-        <item>蓝色</item>
+        <item>系統</item>
+        <item>藍色</item>
         <item>青色</item>
-        <item>绿色</item>
-        <item>黄色</item>
+        <item>綠色</item>
+        <item>黃色</item>
         <item>橙色</item>
-        <item>红色</item>
+        <item>紅色</item>
         <item>粉色</item>
         <item>紫色</item>
-        <item>靛蓝</item>
+        <item>靛藍</item>
         <item>棕色</item>
     </string-array>
     <string-array name="theme_style_labels">
-        <item>色调点缀</item>
-        <item>鲜艳</item>
-        <item>表现力</item>
+        <item>色調點綴</item>
+        <item>鮮豔</item>
+        <item>表現力</item>
         <item>中性</item>
-        <item>单色</item>
+        <item>單色</item>
         <item>保真</item>
-        <item>内容</item>
+        <item>內容</item>
         <item>彩虹</item>
         <item>水果沙拉</item>
     </string-array>

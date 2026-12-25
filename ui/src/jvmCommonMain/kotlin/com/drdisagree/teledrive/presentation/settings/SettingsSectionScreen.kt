@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.permissions.PermissionChecker
 import com.drdisagree.teledrive.core.telegram.TelegramConnectionState
 import com.drdisagree.teledrive.domain.model.AppLanguage
 import com.drdisagree.teledrive.domain.model.AppTheme
@@ -67,9 +72,12 @@ import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.platform.LocalFolderPicker
 import com.drdisagree.teledrive.presentation.platform.LocalLauncherIconOptions
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
+import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.platform.LocalStandardFolders
+import com.drdisagree.teledrive.presentation.platform.LocalSystemScreens
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.resources.Res
+import org.koin.compose.koinInject
 import com.drdisagree.teledrive.resources.backup_folder_remove_message
 import com.drdisagree.teledrive.resources.backup_folder_subtitle
 import com.drdisagree.teledrive.resources.backup_interval_labels
@@ -329,6 +337,8 @@ fun SettingsSectionScreen(
                     SettingsSectionType.SECURITY -> SecuritySection(state, viewModel)
                     SettingsSectionType.APPEARANCE -> AppearanceSection(state, viewModel)
                     SettingsSectionType.PLAYBACK -> PlaybackSection(state, viewModel)
+                    SettingsSectionType.MIMI -> LocalPlatformScreens.current.MimiSettings()
+                    SettingsSectionType.REMOTE -> LocalPlatformScreens.current.RemoteKeySettings()
                     SettingsSectionType.NOTIFICATIONS -> NotificationsSection(state, viewModel)
                     SettingsSectionType.ADVANCED -> AdvancedSection(
                         state = state,
@@ -616,6 +626,55 @@ private fun BackupSection(
 
     val standardFolders = LocalStandardFolders.current
     val standardPaths = standardFolders.map { it.path }.toSet()
+    val systemScreens = LocalSystemScreens.current
+    // 標準影視與自訂資料夾只要在 Android/data、Android/obb 內都受限，
+    // 一律經 Shizuku 讀取並顯示授權入口。
+    val nekogramFolderSelected = backupFolders.any { path ->
+        val normalized = path.replace('\\', '/')
+        normalized.contains("/Android/data/") || normalized.endsWith("/Android/data") ||
+            normalized.contains("/Android/obb/") || normalized.endsWith("/Android/obb")
+    }
+    // 授權狀態即時偵測：從系統授權頁返回（ON_RESUME）時重新檢查，
+    // 已授權就不再顯示警告，並自動觸發一次備份掃描。
+    val permissionChecker = koinInject<PermissionChecker>()
+    var allFilesGranted by remember { mutableStateOf(permissionChecker.hasAllFilesAccess()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, nekogramFolderSelected) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = permissionChecker.hasAllFilesAccess()
+                if (granted && !allFilesGranted && nekogramFolderSelected) {
+                    viewModel.scanBackupNow()
+                }
+                allFilesGranted = granted
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    if (nekogramFolderSelected) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.errorContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "影視資料夾在 Nekogram 的 Android/data 目錄內，" +
+                        "Android 系統限制其他 App 讀取此目錄，「所有檔案存取」也讀不到。" +
+                        "請啟動 Shizuku 並在掃描時授權本 App，備份會經 Shizuku 讀取。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+                TextButton(onClick = { viewModel.scanBackupNow() }) {
+                    Text("立即掃描備份（授權 Shizuku）")
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
     val customFolders = backupFolders.filterNot { it in standardPaths }
     SettingsGroup {
         standardFolders.forEach { folder ->

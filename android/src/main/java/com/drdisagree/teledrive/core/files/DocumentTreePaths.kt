@@ -30,7 +30,12 @@ object DocumentTreePaths {
         } ?: return null
 
         val path = if (relativePath.isEmpty()) root else "$root/$relativePath"
-        return path.takeIf { File(it).isDirectory }
+        // Android/data 下 File.isDirectory 恆為 false（系統限制），
+        // 但使用者已在 SAF 明確選取，路徑本身有效，後續經 Shizuku 讀取。
+        return path.takeIf {
+            File(it).isDirectory || relativePath.startsWith("Android/data/") ||
+                relativePath.startsWith("Android/obb/")
+        }
     }
 
     fun documentToFilePath(context: Context, uri: Uri): String? =

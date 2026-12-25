@@ -399,6 +399,7 @@ private const val UNFILED_ALBUM_KEY = "__unfiled__"
 fun GalleryScreen(
     onOpenFile: (String, PreviewSequence) -> Unit,
     onOpenAlbum: (MediaAlbum) -> Unit = {},
+    onOpenLocalMedia: (path: String, title: String, mimeType: String) -> Unit = { _, _, _ -> },
     onBack: (() -> Unit)? = null,
     viewModel: GalleryViewModel = koinViewModel()
 ) {
@@ -810,7 +811,7 @@ fun GalleryScreen(
                                 }
                             },
                             actions = {
-                                val showSort = state.isAlbumView || state.tab != GalleryTab.ALBUMS
+                                val showSort = state.isAlbumView || (state.tab != GalleryTab.ALBUMS && state.tab != GalleryTab.LOCAL)
                                 val showRefresh = !LocalPlatformCapabilities.current.supportsPullToRefresh
                                 if (showRefresh || showSort) {
                                     GlassToolbarItem {
@@ -867,6 +868,15 @@ fun GalleryScreen(
                     .fillMaxSize()
                     .nestedScroll(tabScrollConnection)
             ) {
+                if (state.tab == GalleryTab.LOCAL && !state.isAlbumView) {
+                    LocalVideosContent(
+                        topPadding = contentTop,
+                        bottomPadding = padding.calculateBottomPadding() +
+                                LocalBottomBarInset.current,
+                        onOpenLocalMedia = onOpenLocalMedia
+                    )
+                    return@Box
+                }
                 if (state.tab == GalleryTab.ALBUMS && !state.isAlbumView) {
                     if (!state.loaded) {
                         CollectionSkeleton(

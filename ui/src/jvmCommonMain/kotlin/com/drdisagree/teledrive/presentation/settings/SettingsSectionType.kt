@@ -5,12 +5,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.drdisagree.teledrive.resources.Res
@@ -30,6 +32,10 @@ import com.drdisagree.teledrive.resources.settings_section_permissions_subtitle
 import com.drdisagree.teledrive.resources.settings_section_permissions_title
 import com.drdisagree.teledrive.resources.settings_section_playback_subtitle
 import com.drdisagree.teledrive.resources.settings_section_playback_title
+import com.drdisagree.teledrive.resources.settings_section_mimi_subtitle
+import com.drdisagree.teledrive.resources.settings_section_mimi_title
+import com.drdisagree.teledrive.resources.settings_section_remote_subtitle
+import com.drdisagree.teledrive.resources.settings_section_remote_title
 import com.drdisagree.teledrive.resources.settings_section_security_subtitle
 import com.drdisagree.teledrive.resources.settings_section_security_title
 import com.drdisagree.teledrive.resources.settings_section_storage_subtitle
@@ -74,6 +80,16 @@ enum class SettingsSectionType(
         Res.string.settings_section_playback_title,
         Res.string.settings_section_playback_subtitle,
         Icons.Filled.PlayCircle
+    ),
+    MIMI(
+        Res.string.settings_section_mimi_title,
+        Res.string.settings_section_mimi_subtitle,
+        Icons.Filled.Translate
+    ),
+    REMOTE(
+        Res.string.settings_section_remote_title,
+        Res.string.settings_section_remote_subtitle,
+        Icons.Filled.Keyboard
     ),
     NOTIFICATIONS(
         Res.string.settings_section_notifications_title,

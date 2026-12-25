@@ -691,6 +691,47 @@ class DesktopTelegramClient(
             }
     }
 
+    override suspend fun listJoinedChannels(): List<JoinedChannel> {
+        awaitAuthorized()
+        val candidates = LinkedHashSet<Long>()
+        for (chatList in listOf(TdApi.ChatListMain(), TdApi.ChatListArchive())) {
+            loadEveryChat(chatList)
+            runCatchingCancellable { send(TdApi.GetChats(chatList, CHAT_LIST_LIMIT)) }
+                .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        }
+        val channels = candidates.mapNotNull { chatId ->
+            runCatchingCancellable {
+                val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
+                val type = chat.type as? TdApi.ChatTypeSupergroup
+                    ?: return@runCatchingCancellable null
+                // TeleDrive storage drives have their own screen.
+                if (isDriveTitle(chat.title)) return@runCatchingCancellable null
+                val supergroup = runCatchingCancellable {
+                    send<TdApi.Supergroup>(TdApi.GetSupergroup(type.supergroupId))
+                }.getOrNull()
+                val status = supergroup?.status
+                if (status is TdApi.ChatMemberStatusLeft ||
+                    status is TdApi.ChatMemberStatusBanned
+                ) {
+                    return@runCatchingCancellable null
+                }
+                JoinedChannel(
+                    chatId = chatId,
+                    title = chat.title,
+                    isChannel = type.isChannel,
+                    username = supergroup?.usernames?.activeUsernames?.firstOrNull(),
+                    photoPath = chat.photo?.small?.local?.path?.takeIf { it.isNotEmpty() },
+                    memberCount = supergroup?.memberCount ?: 0
+                )
+            }.getOrNull()
+        }
+        SafeLog.d(TAG, "Joined channels/supergroups: ${channels.size}")
+        return channels.sortedWith(
+            compareByDescending<JoinedChannel> { it.isChannel }
+                .thenBy { it.title.lowercase() }
+        )
+    }
+
     private suspend fun validateCandidates(candidates: Set<Long>): List<StorageChannel> =
         candidates.mapNotNull { chatId ->
             runCatchingCancellable {
@@ -1096,14 +1137,37 @@ class DesktopTelegramClient(
         return document.minithumbnail?.data
     }
 
-    private suspend fun remoteFile(remoteFileId: String): TdApi.File = try {
-        send(TdApi.GetRemoteFile(remoteFileId, TdApi.FileTypeDocument()))
-    } catch (documentFailure: TelegramException) {
-        try {
-            send(TdApi.GetRemoteFile(remoteFileId, TdApi.FileTypePhoto()))
-        } catch (_: TelegramException) {
-            throw documentFailure
+    /**
+     * Channel videos/audio/animations are not documents: resolving them as
+     * FileTypeDocument (the old code, with only a Photo fallback) either
+     * throws or yields a file entry with unknown size, so the stream
+     * DataSource reported length 0 and ExoPlayer failed every such video
+     * with PARSING_CONTAINER_UNSUPPORTED. Try each plausible type and keep
+     * the first entry that knows its size; documents keep working because
+     * they are tried first.
+     */
+    private suspend fun remoteFile(remoteFileId: String): TdApi.File {
+        val types = listOf(
+            TdApi.FileTypeDocument(),
+            TdApi.FileTypeVideo(),
+            TdApi.FileTypeAudio(),
+            TdApi.FileTypeAnimation(),
+            TdApi.FileTypePhoto()
+        )
+        var firstResolved: TdApi.File? = null
+        var firstFailure: TelegramException? = null
+        for (type in types) {
+            val file = try {
+                send<TdApi.File>(TdApi.GetRemoteFile(remoteFileId, type))
+            } catch (failure: TelegramException) {
+                if (firstFailure == null) firstFailure = failure
+                continue
+            }
+            if (file.size > 0 || file.expectedSize > 0) return file
+            if (firstResolved == null) firstResolved = file
         }
+        return firstResolved ?: throw (firstFailure
+            ?: TelegramException(0, "Could not resolve remote file"))
     }
 
     override suspend fun resolveFile(remoteFileId: String): TelegramFileInfo =
@@ -1322,6 +1386,7 @@ class DesktopTelegramClient(
             fileName = body.audio.fileName,
             mimeType = body.audio.mimeType,
             caption = body.caption?.text.orEmpty(),
+            durationSeconds = body.audio.duration,
             miniThumbnail = body.audio.albumCoverMinithumbnail?.data
         )
 
@@ -1330,6 +1395,7 @@ class DesktopTelegramClient(
             fileName = body.video.fileName,
             mimeType = body.video.mimeType,
             caption = body.caption?.text.orEmpty(),
+            durationSeconds = body.video.duration,
             miniThumbnail = body.video.minithumbnail?.data
         )
 
@@ -1351,7 +1417,8 @@ class DesktopTelegramClient(
         fileName: String,
         mimeType: String,
         caption: String,
-        miniThumbnail: ByteArray?
+        miniThumbnail: ByteArray?,
+        durationSeconds: Int = 0
     ): RemoteDocument? {
         val remote = file.remote ?: return null
         if (remote.id.isNullOrEmpty()) return null
@@ -1365,6 +1432,7 @@ class DesktopTelegramClient(
             sizeBytes = file.size,
             caption = caption,
             dateSeconds = date,
+            durationSeconds = durationSeconds,
             miniThumbnail = miniThumbnail
         )
     }

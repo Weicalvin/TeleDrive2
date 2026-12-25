@@ -74,6 +74,28 @@
     <string name="nav_gallery">Gallery</string>
     <string name="nav_home">Home</string>
     <string name="nav_settings">Settings</string>
+    <string name="nav_channels">Channels</string>
+    <string name="nav_network">Network</string>
+    <string name="nav_playlist">Playlists</string>
+    <string name="joined_channels_title">Joined channels</string>
+    <string name="joined_channels_empty">No joined channels or groups yet</string>
+    <string name="joined_channels_empty_desc">Channels and supergroups you joined in Telegram will appear here.</string>
+    <string name="joined_channels_load_failed">Could not load channels. Check the connection and retry.</string>
+    <string name="joined_channels_channel">Channel</string>
+    <string name="joined_channels_supergroup">Group</string>
+    <string name="joined_channels_members">%1$d members</string>
+    <string name="channel_category_all">All files</string>
+    <string name="channel_category_video">Videos</string>
+    <string name="channel_category_audio">Audio</string>
+    <string name="channel_category_image">Images</string>
+    <string name="channel_category_document">Documents</string>
+    <string name="channel_files_empty">No files in this category yet</string>
+    <string name="channel_files_load_more">Load more</string>
+    <string name="channel_media_unsupported">This file type cannot be played here yet.</string>
+    <string name="joined_channels_search_channels">Search channels</string>
+    <string name="channel_files_search">Search files in this channel</string>
+    <string name="channel_sort_date">Date</string>
+    <string name="channel_sort_duration">Duration</string>
 
     <!-- Shared labels and dialogs -->
     <string name="common_loading">Loading</string>
@@ -437,6 +459,12 @@
     <string name="gallery_tab_photos">Photos</string>
     <string name="gallery_tab_videos">Videos</string>
     <string name="gallery_title">Gallery</string>
+    <string name="gallery_tab_local">Local</string>
+    <string name="local_videos_empty">No local videos found. Videos in Download/TeleDrive-staging and Download/TeleDrive appear here.</string>
+    <string name="local_videos_permission">Storage permission is needed to scan local videos.</string>
+    <string name="local_videos_grant">Grant permission</string>
+    <string name="local_videos_unsupported">Local videos are only available on Android.</string>
+    <string name="local_videos_failed">Could not scan local videos: %1$s</string>
 
     <!-- Preview -->
     <string name="preview_add_favorites">Add to favorites</string>
@@ -633,6 +661,10 @@
     <string name="settings_section_permissions_title">Permissions</string>
     <string name="settings_section_playback_subtitle">Streaming, background audio</string>
     <string name="settings_section_playback_title">Playback</string>
+    <string name="settings_section_remote_subtitle">Single, double and long-press actions</string>
+    <string name="settings_section_mimi_subtitle">Provider, API key, model and subtitle style</string>
+    <string name="settings_section_mimi_title">MIMI live translation</string>
+    <string name="settings_section_remote_title">Bluetooth remote</string>
     <string name="settings_section_security_subtitle">App lock, encryption</string>
     <string name="settings_section_security_title">Security</string>
     <string name="settings_section_storage_subtitle">Cache, trash auto-clear</string>
@@ -905,7 +937,7 @@
     <!-- Folder Picker -->
     <string name="picker_folder_create_failed">Failed to create folder</string>
     <string name="picker_folder_unreadable">Cannot read folder contents</string>
-    <string name="picker_folder_unreadable_hint">Grant All files access in Settings or use the system SAF picker below.</string>
+    <string name="picker_folder_unreadable_hint">Android/data folders cannot be read even with All files access or SAF. Start Shizuku and authorize this app to browse them.</string>
     <string name="picker_internal_storage">Internal Storage</string>
     <string name="picker_select_this_folder">Select this folder</string>
     <string name="picker_title_select_folder">Select Folder</string>

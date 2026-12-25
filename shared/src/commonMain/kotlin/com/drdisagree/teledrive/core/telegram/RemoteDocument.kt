@@ -11,6 +11,8 @@ data class RemoteDocument(
     val sizeBytes: Long,
     val caption: String,
     val dateSeconds: Int,
+    /** Video/audio length in seconds; 0 when unknown or not applicable. */
+    val durationSeconds: Int = 0,
     val miniThumbnail: ByteArray? = null
 ) {
     override fun equals(other: Any?): Boolean =

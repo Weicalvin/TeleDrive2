@@ -44,7 +44,11 @@ fun ProvideTvFocus(content: @Composable () -> Unit) {
 fun rememberIsTv(): Boolean {
     val context = LocalContext.current
     return remember(context) {
-        context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+        // Oculus Go has no leanback feature but also no touchscreen: its
+        // controller is a D-pad, so it needs the same focus ring and
+        // focus-first navigation as Android TV.
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+                !context.packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
     }
 }
 

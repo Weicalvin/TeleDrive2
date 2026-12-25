@@ -7,6 +7,7 @@ import org.koin.dsl.module
 
 val filesModule = module {
     singleOf(::AndroidStoragePaths) bind AppStoragePaths::class
+    singleOf(::AndroidRestrictedFolderStager) bind RestrictedFolderStager::class
     singleOf(::MediaStoreDownloadWriter) bind DownloadWriter::class
     singleOf(::AndroidFileImporter) bind FileImporter::class
     singleOf(::MediaStoreLocalCopyDeleter) bind LocalCopyDeleter::class

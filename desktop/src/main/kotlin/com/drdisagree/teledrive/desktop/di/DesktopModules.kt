@@ -16,6 +16,8 @@ import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
 import com.drdisagree.teledrive.core.dispatchers.DefaultDispatcherProvider
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.files.AppStoragePaths
+import com.drdisagree.teledrive.core.files.NoOpRestrictedFolderStager
+import com.drdisagree.teledrive.core.files.RestrictedFolderStager
 import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
@@ -56,6 +58,7 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_15_16
 import com.drdisagree.teledrive.data.local.database.MIGRATION_16_17
 import com.drdisagree.teledrive.data.local.database.MIGRATION_17_18
 import com.drdisagree.teledrive.data.local.database.MIGRATION_18_19
+import com.drdisagree.teledrive.data.local.database.MIGRATION_19_20
 import com.drdisagree.teledrive.data.local.database.MIGRATION_1_2
 import com.drdisagree.teledrive.data.local.database.MIGRATION_2_3
 import com.drdisagree.teledrive.data.local.database.MIGRATION_3_4
@@ -124,6 +127,7 @@ val desktopModule = module {
     )
 
     singleOf(::DesktopStoragePaths) bind AppStoragePaths::class
+    single<RestrictedFolderStager> { NoOpRestrictedFolderStager }
     single<CredentialCipher> {
         val os = System.getProperty("os.name").orEmpty().lowercase()
         if (os.contains("win")) DpapiCredentialCipher() else LocalKeyCredentialCipher(get())
@@ -202,7 +206,8 @@ val desktopModule = module {
                 MIGRATION_15_16,
                 MIGRATION_16_17,
                 MIGRATION_17_18,
-                MIGRATION_18_19
+                MIGRATION_18_19,
+                MIGRATION_19_20
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

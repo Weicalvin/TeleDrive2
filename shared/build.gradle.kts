@@ -15,7 +15,7 @@ kotlin {
     android {
         namespace = "com.drdisagree.teledrive.shared"
         compileSdk = 37
-        minSdk = 26
+        minSdk = 25
     }
 
     jvm("desktop")

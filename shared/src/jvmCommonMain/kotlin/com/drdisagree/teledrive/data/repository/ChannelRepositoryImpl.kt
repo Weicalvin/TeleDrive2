@@ -250,13 +250,39 @@ class ChannelRepositoryImpl(
     override suspend fun backupFolders(chatId: Long): Set<String> {
         val row = channelDao.byId(chatId) ?: return emptySet()
         val stored = row.backupFolders.toFolderSet()
-        if (stored.isNotEmpty()) return stored
+        if (stored.isNotEmpty()) return migrateLegacyMoviesFolder(chatId, stored)
 
         val legacy = settingsRepository.preferences.first().backupFolders
         if (legacy.isEmpty()) return emptySet()
-        setBackupFolders(chatId, legacy)
-        SafeLog.d(TAG, "Adopted ${legacy.size} backup folders from device settings")
-        return legacy
+        val migrated = migrateLegacyMoviesFolder(chatId, legacy)
+        setBackupFolders(chatId, migrated)
+        SafeLog.d(TAG, "Adopted ${migrated.size} backup folders from device settings")
+        return migrated
+    }
+
+    /**
+     * 影視備份資料夾已改為 Nekogram 的 Telegram Video 路徑；舊版儲存的
+     * /storage/emulated/0/Movies 選擇自動遷移，暫停狀態一併保留，
+     * 之後備份掃描的就是新路徑。
+     */
+    private suspend fun migrateLegacyMoviesFolder(
+        chatId: Long,
+        folders: Set<String>
+    ): Set<String> {
+        val legacyPaths = folders.filter {
+            it.trimEnd('/') == LEGACY_MOVIES_PATH
+        }
+        if (legacyPaths.isEmpty()) return folders
+        val wasPaused = pausedBackupFolders(chatId).any {
+            it.trimEnd('/') == LEGACY_MOVIES_PATH
+        }
+        val migrated = (folders - legacyPaths.toSet()) + NEKOGRAM_TELEGRAM_VIDEO_PATH
+        setBackupFolders(chatId, migrated)
+        if (wasPaused) {
+            setBackupFolderPaused(chatId, NEKOGRAM_TELEGRAM_VIDEO_PATH, paused = true)
+        }
+        SafeLog.d(TAG, "Migrated legacy Movies backup folder to Nekogram path")
+        return migrated
     }
 
     override suspend fun setBackupFolders(chatId: Long, folders: Set<String>) {
@@ -355,5 +381,7 @@ class ChannelRepositoryImpl(
         const val DISCOVERY_ATTEMPTS = 4
         const val DISCOVERY_RETRY_MS = 1_500L
         const val FOLDER_SEPARATOR = "\n"
+        const val LEGACY_MOVIES_PATH = "/storage/emulated/0/Movies"
+        const val NEKOGRAM_TELEGRAM_VIDEO_PATH = "/storage/emulated/0/Android/data/tw.nekomimi.nekogram/files/Telegram/Telegram Video"
     }
 }

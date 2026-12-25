@@ -14,13 +14,31 @@ sealed interface PreviewContent {
     /** [model] is a file path or a ByteArray, both renderable by Coil. */
     data class Image(val model: Any) : PreviewContent
 
-    data class LocalMedia(val path: String, val isAudio: Boolean) : PreviewContent
+    data class LocalMedia(
+        val path: String,
+        val isAudio: Boolean,
+        val mimeType: String = ""
+    ) : PreviewContent
+
+    /** Network media URL: http/https/ftp/sftp/smb. [authHeader] is a
+     *  ready-made Authorization header value for http/https. */
+    data class NetworkMedia(
+        val url: String,
+        val isAudio: Boolean,
+        val mimeType: String = "",
+        val authHeader: String = ""
+    ) : PreviewContent
 
     data class StreamedMedia(
         val remoteFileId: String,
         val isAudio: Boolean,
         val parts: List<MediaPart> = emptyList(),
-        val encrypted: Boolean = false
+        val encrypted: Boolean = false,
+        /** Container hint for extractor selection; empty when unknown. */
+        val mimeType: String = "",
+        /** Source message, used to refresh an expired file reference. */
+        val chatId: Long = 0L,
+        val messageId: Long = 0L
     ) : PreviewContent
 
     data class Pdf(val path: String) : PreviewContent

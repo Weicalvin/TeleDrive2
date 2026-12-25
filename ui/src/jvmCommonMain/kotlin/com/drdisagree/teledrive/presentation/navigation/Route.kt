@@ -54,6 +54,28 @@ sealed interface Route {
     @Serializable
     data object Channels : Route
 
+    /** Joined Telegram channels/supergroups (bottom navigation tab). */
+    @Serializable
+    data object JoinedChannels : Route
+
+    /** Plays one media message from a joined channel, streamed via TDLib. */
+    @Serializable
+    data class ChannelMedia(
+        val chatId: Long,
+        val messageId: Long,
+        val remoteFileId: String,
+        val title: String,
+        val mimeType: String
+    ) : Route
+
+    /** Plays one local device video file. */
+    @Serializable
+    data class LocalMedia(
+        val path: String,
+        val title: String,
+        val mimeType: String
+    ) : Route
+
     @Serializable
     data class NoteEditor(
         val fileId: String? = null,
@@ -64,6 +86,22 @@ sealed interface Route {
 
     @Serializable
     data class Collection(val type: String) : Route
+
+    /** Network resources: DLNA / FTP / WebDAV / SMB / SFTP servers. */
+    @Serializable
+    data object Network : Route
+
+    /** Playlists: favorites, URL, recent, custom lists. */
+    @Serializable
+    data object Playlist : Route
+
+    /** Plays one network media URL (http/https/ftp/sftp/smb). */
+    @Serializable
+    data class NetworkMedia(
+        val url: String,
+        val title: String,
+        val mimeType: String
+    ) : Route
 
     @Serializable
     data object Settings : Route

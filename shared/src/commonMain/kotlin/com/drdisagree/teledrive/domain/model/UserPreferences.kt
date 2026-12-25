@@ -35,7 +35,7 @@ data class UserPreferences(
     val pureBlack: Boolean = false,
     val liquidGlass: Boolean = false,
     val liquidGlassBatterySaver: Boolean = true,
-    val viewMode: ViewMode = ViewMode.GRID,
+    val viewMode: ViewMode = ViewMode.LIST,
     val gridSize: Int = 3,
     val galleryViewMode: ViewMode = ViewMode.GRID,
     val galleryGridSize: Int = 3,
