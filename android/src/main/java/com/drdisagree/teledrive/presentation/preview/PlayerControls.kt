@@ -129,7 +129,11 @@ import kotlin.time.Duration.Companion.milliseconds
  * Not the Media3 controller: it ignores window insets, leaves no side padding and anchors its popup
  * to the top.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class
+)
 @Composable
 fun PlayerControls(
     player: Player,
