@@ -6,14 +6,12 @@ import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Lan
-import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Lan
-import androidx.compose.material.icons.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,12 +44,12 @@ enum class TopLevelDestination(
         Icons.Outlined.Campaign,
         Icons.Filled.Campaign
     ),
-    NETWORK(Route.Network, Res.string.nav_network, Icons.Outlined.Lan, Icons.Filled.Lan),
+    NETWORK(Route.Network, Res.string.nav_network, Icons.Filled.NetworkCheck, Icons.Filled.NetworkCheck),
     PLAYLIST(
         Route.Playlist,
         Res.string.nav_playlist,
-        Icons.Outlined.QueueMusic,
-        Icons.Filled.QueueMusic
+        Icons.Filled.MusicNote,
+        Icons.Filled.MusicNote
     ),
     SETTINGS(Route.Settings, Res.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
 }
