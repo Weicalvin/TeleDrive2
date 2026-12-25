@@ -146,13 +146,13 @@ class MainActivity : FragmentActivity() {
         val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
         val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
         if ((hatX != 0f || hatY != 0f) && shouldInvertDirection(event.device)) {
-            val props = arrayOfNulls<MotionEvent.PointerProperties>(event.pointerCount)
-            val coords = arrayOfNulls<MotionEvent.PointerCoords>(event.pointerCount)
-            for (i in 0 until event.pointerCount) {
-                props[i] = MotionEvent.PointerProperties().also {
+            val props = Array(event.pointerCount) { i ->
+                MotionEvent.PointerProperties().also {
                     event.getPointerProperties(i, it)
                 }
-                coords[i] = MotionEvent.PointerCoords().also {
+            }
+            val coords = Array(event.pointerCount) { i ->
+                MotionEvent.PointerCoords().also {
                     event.getPointerCoords(i, it)
                     it.setAxisValue(MotionEvent.AXIS_HAT_X, -hatX)
                     it.setAxisValue(MotionEvent.AXIS_HAT_Y, -hatY)
