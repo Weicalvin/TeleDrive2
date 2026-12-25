@@ -74,6 +74,21 @@ fun RemoteKeySettingsScreen() {
     }
 
     LaunchedEffect(learning) {
+        if (learning) {
+            withFrameNanos { }
+            runCatching { learnFocus.requestFocus() }
+        }
+    }
+
+    // No verticalScroll here: the settings section screen already scrolls,
+    // and a nested scrollable Column gets infinite height constraints and
+    // crashes on open.
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -104,21 +119,7 @@ fun RemoteKeySettingsScreen() {
             )
         }
 
-        if (learning) {
-            withFrameNanos { }
-            runCatching { learnFocus.requestFocus() }
-        }
-    }
 
-    // No verticalScroll here: the settings section screen already scrolls,
-    // and a nested scrollable Column gets infinite height constraints and
-    // crashes on open.
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
         Text(
             text = "自定義藍芽遙控器每個按鈕的單擊、雙擊、長按動作，只在播放器畫面生效。" +
                     "未繫結的按鈕維持預設行為；控制列顯示時方向鍵優先移動焦點，" +

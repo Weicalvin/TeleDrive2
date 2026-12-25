@@ -162,7 +162,7 @@ class MainActivity : FragmentActivity() {
                 event.downTime, event.eventTime, event.action, event.pointerCount,
                 props, coords, event.metaState, event.buttonState,
                 event.xPrecision, event.yPrecision, event.deviceId,
-                event.edgeFlags, event.source
+                event.edgeFlags, event.source, event.flags
             )
             val handled = super.dispatchGenericMotionEvent(copy)
             copy.recycle()
