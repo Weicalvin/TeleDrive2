@@ -748,6 +748,7 @@ private fun PreviewPage(
         )
 
         is PreviewContent.LocalMedia,
+        is PreviewContent.NetworkMedia,
         is PreviewContent.StreamedMedia ->
             MediaPlayer(
                 content = content,

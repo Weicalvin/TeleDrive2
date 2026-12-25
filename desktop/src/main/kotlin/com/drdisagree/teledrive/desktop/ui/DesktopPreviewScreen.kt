@@ -649,6 +649,13 @@ private fun PreviewPane(
                 )
             }
 
+            is PreviewContent.NetworkMedia -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("網路影片播放僅在 Android 版提供。")
+            }
+
             is PreviewContent.Pdf -> DesktopPdfPreview(path = current.path) {
                 OpenExternallyState(
                     icon = Icons.Filled.PictureAsPdf,
