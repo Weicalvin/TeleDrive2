@@ -752,7 +752,7 @@ private suspend fun scanLanPorts(
     )
     val semaphore = Semaphore(64)
     val total = 254 * ports.size
-    var done = 0
+    val done = java.util.concurrent.atomic.AtomicInteger(0)
     val found = coroutineScope {
         (1..254).flatMap { hostPart ->
             val host = "$prefix.$hostPart"
@@ -765,11 +765,9 @@ private suspend fun scanLanPorts(
                                 true
                             }
                         }.getOrDefault(false)
-                        synchronized(this@withContext) {
-                            done++
-                            if (done % 200 == 0 || done == total) {
-                                onProgress("掃描中：區域網路 $done/$total…")
-                            }
+                        val finished = done.incrementAndGet()
+                        if (finished % 200 == 0 || finished == total) {
+                            onProgress("掃描中：區域網路 $finished/$total…")
                         }
                         if (open) {
                             NetworkServer(
