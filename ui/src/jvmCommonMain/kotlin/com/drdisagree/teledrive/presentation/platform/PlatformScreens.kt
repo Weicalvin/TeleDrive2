@@ -34,6 +34,23 @@ interface PlatformScreens {
         mimeType: String,
         onBack: () -> Unit
     )
+
+    /** Network resources page (DLNA/FTP/WebDAV/SMB/SFTP). */
+    @Composable
+    fun Network(onOpenMedia: (url: String, title: String, mimeType: String) -> Unit)
+
+    /** Playlists page (favorites/URL/recent/custom). */
+    @Composable
+    fun Playlist(onOpenMedia: (url: String, title: String, mimeType: String) -> Unit)
+
+    /** Plays one network media URL. */
+    @Composable
+    fun NetworkMedia(
+        url: String,
+        title: String,
+        mimeType: String,
+        onBack: () -> Unit
+    )
 }
 
 val LocalPlatformScreens = staticCompositionLocalOf<PlatformScreens> {

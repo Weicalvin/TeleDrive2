@@ -20,6 +20,15 @@ sealed interface PreviewContent {
         val mimeType: String = ""
     ) : PreviewContent
 
+    /** Network media URL: http/https/ftp/sftp/smb. [authHeader] is a
+     *  ready-made Authorization header value for http/https. */
+    data class NetworkMedia(
+        val url: String,
+        val isAudio: Boolean,
+        val mimeType: String = "",
+        val authHeader: String = ""
+    ) : PreviewContent
+
     data class StreamedMedia(
         val remoteFileId: String,
         val isAudio: Boolean,

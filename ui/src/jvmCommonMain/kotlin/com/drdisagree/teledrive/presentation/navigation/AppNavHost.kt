@@ -267,6 +267,33 @@ fun AppNavHost(
                 onBack = { navController.popBackStackOnce() }
             )
         }
+        composable<Route.Network> {
+            UnderBottomBar {
+                LocalPlatformScreens.current.Network(
+                    onOpenMedia = { url, title, mimeType ->
+                        navController.navigateOnce(Route.NetworkMedia(url, title, mimeType))
+                    }
+                )
+            }
+        }
+        composable<Route.Playlist> {
+            UnderBottomBar {
+                LocalPlatformScreens.current.Playlist(
+                    onOpenMedia = { url, title, mimeType ->
+                        navController.navigateOnce(Route.NetworkMedia(url, title, mimeType))
+                    }
+                )
+            }
+        }
+        composable<Route.NetworkMedia> { entry ->
+            val route = entry.toRoute<Route.NetworkMedia>()
+            LocalPlatformScreens.current.NetworkMedia(
+                url = route.url,
+                title = route.title,
+                mimeType = route.mimeType,
+                onBack = { navController.popBackStackOnce() }
+            )
+        }
         composable<Route.Trash> {
             TrashScreen(onBack = { navController.popBackStackOnce() })
         }

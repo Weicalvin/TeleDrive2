@@ -87,6 +87,22 @@ sealed interface Route {
     @Serializable
     data class Collection(val type: String) : Route
 
+    /** Network resources: DLNA / FTP / WebDAV / SMB / SFTP servers. */
+    @Serializable
+    data object Network : Route
+
+    /** Playlists: favorites, URL, recent, custom lists. */
+    @Serializable
+    data object Playlist : Route
+
+    /** Plays one network media URL (http/https/ftp/sftp/smb). */
+    @Serializable
+    data class NetworkMedia(
+        val url: String,
+        val title: String,
+        val mimeType: String
+    ) : Route
+
     @Serializable
     data object Settings : Route
 

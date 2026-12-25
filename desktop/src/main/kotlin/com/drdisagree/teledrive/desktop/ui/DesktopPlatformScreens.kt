@@ -74,4 +74,35 @@ object DesktopPlatformScreens : PlatformScreens {
             }
         }
     }
+
+    @Composable
+    override fun Network(onOpenMedia: (String, String, String) -> Unit) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("網路資源僅在 Android 版提供。")
+        }
+    }
+
+    @Composable
+    override fun Playlist(onOpenMedia: (String, String, String) -> Unit) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("播放清單僅在 Android 版提供。")
+        }
+    }
+
+    @Composable
+    override fun NetworkMedia(
+        url: String,
+        title: String,
+        mimeType: String,
+        onBack: () -> Unit
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("網路影片播放僅在 Android 版提供。")
+                Button(onClick = onBack, modifier = Modifier.padding(top = 16.dp)) {
+                    Text(stringResource(Res.string.common_back))
+                }
+            }
+        }
+    }
 }

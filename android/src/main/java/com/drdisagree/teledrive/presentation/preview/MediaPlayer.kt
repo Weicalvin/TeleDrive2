@@ -84,7 +84,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.drdisagree.teledrive.core.media.NetworkDataSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorsFactory
@@ -219,7 +221,7 @@ fun MediaPlayer(
         if (sbsEnabled) sbsHintVisible = true
     }
     fun adjustSbsParallax(deltaPercent: Int) {
-        sbsParallaxPercent = (sbsParallaxPercent + deltaPercent).coerceIn(-8, 8)
+        sbsParallaxPercent = (sbsParallaxPercent + deltaPercent).coerceIn(-16, 16)
         sbsStore.parallaxPercent = sbsParallaxPercent
         sbsHintVisible = true
     }
@@ -405,6 +407,37 @@ fun MediaPlayer(
                     )
                 }
 
+                is PreviewContent.NetworkMedia -> {
+                    val extension = containerExtension(title, content.mimeType)
+                    val factory = if (content.url.startsWith("http://") ||
+                        content.url.startsWith("https://")
+                    ) {
+                        DefaultHttpDataSource.Factory()
+                            .setUserAgent("TeleDrive")
+                            .setAllowCrossProtocolRedirects(true)
+                            .apply {
+                                if (content.authHeader.isNotBlank()) {
+                                    setDefaultRequestProperties(
+                                        mapOf("Authorization" to content.authHeader)
+                                    )
+                                }
+                            }
+                    } else {
+                        NetworkDataSourceFactory()
+                    }
+                    val source = ProgressiveMediaSource.Factory(
+                        factory,
+                        extractorsFactory(extension, content.mimeType)
+                    ).createMediaSource(
+                        mediaItem(
+                            uri = Uri.parse(content.url),
+                            title = title,
+                            mimeType = content.mimeType
+                        )
+                    )
+                    setMediaSource(source)
+                }
+
                 is PreviewContent.StreamedMedia -> {
                     val factory = if (content.parts.isNotEmpty()) {
                         dataSourceFactory.createParted(
@@ -468,6 +501,7 @@ fun MediaPlayer(
 
     val audioOnly = when (content) {
         is PreviewContent.LocalMedia -> content.isAudio
+        is PreviewContent.NetworkMedia -> content.isAudio
         is PreviewContent.StreamedMedia -> content.isAudio
         else -> false
     }
@@ -726,11 +760,11 @@ fun MediaPlayer(
             }
             RemoteAction.PARALLAX_UP -> {
                 adjustSbsParallax(1)
-                if (!sbsActive) remoteToast("3D 視差 $sbsParallaxPercent%")
+                if (!sbsActive) remoteToast("3D 深度 $sbsParallaxPercent%")
             }
             RemoteAction.PARALLAX_DOWN -> {
                 adjustSbsParallax(-1)
-                if (!sbsActive) remoteToast("3D 視差 $sbsParallaxPercent%")
+                if (!sbsActive) remoteToast("3D 深度 $sbsParallaxPercent%")
             }
             RemoteAction.SWAP_EYES -> {
                 sbsSwapEyes = !sbsSwapEyes
@@ -1052,7 +1086,7 @@ fun MediaPlayer(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "3D 視差 $sbsParallaxPercent%" +
+                            text = "3D 深度 $sbsParallaxPercent%" +
                                 (if (sbsSwapEyes) "（左右眼已交換）" else "") +
                                 "（遙控器上/下調整）",
                             color = ComposeColor.White,
@@ -1226,7 +1260,11 @@ fun MediaPlayer(
                 onCycleDecoderMode = { cycleDecoderMode() },
                 onPreferredAudioLanguage = onPreferredAudioLanguage,
                 onPreferredSubtitleLanguage = onPreferredSubtitleLanguage,
-                playFocusRequester = playFocus
+                playFocusRequester = playFocus,
+                title = title,
+                onBack = { onBackAction?.invoke() },
+                onPreviousItem = { onPreviousItem?.invoke() },
+                onNextItem = { onNextItem?.invoke() }
             )
         }
         if (locked) {
@@ -1476,6 +1514,7 @@ private fun formatDetail(
 ): String {
     val mimeType = when (content) {
         is PreviewContent.LocalMedia -> content.mimeType
+        is PreviewContent.NetworkMedia -> content.mimeType
         is PreviewContent.StreamedMedia -> content.mimeType
         else -> ""
     }

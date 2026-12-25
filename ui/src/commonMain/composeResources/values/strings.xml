@@ -75,6 +75,8 @@
     <string name="nav_home">Home</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_channels">Channels</string>
+    <string name="nav_network">Network</string>
+    <string name="nav_playlist">Playlists</string>
     <string name="joined_channels_title">Joined channels</string>
     <string name="joined_channels_empty">No joined channels or groups yet</string>
     <string name="joined_channels_empty_desc">Channels and supergroups you joined in Telegram will appear here.</string>

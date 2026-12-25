@@ -61,6 +61,8 @@
     <string name="nav_home">首頁</string>
     <string name="nav_settings">設定</string>
     <string name="nav_channels">頻道</string>
+    <string name="nav_network">網路</string>
+    <string name="nav_playlist">播放清單</string>
     <string name="joined_channels_title">已加入的頻道</string>
     <string name="joined_channels_empty">尚未加入任何頻道或群組</string>
     <string name="joined_channels_empty_desc">你在 Telegram 加入的頻道與超級群組會顯示在這裡。</string>

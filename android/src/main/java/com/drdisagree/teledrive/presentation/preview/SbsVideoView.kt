@@ -267,19 +267,18 @@ class SbsVideoView(context: Context) : GLSurfaceView(context), GLSurfaceView.Ren
             .apply { put(values); position(0) }
 
     companion object {
-        const val MAX_PARALLAX = 0.08f
+        const val MAX_PARALLAX = 0.16f
         private const val TAG = "SbsVideoView"
 
         private const val VERTEX_SHADER = """
             attribute vec4 aPosition;
             attribute vec2 aUv;
             uniform mat4 uTexMatrix;
-            uniform float uOffset;
             uniform vec2 uScale;
             varying vec2 vUv;
             void main() {
                 gl_Position = vec4(aPosition.xy * uScale, 0.0, 1.0);
-                vUv = (uTexMatrix * vec4(aUv.x + uOffset, aUv.y, 0.0, 1.0)).xy;
+                vUv = (uTexMatrix * vec4(aUv, 0.0, 1.0)).xy;
             }
         """
 
@@ -288,14 +287,34 @@ class SbsVideoView(context: Context) : GLSurfaceView(context), GLSurfaceView.Ren
             precision mediump float;
             varying vec2 vUv;
             uniform samplerExternalOES uTexture;
+            uniform float uOffset;
+            // Depth-graded displacement: estimate per-pixel depth from
+            // vertical position (lower = nearer ground plane), luminance
+            // and saturation, then shift each eye in opposite directions
+            // by an amount that grows with nearness. Foreground separates
+            // from background instead of the whole frame sliding flat.
+            float estimateDepth(vec2 uv, vec3 c) {
+                float lum = dot(c, vec3(0.299, 0.587, 0.114));
+                float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+                float ground = 1.0 - uv.y;
+                float center = 1.0 - abs(uv.x - 0.5) * 1.2;
+                float depth = ground * 0.55 + (1.0 - lum) * 0.2
+                    + sat * 0.35 + center * 0.15;
+                return clamp(depth, 0.0, 1.0);
+            }
             void main() {
-                gl_FragColor = texture2D(uTexture, clamp(vUv, 0.001, 0.999));
+                vec2 uv = clamp(vUv, 0.001, 0.999);
+                vec3 base = texture2D(uTexture, uv).rgb;
+                float depth = estimateDepth(uv, base);
+                float shift = uOffset * (0.15 + depth * depth * 1.7);
+                vec2 shifted = clamp(vec2(uv.x + shift, uv.y), 0.001, 0.999);
+                gl_FragColor = texture2D(uTexture, shifted);
             }
         """
     }
 }
 
-/** Persisted SBS toggle + parallax (percent of frame width, -8..8). */
+/** Persisted SBS toggle + depth (percent of frame width, -16..16). */
 class SbsSettingsStore(context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -310,9 +329,9 @@ class SbsSettingsStore(context: Context) {
 
     var parallaxPercent: Int
         get() = prefs.getInt(KEY_PARALLAX_PERCENT, DEFAULT_PARALLAX_PERCENT)
-            .coerceIn(-8, 8)
+            .coerceIn(-16, 16)
         set(value) = prefs.edit()
-            .putInt(KEY_PARALLAX_PERCENT, value.coerceIn(-8, 8))
+            .putInt(KEY_PARALLAX_PERCENT, value.coerceIn(-16, 16))
             .apply()
 
     private companion object {
@@ -320,6 +339,6 @@ class SbsSettingsStore(context: Context) {
         const val KEY_ENABLED = "enabled"
         const val KEY_PARALLAX_PERCENT = "parallax_percent"
         const val KEY_SWAP_EYES = "swap_eyes"
-        const val DEFAULT_PARALLAX_PERCENT = 2
+        const val DEFAULT_PARALLAX_PERCENT = 6
     }
 }

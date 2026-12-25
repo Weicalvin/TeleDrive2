@@ -126,6 +126,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // HTTP client for segmented cloud translation providers (Gemini/OpenAI).
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Network resources: SMB/CIFS and SFTP browsing + streaming.
+    implementation("eu.agno3.jcifs:jcifs-ng:2.1.10")
+    implementation("com.github.mwiede:jsch:0.2.21")
     // Shizuku：以 shell 身分讀取 Android/data 受限目錄（所有檔案存取也讀不到）。
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
