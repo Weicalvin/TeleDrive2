@@ -26,6 +26,14 @@ interface PlatformScreens {
         mimeType: String,
         onBack: () -> Unit
     )
+
+    @Composable
+    fun LocalMedia(
+        path: String,
+        title: String,
+        mimeType: String,
+        onBack: () -> Unit
+    )
 }
 
 val LocalPlatformScreens = staticCompositionLocalOf<PlatformScreens> {

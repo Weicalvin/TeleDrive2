@@ -68,6 +68,14 @@ sealed interface Route {
         val mimeType: String
     ) : Route
 
+    /** Plays one local device video file. */
+    @Serializable
+    data class LocalMedia(
+        val path: String,
+        val title: String,
+        val mimeType: String
+    ) : Route
+
     @Serializable
     data class NoteEditor(
         val fileId: String? = null,

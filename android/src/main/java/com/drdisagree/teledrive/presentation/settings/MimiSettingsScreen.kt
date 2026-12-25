@@ -58,7 +58,7 @@ fun MimiSettingsScreen() {
             text = "MIMI 即時翻譯字幕：播放時把語音切段送到你選的雲端服務" +
                     "（Gemini 優先、OpenAI 次之）辨識並翻譯成繁體中文，譯文會快取，" +
                     "再次播放直接調取、不重複收費，並可匯出 SRT/VTT。" +
-                    "需要你自己的 API Key，只存在這台裝置。",
+                    "需要你自己的 API Key，只存在這臺裝置。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

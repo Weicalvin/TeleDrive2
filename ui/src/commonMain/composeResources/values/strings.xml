@@ -457,6 +457,12 @@
     <string name="gallery_tab_photos">Photos</string>
     <string name="gallery_tab_videos">Videos</string>
     <string name="gallery_title">Gallery</string>
+    <string name="gallery_tab_local">Local</string>
+    <string name="local_videos_empty">No local videos found. Videos in Download/TeleDrive-staging and Download/TeleDrive appear here.</string>
+    <string name="local_videos_permission">Storage permission is needed to scan local videos.</string>
+    <string name="local_videos_grant">Grant permission</string>
+    <string name="local_videos_unsupported">Local videos are only available on Android.</string>
+    <string name="local_videos_failed">Could not scan local videos: %1$s</string>
 
     <!-- Preview -->
     <string name="preview_add_favorites">Add to favorites</string>

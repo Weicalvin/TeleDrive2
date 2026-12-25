@@ -260,7 +260,7 @@ fun LiveTranslateSettingsDialog(
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     "使用開源 Mimi 的即時翻譯方式，語音送到你選的雲端服務辨識翻譯，" +
-                        "需要你自己的 API Key，服務商可能收費。Key 只存在這台裝置。",
+                        "需要你自己的 API Key，服務商可能收費。Key 只存在這臺裝置。",
                     style = MaterialTheme.typography.bodySmall
                 )
                 TextButton(onClick = onShowHistory) {

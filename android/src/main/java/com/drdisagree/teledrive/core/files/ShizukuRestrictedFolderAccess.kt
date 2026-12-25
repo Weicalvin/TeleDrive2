@@ -36,7 +36,7 @@ object ShizukuRestrictedFolderAccess {
         sourcePath: String,
         destPath: String
     ): RestrictedFolderStager.StageResult {
-        // AIDL 回傳是平台型別，服務程序異常時 Binder 可能回 null；
+        // AIDL 回傳是平臺型別，服務程式異常時 Binder 可能回 null；
         // 明確用 String? 承接，避免非空型別的 get-value 檢查閃退。
         return when (val result = withServiceResult<String?> {
             it.stageCopy(sourcePath, destPath)
@@ -45,7 +45,7 @@ object ShizukuRestrictedFolderAccess {
                 val stagedPath = result.value
                 when {
                     stagedPath == null -> RestrictedFolderStager.StageResult.Unavailable(
-                        "Shizuku 服務程序在移動階段結束、未回傳結果：" +
+                        "Shizuku 服務程式在移動階段結束、未回傳結果：" +
                             "請確認 Shizuku 正在執行並已授權本 App 後再掃描"
                     )
                     stagedPath.startsWith("ERROR:") ->
@@ -167,7 +167,7 @@ object ShizukuRestrictedFolderAccess {
                     .daemon(false)
                     .processNameSuffix("shizuku-files")
                     .debuggable(BuildConfig.DEBUG)
-                    // 版本提升讓 Shizuku 重建服務程序，避免沿用舊版程式碼。
+                    // 版本提升讓 Shizuku 重建服務程式，避免沿用舊版程式碼。
                     .version(4)
                 lateinit var connection: ServiceConnection
                 connection = object : ServiceConnection {

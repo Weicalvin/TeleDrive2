@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.content.pm.PackageManager
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -86,6 +88,37 @@ class MainActivity : FragmentActivity() {
                     }
                 }
         }
+    }
+
+    /**
+     * Oculus Go controller touchpad swipes arrive as D-pad keys with the
+     * opposite direction (swipe up = DPAD_DOWN, swipe left = DPAD_RIGHT),
+     * which makes focus move backwards. Swap them back for the Go
+     * controller only; a Bluetooth remote keeps its normal direction.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val swapped = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> KeyEvent.KEYCODE_DPAD_DOWN
+            KeyEvent.KEYCODE_DPAD_DOWN -> KeyEvent.KEYCODE_DPAD_UP
+            KeyEvent.KEYCODE_DPAD_LEFT -> KeyEvent.KEYCODE_DPAD_RIGHT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> KeyEvent.KEYCODE_DPAD_LEFT
+            else -> null
+        }
+        if (swapped != null && isGoTouchpad(event)) {
+            val copy = KeyEvent(
+                event.downTime, event.eventTime, event.action, swapped,
+                event.repeatCount, event.metaState, event.deviceId,
+                event.scanCode, event.flags, event.source
+            )
+            return super.dispatchKeyEvent(copy)
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun isGoTouchpad(event: KeyEvent): Boolean {
+        if (packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) return false
+        val name = event.device?.name?.lowercase() ?: return true
+        return listOf("oculus", "go", "gear", "vr", "touchpad").any { it in name }
     }
 
     override fun onUserLeaveHint() {

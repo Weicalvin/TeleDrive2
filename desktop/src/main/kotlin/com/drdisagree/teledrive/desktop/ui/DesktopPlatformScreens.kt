@@ -57,4 +57,21 @@ object DesktopPlatformScreens : PlatformScreens {
             }
         }
     }
+
+    @Composable
+    override fun LocalMedia(
+        path: String,
+        title: String,
+        mimeType: String,
+        onBack: () -> Unit
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Local video playback is only available on Android.")
+                Button(onClick = onBack, modifier = Modifier.padding(top = 16.dp)) {
+                    Text(stringResource(Res.string.common_back))
+                }
+            }
+        }
+    }
 }

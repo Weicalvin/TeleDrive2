@@ -1,0 +1,71 @@
+<resources>
+    <!-- App-wide -->
+    <string name="app_name">TeleDrive</string>
+
+    <!-- Shared labels and dialogs -->
+    <string name="common_actions">更多操作</string>
+    <string name="common_back">返回</string>
+    <string name="common_download">下載</string>
+    <string name="common_free_space">釋放空間</string>
+    <string name="common_move_trash">移入回收站</string>
+    <string name="common_rename">重新命名</string>
+    <string name="common_rename_file">重新命名檔案</string>
+    <string name="common_upload">上傳</string>
+
+    <!-- Notes -->
+    <string name="note_edit_action">編輯文字</string>
+
+    <!-- Transfers -->
+    <string name="transfer_error_decryption_failed">解密失敗</string>
+    <string name="transfer_error_download_ended">下載意外中斷</string>
+    <string name="transfer_error_download_stalled">下載無響應</string>
+    <string name="transfer_error_downloaded_missing">已下載的檔案缺失</string>
+    <string name="transfer_error_file_record_missing">檔案記錄缺失</string>
+    <string name="transfer_error_key_missing">缺少加密金鑰，請在設定中恢復。</string>
+    <string name="transfer_error_local_file_gone">本地檔案已不存在</string>
+    <string name="transfer_error_no_file_reference">傳輸沒有關聯的檔案</string>
+    <string name="transfer_error_no_local_copy">沒有可上傳的本地副本</string>
+    <string name="transfer_error_no_remote_copy">檔案沒有遠端副本</string>
+    <string name="transfer_error_save_failed">無法儲存下載的檔案</string>
+    <string name="transfer_error_verify_failed">下載的檔案與原檔案不一致，請重新下載。</string>
+    <string name="transfer_error_unexpected">傳輸因意外錯誤中斷，請重試。</string>
+    <string name="transfer_error_destination_full">下載儲存位置的可用空間不足，還需要 %1$s。</string>
+    <string name="transfer_error_cache_full">TeleDrive 臨時檔案的可用空間不足，需要 %1$s。</string>
+    <string name="transfer_error_upload_ended">上傳意外中斷</string>
+    <string name="transfer_error_upload_stalled">上傳無響應</string>
+    <string name="transfer_error_upload_damaged">上傳的檔案與原檔案不一致，請重新上傳。</string>
+
+    <!-- Notifications -->
+    <string name="notification_backup_complete">備份完成</string>
+    <string name="notification_backup_summary">已備份 %1$d / %2$d 個檔案</string>
+    <string name="notification_channel_backup">備份</string>
+    <string name="notification_channel_backup_desc">備份進度與結果</string>
+    <string name="notification_channel_failures">失敗提醒</string>
+    <string name="notification_channel_failures_desc">失敗的傳輸與備份</string>
+    <string name="notification_channel_transfers">傳輸</string>
+    <string name="notification_channel_transfers_desc">上傳和下載進度</string>
+    <string name="notification_channel_updates">應用更新</string>
+    <string name="notification_channel_updates_desc">有新版本釋出時通知你</string>
+    <string name="notification_download_failed">下載失敗</string>
+    <string name="notification_downloading_many">正在下載第 %1$d 個檔案，共 %2$d 個</string>
+    <string name="notification_downloading_one">正在下載檔案</string>
+    <string name="notification_publish_progress">已更新 %1$d 個檔案，共 %2$d 個</string>
+    <string name="notification_publish_waiting">因 Telegram 限制暫停 · %1$s 後繼續</string>
+    <string name="notification_free_up_space_title">正在釋放空間</string>
+    <string name="notification_free_up_space_running">正在移除已備份檔案的本地副本</string>
+    <string name="notification_publish_title">正在將更改儲存到 Telegram</string>
+    <string name="notification_transfer_and_more">%1$s 及另外 %2$d 個</string>
+    <string name="notification_transferring_many">正在傳輸第 %1$d 個檔案，共 %2$d 個</string>
+    <string name="notification_transfers_active">傳輸進行中</string>
+    <string name="notification_update_message">%1$s %2$s 可供下載</string>
+    <string name="notification_update_skip">跳過此版本</string>
+    <string name="notification_update_title">有新版本</string>
+    <string name="notification_upload_failed">上傳失敗</string>
+    <string name="notification_upload_damaged">上傳已損壞</string>
+    <string name="notification_streaming_title">正在串流 %1$s</string>
+    <string name="notification_streaming_stop">停止</string>
+    <string name="notification_channel_streaming">串流</string>
+    <string name="notification_channel_streaming_desc">在其他應用中播放影片時顯示</string>
+    <string name="notification_uploading_many">正在上傳第 %1$d 個檔案，共 %2$d 個</string>
+    <string name="notification_uploading_one">正在上傳檔案</string>
+</resources>

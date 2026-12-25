@@ -89,8 +89,8 @@ fun RemoteKeySettingsScreen() {
     ) {
         Text(
             text = "自定義藍芽遙控器每個按鈕的單擊、雙擊、長按動作，只在播放器畫面生效。" +
-                    "未綁定的按鈕維持預設行為；控制列顯示時方向鍵優先移動焦點，" +
-                    "方向鍵與確認鍵的綁定只在控制列隱藏時生效。" +
+                    "未繫結的按鈕維持預設行為；控制列顯示時方向鍵優先移動焦點，" +
+                    "方向鍵與確認鍵的繫結只在控制列隱藏時生效。" +
                     "同一按鈕同時綁單擊與雙擊時，單擊會等約 0.35 秒確認不是雙擊才執行。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -141,7 +141,7 @@ fun RemoteKeySettingsScreen() {
                 val binding = mappings[selected]?.get(gesture)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "${gesture.label}：${binding?.label ?: "未綁定（預設行為）"}",
+                        text = "${gesture.label}：${binding?.label ?: "未繫結（預設行為）"}",
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Row(
@@ -193,15 +193,15 @@ fun RemoteKeySettingsScreen() {
                     update(mappings - selected)
                 }
             ) {
-                Text("清除此按鍵全部綁定")
+                Text("清除此按鍵全部繫結")
             }
         }
 
         Spacer(Modifier.height(4.dp))
-        Text("已綁定按鍵", style = MaterialTheme.typography.titleMedium)
+        Text("已繫結按鍵", style = MaterialTheme.typography.titleMedium)
         if (mappings.isEmpty()) {
             Text(
-                text = "尚無自定義綁定，全部使用預設行為。",
+                text = "尚無自定義繫結，全部使用預設行為。",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -224,7 +224,7 @@ fun RemoteKeySettingsScreen() {
             onClick = { confirmRestore = true },
             enabled = mappings.isNotEmpty()
         ) {
-            Text("恢復預設（清除全部綁定）")
+            Text("恢復預設（清除全部繫結）")
         }
     }
 
@@ -284,7 +284,7 @@ fun RemoteKeySettingsScreen() {
         AlertDialog(
             onDismissRequest = { confirmRestore = false },
             title = { Text("恢復預設？") },
-            text = { Text("將清除全部自定義綁定，遙控器回到預設行為。") },
+            text = { Text("將清除全部自定義繫結，遙控器回到預設行為。") },
             confirmButton = {
                 TextButton(
                     onClick = {

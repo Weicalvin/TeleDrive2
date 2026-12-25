@@ -169,6 +169,9 @@ fun AppNavHost(
                         navController.navigateOnce(
                             Route.GalleryAlbum(album.folderId, album.name ?: unfiledAlbumName)
                         )
+                    },
+                    onOpenLocalMedia = { path, title, mimeType ->
+                        navController.navigateOnce(Route.LocalMedia(path, title, mimeType))
                     }
                 )
             }
@@ -250,6 +253,15 @@ fun AppNavHost(
                 chatId = route.chatId,
                 messageId = route.messageId,
                 remoteFileId = route.remoteFileId,
+                title = route.title,
+                mimeType = route.mimeType,
+                onBack = { navController.popBackStackOnce() }
+            )
+        }
+        composable<Route.LocalMedia> { entry ->
+            val route = entry.toRoute<Route.LocalMedia>()
+            LocalPlatformScreens.current.LocalMedia(
+                path = route.path,
                 title = route.title,
                 mimeType = route.mimeType,
                 onBack = { navController.popBackStackOnce() }

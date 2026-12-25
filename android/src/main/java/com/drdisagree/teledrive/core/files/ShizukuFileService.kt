@@ -30,7 +30,7 @@ class ShizukuFileService() : IShizukuFileService.Stub() {
      * staging 已有同名、同大小、同修改時間的檔案視為已移動，刪來源。
      * 移動後清掉來源的空子目錄，來源根目錄保留（原 App 會繼續寫入）。
      * 回傳：staging 路徑／空字串（來源真的不存在）／"ERROR:..."（具體失敗階段）。
-     * 例外不可直接拋出：Binder 服務程序異常結束時呼叫端只收到 null，無法定位。
+     * 例外不可直接丟擲：Binder 服務程式異常結束時呼叫端只收到 null，無法定位。
      * dest 必須是 shell 寫得進去、App 讀得到的位置：共享 Download 目錄。
      * App 私有 filesDir 與 Android/data/<本 App>/cache 都可能被 FUSE 擋下 shell 寫入。
      */

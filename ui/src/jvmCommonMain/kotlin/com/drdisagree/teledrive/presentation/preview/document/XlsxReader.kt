@@ -9,8 +9,10 @@ import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
 import java.math.MathContext
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 import javax.xml.parsers.SAXParserFactory
 import kotlin.math.floor
 import kotlin.math.roundToLong
@@ -21,11 +23,18 @@ internal object XlsxReader {
     private const val RELATIONSHIPS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
     private val builtInDateFormats = (14..22).toSet() + (45..47).toSet()
-    private val dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    private val dateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-    private val timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss")
-    private val epoch1900 = LocalDateTime.of(1899, 12, 30, 0, 0)
-    private val epoch1904 = LocalDateTime.of(1904, 1, 1, 0, 0)
+    // SimpleDateFormat/Calendar instead of java.time (API 26+); Oculus Go is API 25.
+    private fun utcFormat(pattern: String) =
+        SimpleDateFormat(pattern, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+    private val dateFormat = utcFormat("yyyy-MM-dd")
+    private val dateTimeFormat = utcFormat("yyyy-MM-dd HH:mm")
+    private val timeFormat = utcFormat("HH:mm:ss")
+    private fun epochMillis(year: Int, month: Int, day: Int): Long =
+        Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear(); set(year, month - 1, day)
+        }.timeInMillis
+    private val epoch1900 = epochMillis(1899, 12, 30)
+    private val epoch1904 = epochMillis(1904, 1, 1)
 
     private val features = listOf(
         "http://xml.org/sax/features/external-general-entities" to false,
@@ -223,12 +232,12 @@ internal object XlsxReader {
     private fun date(serial: Double, date1904: Boolean): String? = runCatching {
         if (serial < 0 || serial > 2_958_465) return@runCatching null
         val epoch = if (date1904) epoch1904 else epoch1900
-        val moment = epoch.plusSeconds((serial * 86_400).roundToLong())
+        val moment = java.util.Date(epoch + (serial * 86_400).roundToLong() * 1000)
         val fraction = serial - floor(serial)
         when {
-            serial < 1 && !date1904 -> moment.format(timeFormat)
-            fraction > 1e-9 -> moment.format(dateTimeFormat)
-            else -> moment.format(dateFormat)
+            serial < 1 && !date1904 -> timeFormat.format(moment)
+            fraction > 1e-9 -> dateTimeFormat.format(moment)
+            else -> dateFormat.format(moment)
         }
     }.getOrNull()
 
